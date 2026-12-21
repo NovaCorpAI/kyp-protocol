@@ -3,6 +3,27 @@
   "version": "0.0.1",
   "description": "KYP (Know Your Payment): issue and verify signed pre-payment verdicts for AI agent payments.",
   "license": "Apache-2.0",
+  "author": "NovaCorpAI SpA",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NovaCorpAI/kyp-protocol.git",
+    "directory": "packages/kyp"
+  },
+  "homepage": "https://kyp-protocol.agentposhq.com",
+  "bugs": {
+    "url": "https://github.com/NovaCorpAI/kyp-protocol/issues"
+  },
+  "keywords": [
+    "kyp",
+    "know-your-payment",
+    "ai-agents",
+    "agent-payments",
+    "x402",
+    "stellar",
+    "soroban",
+    "verdict",
+    "ed25519"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -14,7 +35,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=22.5"
@@ -32,5 +54,9 @@
     "ajv": "^8.20.0",
     "typescript": "^5.9.0",
     "vitest": "^3.2.0"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
   }
 }

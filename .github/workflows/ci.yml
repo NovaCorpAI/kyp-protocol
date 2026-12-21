@@ -34,3 +34,35 @@ jobs:
       - run: rustup toolchain install stable --profile minimal
       - uses: Swatinem/rust-cache@v2
       - run: cargo test -p kyp-policy
+
+  # What a user gets from the registries: the packed npm tarball and the Python
+  # wheel, each installed in an empty folder and run.
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Pack kyp-protocol and run the quickstart against the tarball
+        run: |
+          (cd packages/kyp && npm pack --pack-destination "$RUNNER_TEMP")
+          mkdir "$RUNNER_TEMP/npm-user" && cd "$RUNNER_TEMP/npm-user"
+          npm init -y > /dev/null && npm pkg set type=module
+          npm install "$RUNNER_TEMP"/kyp-protocol-*.tgz
+          cp "$GITHUB_WORKSPACE/packages/kyp/examples/quickstart.ts" .
+          node quickstart.ts | tee out.txt
+          grep -q "same payment: allow" out.txt
+          grep -q "larger amount: KYP_PAYMENT_MISMATCH" out.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build the kyp-verify wheel and call it once installed
+        run: |
+          pip wheel --no-deps -w "$RUNNER_TEMP/whl" implementations/python
+          python -m venv "$RUNNER_TEMP/py-user"
+          "$RUNNER_TEMP/py-user/bin/pip" install "$RUNNER_TEMP"/whl/*.whl
+          echo '{"kind":"canonicalize","input":{"b":1,"a":"x"}}' | "$RUNNER_TEMP/py-user/bin/kyp-verify" | grep -q '"canonical": "{\\"a\\":\\"x\\",\\"b\\":1}"'

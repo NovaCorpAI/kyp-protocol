@@ -1,6 +1,6 @@
 # KYP verifier in Python
 
-[Español](README.es.md)
+[Español](https://github.com/NovaCorpAI/kyp-protocol/blob/main/implementations/python/README.es.md)
 
 A second implementation of the verifier of `spec/kyp-v0.md`, in one file. It exists to answer one
 question: can the specification be implemented from its text alone?
@@ -35,5 +35,29 @@ pnpm conformance:python
 The command reads one JSON request on stdin and writes one JSON answer on stdout. Section 6.1 of
 the specification states both request kinds.
 
-It is a verifier for the conformance vectors, not a library: it has no packaging and no API
-promise.
+## Use it from Python
+
+```bash
+pip install kyp-verify
+```
+
+The first release is not on PyPI yet. Until it is, install it from a clone:
+`pip install ./implementations/python`. CI installs and runs it that way on every push.
+
+```python
+from datetime import datetime, timezone
+import kyp_verify
+
+answer = kyp_verify.verify(verdict, {
+    "trustedKeys": [EVALUATOR_PUBLIC_KEY],                 # trust comes from your list only
+    "now": datetime.now(timezone.utc).isoformat(),          # required: with no clock it refuses
+    "payment": {"payer": payer, "payee": payee, "amount": amount, "rail": rail},
+})
+if not answer["ok"]:
+    raise RuntimeError(answer["code"])                     # anything not ok is a block
+```
+
+`verify(verdict, context)` returns `{"ok": True, "decision", "destination"}` or
+`{"ok": False, "code": "KYP_..."}` and never raises on a bad verdict. The same call is the
+`kyp-verify` command, which reads the request on stdin. It verifies only: issuing verdicts is in
+the TypeScript package. The API can change while the specification is a v0 draft.

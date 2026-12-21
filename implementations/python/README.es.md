@@ -36,5 +36,31 @@ pnpm conformance:python
 El comando lee una solicitud JSON por la entrada estándar y escribe una respuesta JSON por la
 salida estándar. La sección 6.1 de la especificación describe los dos tipos de solicitud.
 
-Es un verificador para los vectores de conformidad, no una biblioteca: no tiene empaquetado ni
-promesa de API.
+## Usarlo desde Python
+
+```bash
+pip install kyp-verify
+```
+
+La primera versión todavía no está en PyPI. Mientras tanto se instala desde un clon:
+`pip install ./implementations/python`. La integración continua lo instala y lo corre así en cada
+subida.
+
+```python
+from datetime import datetime, timezone
+import kyp_verify
+
+answer = kyp_verify.verify(verdict, {
+    "trustedKeys": [EVALUATOR_PUBLIC_KEY],                 # la confianza sale solo de tu lista
+    "now": datetime.now(timezone.utc).isoformat(),          # obligatorio: sin reloj, rechaza
+    "payment": {"payer": payer, "payee": payee, "amount": amount, "rail": rail},
+})
+if not answer["ok"]:
+    raise RuntimeError(answer["code"])                     # todo lo que no es ok es un bloqueo
+```
+
+`verify(verdict, context)` devuelve `{"ok": True, "decision", "destination"}` o
+`{"ok": False, "code": "KYP_..."}` y nunca lanza una excepción por un veredicto malo. La misma
+llamada es el comando `kyp-verify`, que lee la solicitud por la entrada estándar. Solo verifica:
+emitir veredictos está en el paquete de TypeScript. La API puede cambiar mientras la
+especificación sea un borrador v0.

@@ -23,3 +23,7 @@ test_snapshots/
 
 # local credentials and ad hoc helpers
 .secrets/
+# python packaging leftovers
+build/
+*.egg-info/
+__pycache__/
