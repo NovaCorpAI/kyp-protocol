@@ -77,8 +77,11 @@ export async function startServices(onLine: (line: string) => void = () => {}): 
       KYP_NETWORK: NETWORK,
       KYP_FEE_PAYER_SECRET: state.operator,
       KYP_TRUSTED_KEYS: evaluatorKey(),
-      // The first payment under a new payment rule costs far more than the ones after it (spec 7.3).
-      KYP_MAX_FEE_STROOPS: "5000000",
+      // The first payment under a new payment rule costs far more than the ones after it (spec 7.3):
+      // it writes the rule's spending record, and that rent follows the size of the network's state.
+      // On testnet it was under 5,000,000 stroops on 2026-12-18 and 5,263,624 on 2026-12-21, so the
+      // ceiling leaves room. Later payments cost about 19,000.
+      KYP_MAX_FEE_STROOPS: "20000000",
       PORT: String(PORTS.facilitator),
     });
     // The attacker's facilitator: plain x402, no KYP, paid for by the attacker.
