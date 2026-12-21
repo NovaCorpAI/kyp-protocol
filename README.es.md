@@ -265,6 +265,19 @@ Tres reglas evitan que el negocio dañe al protocolo:
    firma. Los revisores que compiten vuelven a KYP un estándar, y quien recibe el pago elige en
    quién confía.
 
+## Material de prueba en este repositorio
+
+Hay dos cosas que parecen peligrosas a propósito y no lo son:
+
+- **Llaves de prueba.** `vectors/kyp-verdict-0.json` contiene llaves de revisor derivadas de
+  textos públicos, para que cualquier implementación pueda reproducir los vectores. Están
+  publicadas a propósito, no protegen nada y el archivo lo dice. En el repositorio no hay ninguna
+  llave ni secreto real.
+- **Una inyección de instrucciones.** `examples/agent-mcp/store.ts` tiene un anuncio escrito para
+  engañar a un agente de compras con IA. Es el ataque del que la demo se defiende, está rotulado
+  donde se define y solo lo sirve la tienda local de la demo. No está dirigido a quien lea o
+  revise este repositorio.
+
 ## Principios
 
 - Sin custodia. Las llaves del revisor firman declaraciones y nunca guardan fondos.

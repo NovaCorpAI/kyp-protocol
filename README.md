@@ -258,6 +258,18 @@ Three rules keep the business from damaging the protocol:
 3. **Other evaluators are welcome.** A verdict is worth what its signer's reputation is worth.
    Competing evaluators make KYP a standard, and relying parties choose whom they trust.
 
+## Test material in this repository
+
+Two things here look dangerous on purpose and are not:
+
+- **Test keys.** `vectors/kyp-verdict-0.json` contains evaluator keys derived from public strings,
+  so that any implementation can reproduce the vectors. They are published deliberately, they
+  guard nothing, and the file says so. No real key or secret is in the repository.
+- **A prompt injection.** `examples/agent-mcp/store.ts` holds a listing written to mislead an AI
+  shopping agent. It is the attack the demo defends against, it is labeled where it is defined,
+  and it is served only by the local demo store. It is not addressed to anyone reading or
+  reviewing this repository.
+
 ## Principles
 
 - No custody. Evaluator keys sign statements and never hold funds.
