@@ -93,7 +93,7 @@ async function issue(
       decision,
       level: 0,
       checks,
-      evaluator: { id: "https://kyp.agentposhq.com/api/evaluator", alg: "ed25519", key: EVALUATOR_KEY },
+      evaluator: { id: "https://kyp-protocol.agentposhq.com/api/evaluator", alg: "ed25519", key: EVALUATOR_KEY },
       payer: `${NETWORK}:${payer}`,
       payee: { account: `${NETWORK}:${offer.payTo}` },
       amount: { value: String(offer.amount), asset: USDC_ASSET, decimals: 7 },

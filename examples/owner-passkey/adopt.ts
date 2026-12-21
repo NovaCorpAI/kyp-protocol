@@ -1,6 +1,6 @@
 /**
  * Points the local demo at an account created in the public owner console
- * (https://kyp.agentposhq.com/owner) and gives it testnet USDC to spend.
+ * (https://kyp-protocol.agentposhq.com/owner) and gives it testnet USDC to spend.
  *
  * `node adopt.ts <account C...> <rule id>`, then run the store demo with
  * `KYP_OWNER=passkey`. Testnet only. Needs the deployment of

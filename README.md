@@ -7,7 +7,7 @@ happen: to whom, for what, under which policy and at what price.
 
 [Leer en español](README.es.md)
 
-**Live demo (testnet):** <https://kyp.agentposhq.com>. Create an account with a passkey, give an
+**Live demo (testnet):** <https://kyp-protocol.agentposhq.com>. Create an account with a passkey, give an
 agent permission to spend up to 5 USD, watch it pay, get blocked, and revoke it.
 
 ## The idea in one minute
@@ -183,9 +183,9 @@ each store. In the last two the attacker's
 store and facilitator ask for nothing, and the smart account still refuses. See
 [`examples/agent-mcp`](examples/agent-mcp/README.md).
 
-Without running anything: [kyp.agentposhq.com](https://kyp.agentposhq.com) has a button per
+Without running anything: [kyp-protocol.agentposhq.com](https://kyp-protocol.agentposhq.com) has a button per
 connected piece that questions the public network and prints the answer, and an owner console
-at [/owner](https://kyp.agentposhq.com/owner) where a passkey creates the account.
+at [/owner](https://kyp-protocol.agentposhq.com/owner) where a passkey creates the account.
 
 The rest of the checks:
 

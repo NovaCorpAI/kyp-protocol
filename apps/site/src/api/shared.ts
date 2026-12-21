@@ -228,7 +228,7 @@ async function readBody(req: Request): Promise<Body> {
 function siblings(req: Request): string {
   const host = req.headers.host ?? "";
   if (/^(localhost|127\.0\.0\.1):\d+$/.test(host)) return `http://${host}`;
-  return process.env.KYP_DEMO_ORIGIN ?? "https://kyp.agentposhq.com";
+  return process.env.KYP_DEMO_ORIGIN ?? "https://kyp-protocol.agentposhq.com";
 }
 
 /** The caller's address as the host reports it. Sibling functions all arrive from the host's own address. */

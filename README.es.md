@@ -7,7 +7,7 @@ qué, bajo qué política y a qué precio.
 
 [Read in English](README.md)
 
-**Demo en vivo (testnet):** <https://kyp.agentposhq.com/es>. Crea una cuenta con passkey, dale a
+**Demo en vivo (testnet):** <https://kyp-protocol.agentposhq.com/es>. Crea una cuenta con passkey, dale a
 un agente permiso para gastar hasta 5 USD, míralo pagar, ser bloqueado, y quítale el permiso.
 
 ## La idea en un minuto
@@ -190,9 +190,9 @@ mintiéndole al revisor, y saltándoselo en cada tienda.
 En las dos últimas la tienda y el facilitador del atacante no piden nada, y la cuenta inteligente
 igual se niega. Ver [`examples/agent-mcp`](examples/agent-mcp/README.es.md).
 
-Sin correr nada: [kyp.agentposhq.com](https://kyp.agentposhq.com/es) tiene un botón por cada pieza
+Sin correr nada: [kyp-protocol.agentposhq.com](https://kyp-protocol.agentposhq.com/es) tiene un botón por cada pieza
 conectada que le pregunta a la red pública y escribe la respuesta, y una consola del dueño en
-[/es/owner](https://kyp.agentposhq.com/es/owner) donde una passkey crea la cuenta.
+[/es/owner](https://kyp-protocol.agentposhq.com/es/owner) donde una passkey crea la cuenta.
 
 El resto de las pruebas:
 

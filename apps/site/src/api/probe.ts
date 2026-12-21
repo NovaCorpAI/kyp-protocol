@@ -162,7 +162,7 @@ export default endpoint("probe", 40, async (body: Body) => {
     // A key for this request only: it is gone when the function returns.
     const seed = new Uint8Array(randomBytes(32));
     const key = await publicKeyFromSeed(seed);
-    const verdict = await checkPayment(payment, { policy: POLICY, policyText: POLICY_TEXT, seed, key, id: "https://kyp.agentposhq.com/api/probe" });
+    const verdict = await checkPayment(payment, { policy: POLICY, policyText: POLICY_TEXT, seed, key, id: "https://kyp-protocol.agentposhq.com/api/probe" });
     return { payment, key, verdict, policy: "USDC to the demo store only, 5 USDC at most, a person reviews above 2 USDC" };
   }
   throw new Refusal("OP_UNKNOWN", "unknown operation", "use check or verdict");

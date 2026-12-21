@@ -1,6 +1,6 @@
 # KYP site
 
-Static site for `kyp.agentposhq.com` (English at `/`, Spanish under `/es`): a home page and one
+Static site for `kyp-protocol.agentposhq.com` (English at `/`, Spanish under `/es`): a home page and one
 page per topic (`/how`, `/integrations`, `/agent`, `/connect`, `/status`), plus `/owner`. The
 pages are generated: every section lives in `src/template.html`, the `PAGES` list in `build.mjs`
 says which sections make each page, and the text is in `src/strings.json`. Edit those, run
@@ -42,7 +42,7 @@ capped rule and revokes it. It has no server: `src/owner/owner.ts` runs in the b
 bundled into `owner.js`. Edit `src/owner.html`, the `owner` strings or the TypeScript, run
 `pnpm build` in this folder (pages, then the bundle) and commit the output.
 
-- The passkey is bound to the host name it was created on (`kyp.agentposhq.com` in production,
+- The passkey is bound to the host name it was created on (`kyp-protocol.agentposhq.com` in production,
   `localhost` in a local preview), so accounts do not carry over between them.
 - The page keeps public values and one throwaway testnet fee key in `localStorage`. It must never
   be pointed at mainnet in this form.

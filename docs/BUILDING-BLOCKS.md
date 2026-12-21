@@ -40,7 +40,7 @@ Nothing here is audited.
    `/webauthn/next` (see `page.html`). The relying party is `localhost`, so it works without a domain.
 6. **Passkey owner (7).** `node owner.ts`, open `http://localhost:4024`. Create, delegate, revoke: one
    passkey prompt each. `KYP_OWNER=passkey node demo.ts` in `examples/agent-store` then pays from it.
-   Or use the hosted console at `https://kyp.agentposhq.com/owner` (block 7b) and then
+   Or use the hosted console at `https://kyp-protocol.agentposhq.com/owner` (block 7b) and then
    `node adopt.ts <account> <rule id>` in `examples/owner-passkey`. A passkey belongs to the site it was
    created on, so an account made on one of the two consoles cannot be managed from the other.
    The local console also has "Take the balance back to your wallet": the passkey alone sends the
