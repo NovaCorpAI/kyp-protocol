@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KYP: Who it is for</title>
+    <meta name="description" content="The three kinds of people who carry the risk today, and what KYP adds to x402 and to a spending limit." />
+    <link rel="canonical" href="https://kyp-protocol.agentposhq.com/who" />
+    <link rel="alternate" hreflang="en" href="https://kyp-protocol.agentposhq.com/who" />
+    <link rel="alternate" hreflang="es" href="https://kyp-protocol.agentposhq.com/es/who" />
+    <meta property="og:title" content="KYP: Who it is for" />
+    <meta property="og:description" content="A signed verdict before an AI agent pays: allow, hold or block." />
+    <meta property="og:url" content="https://kyp-protocol.agentposhq.com/who" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top wrap">
+      <a class="brand" href="/" aria-label="KYP">
+        <img src="/logo.svg" width="40" height="40" alt="" />
+        <span>KYP</span>
+      </a>
+      <nav>
+        <a href="/who" aria-current="page">Who it is for</a>
+        <a href="/how">How it works</a>
+        <a href="/integrations">What it connects</a>
+        <a href="/agent">Agent run</a>
+        <a href="/connect">Connect</a>
+        <a href="/status">What exists</a>
+        <a class="try" href="/owner">Try it with a passkey</a>
+        <a class="lang" href="/es/who" hreflang="es" lang="es">Español</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="wrap who" id="who">
+        <h1 class="title">Who needs a check before the payment</h1>
+        <p class="lede">An agent that can pay can be talked into paying. Three kinds of people carry that risk today, and each one adopts KYP at a different point.</p>
+        <ul class="depths">
+          <li>
+            <h3>You gave an agent a wallet</h3>
+            <div><p>Today the only limits are the wallet's own: a balance, sometimes a cap. A listing with hidden instructions, a price that changed after the quote or a compromised agent all spend inside those limits.</p><p>With KYP your evaluator signs each payment before it happens, against your list of payees, your cap in dollars and the amount above which you want to be asked. On Stellar the account itself refuses a transfer your evaluator did not co-sign.</p></div>
+            <p class="proof"><a href="/owner">Create an account with a passkey</a></p>
+          </li>
+          <li>
+            <h3>You sell to agents over x402</h3>
+            <div><p>Today you cannot tell an agent buying for its owner from an agent that was fooled into buying. The second kind comes back as a complaint, a refund request and an owner who stops sending agents to your store.</p><p>With KYP you settle only payments that carry a verdict from an evaluator you trust, bound to your exact offer. An unmodified AgentPOS store does it by pointing at the KYP facilitator: one setting in the store.</p></div>
+            <p class="proof"><a href="/connect">Connect a store</a></p>
+          </li>
+          <li>
+            <h3>You run a wallet, a custody service or a facilitator</h3>
+            <div><p>Today your controls are your own: limits, allow lists, approvals. They do not carry what the owner wanted for this payment, and the next service in the chain cannot check them.</p><p>With KYP you refuse to sign or settle without a valid verdict: one call to verifyVerdict in the step where you can already say no. The verdict is signed, so whoever comes after you can check it too.</p></div>
+            <p class="proof"><a href="/integrations">See what is connected</a></p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="wrap compare">
+        <h2>What each layer answers</h2>
+        <p class="lede">KYP does not replace x402, a spending limit or an agent's identity. It answers the questions they leave open.</p>
+        <table class="layers">
+          <thead><tr><th scope="col">Question</th><th scope="col">x402 alone</th><th scope="col">A spending limit on the account</th><th scope="col">With KYP</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Was the payment signed by the payer, for what the payee asked?</th><td data-th="x402 alone">Yes</td><td data-th="A spending limit on the account">Not its job</td><td data-th="With KYP">Left to x402</td></tr>
+            <tr><th scope="row">Is the amount under what the owner allows?</th><td data-th="x402 alone">No</td><td data-th="A spending limit on the account">Yes</td><td data-th="With KYP">Yes, and on Stellar the cap is priced in dollars by the Reflector oracle</td></tr>
+            <tr><th scope="row">Is this a payee the owner allows?</th><td data-th="x402 alone">No</td><td data-th="A spending limit on the account">Only if the account keeps a list of payees</td><td data-th="With KYP">Yes</td></tr>
+            <tr><th scope="row">Is it the offer the agent was quoted?</th><td data-th="x402 alone">No</td><td data-th="A spending limit on the account">No</td><td data-th="With KYP">Yes, the verdict carries the hash of the offer</td></tr>
+            <tr><th scope="row">Can a person stop it and decide?</th><td data-th="x402 alone">No</td><td data-th="A spending limit on the account">No</td><td data-th="With KYP">Yes: hold, then the owner approves or rejects</td></tr>
+            <tr><th scope="row">Does it stand when the agent itself is compromised?</th><td data-th="x402 alone">No, the agent holds the key</td><td data-th="A spending limit on the account">Yes, up to the limit</td><td data-th="With KYP">Yes where the rail enforces the verdict. On Stellar the account and the facilitator both refuse</td></tr>
+            <tr><th scope="row">Can the next party check the decision?</th><td data-th="x402 alone">It sees a valid payment, nothing more</td><td data-th="A spending limit on the account">No, it stays inside the wallet</td><td data-th="With KYP">Yes: a signed verdict, checked with the evaluator's public key</td></tr>
+          </tbody>
+        </table>
+        <p class="aside">KYP is a v0 draft and unaudited. The cap and the second signature are enforced on chain only on Stellar. On any other rail a verdict is enforced by whoever verifies it before signing or settling.</p>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <img src="/logo.svg" width="28" height="28" alt="" />
+      <p>Started by NovaCorpAI SpA as KYP Labs. Part of the <a href="https://agentposhq.com/en">AgentPOS</a> family. Competing implementations are welcome.</p>
+    </footer>
+
+  </body>
+</html>

@@ -304,3 +304,24 @@ footer p { margin: 0; }
   .proofs tr.group { padding: 0; }
   .proofs tr.group th { padding: 9px 18px; }
 }
+
+/* Who it is for: the three adopters, then what each layer answers. */
+.who .lede, .compare .lede { max-width: 40em; margin-bottom: 28px; }
+.who .depths div { display: grid; gap: 10px; }
+.who .proof a { font: 600 15.5px/1.5 var(--body); color: var(--ink); }
+.layers { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 14px; overflow: hidden; }
+.layers th, .layers td { padding: 13px 18px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+.layers thead th { font: 500 13.5px/1.4 var(--body); color: var(--soft); border-bottom-color: var(--ink); }
+.layers thead th:last-child { color: var(--ink); font-weight: 700; }
+.layers tbody th { font-weight: 600; width: 30%; }
+.layers td { width: 20%; color: var(--soft); }
+.layers td:last-child { width: 30%; color: var(--ink); font-weight: 500; border-left: 1.5px solid var(--ink); }
+.layers thead th:last-child { border-left: 1.5px solid var(--ink); }
+.layers tbody tr:last-child > * { border-bottom: 0; }
+@media (max-width: 900px) {
+  .layers thead { display: none; }
+  .layers tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .layers tbody tr:last-child { border-bottom: 0; }
+  .layers th, .layers td, .layers tbody th, .layers td:last-child { display: block; width: auto; padding: 3px 18px; border: 0; }
+  .layers td::before { content: attr(data-th) ": "; font-weight: 500; color: var(--soft); }
+}

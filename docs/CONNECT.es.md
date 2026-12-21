@@ -123,8 +123,13 @@ construido.
 
 ## AgentPOS
 
-Estado: diseñado. No está construido. AgentPOS vive en su propio repositorio y ahí no ha cambiado
-nada.
+Estado: el lado de la tienda corre hoy sin cambiar AgentPOS. Una tienda AgentPOS sin modificar
+(`@agentpos/site` desde npm) liquida a través del facilitador KYP en
+[`examples/agent-mcp`](../examples/agent-mcp) y [`examples/agent-store`](../examples/agent-store):
+lo único que se le indica a la tienda es la dirección del facilitador, y el facilitador se niega a
+liquidar sin un veredicto. Lo que está diseñado y no construido es lo de abajo: que la tienda
+anuncie `extensions.kyp` por sí misma, y el lado del comprador dentro de AgentPOS. AgentPOS vive en
+su propio repositorio y ahí no ha cambiado nada.
 
 [AgentPOS](https://github.com/NovaCorpAI/agentpos) convierte una tienda en un punto donde los
 agentes pueden comprar, con cobro por x402. Toca a KYP por los dos lados.

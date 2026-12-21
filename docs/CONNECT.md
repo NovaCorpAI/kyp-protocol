@@ -113,7 +113,13 @@ Status: its code was read on 2026-12-15 at commit `7e96fbf`. Nothing was run and
 
 ## AgentPOS
 
-Status: designed. Not built. AgentPOS lives in its own repository and nothing there has changed.
+Status: the store side runs today with no change to AgentPOS. An unmodified AgentPOS store
+(`@agentpos/site` from npm) settles through the KYP facilitator in
+[`examples/agent-mcp`](../examples/agent-mcp) and [`examples/agent-store`](../examples/agent-store):
+the only thing the store is told is the facilitator's address, and the facilitator refuses to
+settle without a verdict. What is designed and not built is below: the store advertising
+`extensions.kyp` itself, and the buyer's side inside AgentPOS. AgentPOS lives in its own
+repository and nothing there has changed.
 
 [AgentPOS](https://github.com/NovaCorpAI/agentpos) turns a store into an endpoint agents can buy
 from, paid over x402. It touches KYP on both sides.

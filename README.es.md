@@ -60,6 +60,20 @@ Los comandos, costos y direcciones están en [`examples/testnet-probe`](examples
 KYP no dice cómo decide un revisor. Un motor de reglas y un sistema que además verifica al comercio
 y revisa la intención emiten el mismo formato, en distintos niveles de conformidad.
 
+## Para quién es
+
+> **En simple.** Hay tres tipos de personas que cargan el riesgo de un agente que paga, y cada una conecta KYP en un lugar distinto.
+
+| Tú | Hoy | Con KYP |
+|---|---|---|
+| Le diste una billetera a un agente | Los únicos límites son los de la billetera: un saldo, a veces un tope. Un anuncio envenenado o un agente comprometido gastan dentro de ellos | Tu revisor firma cada pago antes de que ocurra, contra tus destinatarios, tu tope en dólares y tu umbral de revisión. En Stellar la cuenta rechaza una transferencia que el revisor no firmó |
+| Le vendes a agentes por x402 | No puedes distinguir a un agente que compra para su dueño de uno al que engañaron para comprar | Liquidas solo los pagos que traen un veredicto de un revisor en el que confías, atado a tu oferta exacta. Una tienda AgentPOS sin modificar lo hace con un ajuste: la dirección del facilitador |
+| Operas una billetera, un servicio de custodia o un facilitador | Tus controles no llevan lo que el dueño quería para este pago, y el servicio siguiente no los puede comprobar | Una llamada a `verifyVerdict` en el paso donde ya puedes negarte. El veredicto va firmado, así que quien viene después también lo puede comprobar |
+
+KYP no reemplaza a x402, a un límite de gasto ni a la identidad de un agente: responde lo que
+ellos dejan abierto. La comparación, pregunta por pregunta, está en
+[kyp-protocol.agentposhq.com/es/who](https://kyp-protocol.agentposhq.com/es/who).
+
 ## Construido sobre el ecosistema Stellar
 
 > **En simple.** KYP no reinventa lo que ya existe. Esta tabla muestra las herramientas de Stellar sobre las que se apoya y qué hace cada una.

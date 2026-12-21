@@ -58,6 +58,20 @@ The commands, costs and addresses are in [`examples/testnet-probe`](examples/tes
 KYP does not say how an evaluator decides. A rules engine and a system that also verifies the
 merchant and reviews intent emit the same format at different conformance levels.
 
+## Who it is for
+
+> **In plain words.** Three kinds of people carry the risk of an agent that pays, and each one plugs KYP in at a different place.
+
+| You | Today | With KYP |
+|---|---|---|
+| Gave an agent a wallet | The only limits are the wallet's: a balance, sometimes a cap. A poisoned listing or a compromised agent spends inside them | Your evaluator signs each payment before it happens, against your payees, your cap in dollars and your review threshold. On Stellar the account refuses a transfer it did not co-sign |
+| Sell to agents over x402 | You cannot tell an agent buying for its owner from one that was fooled into buying | You settle only payments that carry a verdict from an evaluator you trust, bound to your exact offer. An unmodified AgentPOS store does it with one setting: the facilitator's address |
+| Run a wallet, a custody service or a facilitator | Your controls do not carry what the owner wanted for this payment, and the next service cannot check them | One call to `verifyVerdict` in the step where you can already refuse. The verdict is signed, so whoever comes next can check it too |
+
+KYP does not replace x402, a spending limit or an agent's identity; it answers what they leave
+open. The comparison, question by question, is at
+[kyp-protocol.agentposhq.com/who](https://kyp-protocol.agentposhq.com/who).
+
 ## Built on the Stellar ecosystem
 
 > **In plain words.** KYP does not reinvent what already exists. This table lists the existing Stellar tools it stands on and what each one does for it.

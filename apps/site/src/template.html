@@ -25,6 +25,7 @@
         <span>KYP</span>
       </a>
       <nav>
+        <a href="{{href.who}}"{{cur.who}}>{{nav.who}}</a>
         <a href="{{href.how}}"{{cur.how}}>{{nav.how}}</a>
         <a href="{{href.connected}}"{{cur.connected}}>{{nav.connected}}</a>
         <a href="{{href.agent}}"{{cur.agent}}>{{nav.agent}}</a>
@@ -136,12 +137,53 @@
       <section class="wrap dir" id="more">
         <h2>{{dir.h2}}</h2>
         <ul>
+          <li><a href="{{href.who}}">{{nav.who}}</a><p>{{dir.who}}</p></li>
           <li><a href="{{href.how}}">{{nav.how}}</a><p>{{dir.how}}</p></li>
           <li><a href="{{href.connected}}">{{nav.connected}}</a><p>{{dir.connected}}</p></li>
           <li><a href="{{href.agent}}">{{nav.agent}}</a><p>{{dir.agent}}</p></li>
           <li><a href="{{href.start}}">{{nav.start}}</a><p>{{dir.start}}</p></li>
           <li><a href="{{href.status}}">{{nav.status}}</a><p>{{dir.status}}</p></li>
         </ul>
+      </section>
+
+      <section class="wrap who" id="who">
+        <h2>{{who.h2}}</h2>
+        <p class="lede">{{who.lede}}</p>
+        <ul class="depths">
+          <li>
+            <h3>{{who.owner.t}}</h3>
+            <div><p>{{who.owner.today}}</p><p>{{who.owner.with}}</p></div>
+            <p class="proof"><a href="{{ownerHref}}">{{who.owner.go}}</a></p>
+          </li>
+          <li>
+            <h3>{{who.store.t}}</h3>
+            <div><p>{{who.store.today}}</p><p>{{who.store.with}}</p></div>
+            <p class="proof"><a href="{{href.start}}">{{who.store.go}}</a></p>
+          </li>
+          <li>
+            <h3>{{who.rail.t}}</h3>
+            <div><p>{{who.rail.today}}</p><p>{{who.rail.with}}</p></div>
+            <p class="proof"><a href="{{href.connected}}">{{who.rail.go}}</a></p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="wrap compare">
+        <h2>{{cmp.h2}}</h2>
+        <p class="lede">{{cmp.lede}}</p>
+        <table class="layers">
+          <thead><tr><th scope="col">{{cmp.q}}</th><th scope="col">{{cmp.x}}</th><th scope="col">{{cmp.l}}</th><th scope="col">{{cmp.k}}</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">{{cmp.r1.q}}</th><td data-th="{{cmp.x}}">{{cmp.r1.x}}</td><td data-th="{{cmp.l}}">{{cmp.r1.l}}</td><td data-th="{{cmp.k}}">{{cmp.r1.k}}</td></tr>
+            <tr><th scope="row">{{cmp.r2.q}}</th><td data-th="{{cmp.x}}">{{cmp.r2.x}}</td><td data-th="{{cmp.l}}">{{cmp.r2.l}}</td><td data-th="{{cmp.k}}">{{cmp.r2.k}}</td></tr>
+            <tr><th scope="row">{{cmp.r3.q}}</th><td data-th="{{cmp.x}}">{{cmp.r3.x}}</td><td data-th="{{cmp.l}}">{{cmp.r3.l}}</td><td data-th="{{cmp.k}}">{{cmp.r3.k}}</td></tr>
+            <tr><th scope="row">{{cmp.r4.q}}</th><td data-th="{{cmp.x}}">{{cmp.r4.x}}</td><td data-th="{{cmp.l}}">{{cmp.r4.l}}</td><td data-th="{{cmp.k}}">{{cmp.r4.k}}</td></tr>
+            <tr><th scope="row">{{cmp.r5.q}}</th><td data-th="{{cmp.x}}">{{cmp.r5.x}}</td><td data-th="{{cmp.l}}">{{cmp.r5.l}}</td><td data-th="{{cmp.k}}">{{cmp.r5.k}}</td></tr>
+            <tr><th scope="row">{{cmp.r6.q}}</th><td data-th="{{cmp.x}}">{{cmp.r6.x}}</td><td data-th="{{cmp.l}}">{{cmp.r6.l}}</td><td data-th="{{cmp.k}}">{{cmp.r6.k}}</td></tr>
+            <tr><th scope="row">{{cmp.r7.q}}</th><td data-th="{{cmp.x}}">{{cmp.r7.x}}</td><td data-th="{{cmp.l}}">{{cmp.r7.l}}</td><td data-th="{{cmp.k}}">{{cmp.r7.k}}</td></tr>
+          </tbody>
+        </table>
+        <p class="aside">{{cmp.note}}</p>
       </section>
 
       <section class="wrap how" id="how">

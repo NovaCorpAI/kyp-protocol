@@ -1,7 +1,7 @@
 # KYP site
 
 Static site for `kyp-protocol.agentposhq.com` (English at `/`, Spanish under `/es`): a home page and one
-page per topic (`/how`, `/integrations`, `/agent`, `/connect`, `/status`), plus `/owner`. The
+page per topic (`/who`, `/how`, `/integrations`, `/agent`, `/connect`, `/status`), plus `/owner`. The
 pages are generated: every section lives in `src/template.html`, the `PAGES` list in `build.mjs`
 says which sections make each page, and the text is in `src/strings.json`. Edit those, run
 `node build.mjs` (no dependencies) and commit the output. Vercel serves the folder as is. `app.js` drives the hero demo, which is an

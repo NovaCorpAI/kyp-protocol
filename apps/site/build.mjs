@@ -1,5 +1,5 @@
 // Builds the site from the templates in src/ and src/strings.json, in English and Spanish:
-// the home page, one page per topic (how, integrations, agent, connect, status) and the owner page.
+// the home page, one page per topic (who, how, integrations, agent, connect, status) and the owner page.
 // No dependencies: run `node build.mjs` and commit the output.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -11,6 +11,7 @@ const strings = JSON.parse(readFileSync(new URL("src/strings.json", here), "utf8
 // (or "hero"). `nav` is the key of its label in strings.nav and of its summary in strings.dir.
 const PAGES = [
   { file: "index", sections: ["hero", "twice", "outcomes", "dir"] },
+  { file: "who", nav: "who", sections: ["who", "compare"] },
   { file: "how", nav: "how", sections: ["how", "principles"] },
   { file: "integrations", nav: "connected", sections: ["connected"] },
   { file: "agent", nav: "agent", sections: ["wallets"] },

@@ -14,6 +14,7 @@
       "og": "A signed verdict before an AI agent pays: allow, hold or block."
     },
     "nav": {
+      "who": "Who it is for",
       "how": "How it works",
       "status": "What exists",
       "owner": "Try it with a passkey",
@@ -558,11 +559,85 @@
     },
     "dir": {
       "h2": "Where to look next",
+      "who": "The three kinds of people who carry the risk today, and what KYP adds to x402 and to a spending limit.",
       "how": "The three steps of a verdict, and what a signed one looks like.",
       "connected": "Every system KYP is wired to, with a check you can run from the page.",
       "agent": "A real agent paying two stores on testnet, one of them hostile, and a custody wallet that asks before it sends.",
       "start": "Three ways in: as an agent, as a store, or running your own evaluator.",
       "status": "What is built, what is a draft and what has not been audited."
+    },
+    "who": {
+      "h2": "Who needs a check before the payment",
+      "lede": "An agent that can pay can be talked into paying. Three kinds of people carry that risk today, and each one adopts KYP at a different point.",
+      "owner": {
+        "t": "You gave an agent a wallet",
+        "today": "Today the only limits are the wallet's own: a balance, sometimes a cap. A listing with hidden instructions, a price that changed after the quote or a compromised agent all spend inside those limits.",
+        "with": "With KYP your evaluator signs each payment before it happens, against your list of payees, your cap in dollars and the amount above which you want to be asked. On Stellar the account itself refuses a transfer your evaluator did not co-sign.",
+        "go": "Create an account with a passkey"
+      },
+      "store": {
+        "t": "You sell to agents over x402",
+        "today": "Today you cannot tell an agent buying for its owner from an agent that was fooled into buying. The second kind comes back as a complaint, a refund request and an owner who stops sending agents to your store.",
+        "with": "With KYP you settle only payments that carry a verdict from an evaluator you trust, bound to your exact offer. An unmodified AgentPOS store does it by pointing at the KYP facilitator: one setting in the store.",
+        "go": "Connect a store"
+      },
+      "rail": {
+        "t": "You run a wallet, a custody service or a facilitator",
+        "today": "Today your controls are your own: limits, allow lists, approvals. They do not carry what the owner wanted for this payment, and the next service in the chain cannot check them.",
+        "with": "With KYP you refuse to sign or settle without a valid verdict: one call to verifyVerdict in the step where you can already say no. The verdict is signed, so whoever comes after you can check it too.",
+        "go": "See what is connected"
+      }
+    },
+    "cmp": {
+      "h2": "What each layer answers",
+      "lede": "KYP does not replace x402, a spending limit or an agent's identity. It answers the questions they leave open.",
+      "q": "Question",
+      "x": "x402 alone",
+      "l": "A spending limit on the account",
+      "k": "With KYP",
+      "r1": {
+        "q": "Was the payment signed by the payer, for what the payee asked?",
+        "x": "Yes",
+        "l": "Not its job",
+        "k": "Left to x402"
+      },
+      "r2": {
+        "q": "Is the amount under what the owner allows?",
+        "x": "No",
+        "l": "Yes",
+        "k": "Yes, and on Stellar the cap is priced in dollars by the Reflector oracle"
+      },
+      "r3": {
+        "q": "Is this a payee the owner allows?",
+        "x": "No",
+        "l": "Only if the account keeps a list of payees",
+        "k": "Yes"
+      },
+      "r4": {
+        "q": "Is it the offer the agent was quoted?",
+        "x": "No",
+        "l": "No",
+        "k": "Yes, the verdict carries the hash of the offer"
+      },
+      "r5": {
+        "q": "Can a person stop it and decide?",
+        "x": "No",
+        "l": "No",
+        "k": "Yes: hold, then the owner approves or rejects"
+      },
+      "r6": {
+        "q": "Does it stand when the agent itself is compromised?",
+        "x": "No, the agent holds the key",
+        "l": "Yes, up to the limit",
+        "k": "Yes where the rail enforces the verdict. On Stellar the account and the facilitator both refuse"
+      },
+      "r7": {
+        "q": "Can the next party check the decision?",
+        "x": "It sees a valid payment, nothing more",
+        "l": "No, it stays inside the wallet",
+        "k": "Yes: a signed verdict, checked with the evaluator's public key"
+      },
+      "note": "KYP is a v0 draft and unaudited. The cap and the second signature are enforced on chain only on Stellar. On any other rail a verdict is enforced by whoever verifies it before signing or settling."
     }
   },
   "es": {
@@ -580,6 +655,7 @@
       "og": "Un veredicto firmado antes de que un agente de IA pague: permitir, retener o bloquear."
     },
     "nav": {
+      "who": "Para quién",
       "how": "Cómo funciona",
       "status": "Qué existe",
       "owner": "Pruébalo con una passkey",
@@ -1124,11 +1200,85 @@
     },
     "dir": {
       "h2": "Dónde seguir",
+      "who": "Los tres tipos de personas que hoy cargan el riesgo, y qué le agrega KYP a x402 y a un límite de gasto.",
       "how": "Los tres pasos de un veredicto, y cómo se ve uno firmado.",
       "connected": "Cada sistema al que KYP está conectado, con una prueba que puedes correr desde la página.",
       "agent": "Un agente real pagando a dos tiendas en testnet, una de ellas hostil, y una billetera de custodia que pregunta antes de enviar.",
       "start": "Tres entradas: como agente, como tienda o con tu propio evaluador.",
       "status": "Qué está construido, qué es borrador y qué no ha sido auditado."
+    },
+    "who": {
+      "h2": "Quién necesita una revisión antes del pago",
+      "lede": "A un agente que puede pagar se le puede convencer de pagar. Hoy ese riesgo lo cargan tres tipos de personas, y cada una adopta KYP en un punto distinto.",
+      "owner": {
+        "t": "Le diste una billetera a un agente",
+        "today": "Hoy los únicos límites son los de la billetera: un saldo, a veces un tope. Un anuncio con instrucciones ocultas, un precio que cambió después de la cotización o un agente comprometido gastan dentro de esos límites.",
+        "with": "Con KYP tu revisor firma cada pago antes de que ocurra, contra tu lista de destinatarios, tu tope en dólares y el monto sobre el cual quieres que te pregunten. En Stellar la cuenta misma rechaza una transferencia que tu revisor no firmó.",
+        "go": "Crea una cuenta con una passkey"
+      },
+      "store": {
+        "t": "Le vendes a agentes por x402",
+        "today": "Hoy no puedes distinguir a un agente que compra para su dueño de uno al que engañaron para comprar. El segundo vuelve como un reclamo, un pedido de devolución y un dueño que deja de mandar agentes a tu tienda.",
+        "with": "Con KYP liquidas solo los pagos que traen un veredicto de un revisor en el que confías, atado a tu oferta exacta. Una tienda AgentPOS sin modificar lo hace apuntando al facilitador KYP: un ajuste en la tienda.",
+        "go": "Conecta una tienda"
+      },
+      "rail": {
+        "t": "Operas una billetera, un servicio de custodia o un facilitador",
+        "today": "Hoy tus controles son tuyos: límites, listas permitidas, aprobaciones. No llevan lo que el dueño quería para este pago, y el servicio que viene después no los puede comprobar.",
+        "with": "Con KYP te niegas a firmar o a liquidar sin un veredicto válido: una llamada a verifyVerdict en el paso donde ya puedes decir que no. El veredicto va firmado, así que quien viene después también lo puede comprobar.",
+        "go": "Mira qué está conectado"
+      }
+    },
+    "cmp": {
+      "h2": "Qué responde cada capa",
+      "lede": "KYP no reemplaza a x402, a un límite de gasto ni a la identidad de un agente. Responde las preguntas que ellos dejan abiertas.",
+      "q": "Pregunta",
+      "x": "Solo x402",
+      "l": "Un límite de gasto en la cuenta",
+      "k": "Con KYP",
+      "r1": {
+        "q": "¿El pago lo firmó quien paga, por lo que pidió quien cobra?",
+        "x": "Sí",
+        "l": "No es su tarea",
+        "k": "Se lo deja a x402"
+      },
+      "r2": {
+        "q": "¿El monto está bajo lo que permite el dueño?",
+        "x": "No",
+        "l": "Sí",
+        "k": "Sí, y en Stellar el tope se valora en dólares con el oráculo Reflector"
+      },
+      "r3": {
+        "q": "¿Es un destinatario que el dueño permite?",
+        "x": "No",
+        "l": "Solo si la cuenta lleva una lista de destinatarios",
+        "k": "Sí"
+      },
+      "r4": {
+        "q": "¿Es la oferta que le cotizaron al agente?",
+        "x": "No",
+        "l": "No",
+        "k": "Sí, el veredicto lleva el hash de la oferta"
+      },
+      "r5": {
+        "q": "¿Puede una persona frenarlo y decidir?",
+        "x": "No",
+        "l": "No",
+        "k": "Sí: se retiene, y el dueño aprueba o rechaza"
+      },
+      "r6": {
+        "q": "¿Se sostiene si el agente mismo está comprometido?",
+        "x": "No, el agente tiene la llave",
+        "l": "Sí, hasta el límite",
+        "k": "Sí donde el riel exige el veredicto. En Stellar lo rechazan la cuenta y el facilitador"
+      },
+      "r7": {
+        "q": "¿Puede el siguiente comprobar la decisión?",
+        "x": "Ve un pago válido y nada más",
+        "l": "No, queda dentro de la billetera",
+        "k": "Sí: un veredicto firmado, que se comprueba con la llave pública del revisor"
+      },
+      "note": "KYP es un borrador v0 y no está auditado. El tope y la segunda firma se exigen en la cadena solo en Stellar. En cualquier otro riel, el veredicto lo hace valer quien lo verifica antes de firmar o liquidar."
     }
   }
 }
