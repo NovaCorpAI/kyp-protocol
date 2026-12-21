@@ -52,7 +52,7 @@
           network: "stellar:pubnet" }
 })
 // { decision: "allow", verdict }</pre>
-            <a href="https://github.com/NovaCorpAI/kyp/blob/main/docs/CONNECT.md" rel="noopener">Connection guide</a>
+            <a href="https://github.com/NovaCorpAI/kyp-protocol/blob/main/docs/CONNECT.md" rel="noopener">Connection guide</a>
           </article>
           <article>
             <p class="who">You sign, settle or receive payments</p>
@@ -67,7 +67,7 @@ const r = await verifyVerdict(verdict, {
              amount, rail },
 });
 if (!r.ok) refuse(r.error.code);</pre>
-            <a href="https://github.com/NovaCorpAI/kyp/tree/main/packages/kyp" rel="noopener">Verifier package</a>
+            <a href="https://github.com/NovaCorpAI/kyp-protocol/tree/main/packages/kyp" rel="noopener">Verifier package</a>
           </article>
           <article>
             <p class="who">You write the rules</p>
@@ -79,7 +79,7 @@ cp policy.example.json policy.json
 KYP_EVALUATOR_SEED_FILE=evaluator.seed \
 KYP_POLICY_FILE=policy.json \
 node src/main.ts</pre>
-            <a href="https://github.com/NovaCorpAI/kyp/tree/main/apps/evaluator-mcp" rel="noopener">Evaluator over MCP</a>
+            <a href="https://github.com/NovaCorpAI/kyp-protocol/tree/main/apps/evaluator-mcp" rel="noopener">Evaluator over MCP</a>
           </article>
         </div>
         <p class="aside">The links open the repository, which becomes public with the hackathon submission.</p>

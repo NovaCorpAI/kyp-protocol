@@ -108,6 +108,10 @@ Not done yet:
 
 Every commit is dated in the history (`git log --date=iso`). Times below are UTC-3.
 
+This repository continues [NovaCorpAI/kyp](https://github.com/NovaCorpAI/kyp), with the same
+history and the same commit hashes. That repository was frozen on 2026-12-21 as the entry to the
+Build Your Bridge hackathon, whose deadline was 2026-12-20; work after that date lands here.
+
 **Before 2026-12-14 13:00** (2026-12-01 to 2026-12-13, 15 commits): the v0 draft of the
 specification, the TypeScript verifier and the conformance vectors, the Soroban policy contract,
 the testnet probe, the x402 facilitator gate and its HTTP service, escrow holds through Trustless
@@ -139,6 +143,8 @@ One command, from a fresh clone. It needs Node 22.18 or newer, pnpm and a networ
 No keys, no accounts, no Rust toolchain.
 
 ```bash
+git clone https://github.com/NovaCorpAI/kyp-protocol.git
+cd kyp-protocol
 pnpm install
 pnpm demo
 ```

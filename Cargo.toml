@@ -6,7 +6,7 @@ members = ["contracts/*"]
 version = "0.0.1"
 edition = "2021"
 license = "Apache-2.0"
-repository = "https://github.com/NovaCorpAI/kyp"
+repository = "https://github.com/NovaCorpAI/kyp-protocol"
 
 [workspace.dependencies]
 # stellar-accounts is experimental and breaks between minors: keep the exact pin.

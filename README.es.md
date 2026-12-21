@@ -111,6 +111,11 @@ Lo que falta:
 
 Cada commit tiene su fecha en el historial (`git log --date=iso`). Las horas de abajo son UTC-3.
 
+Este repositorio continúa [NovaCorpAI/kyp](https://github.com/NovaCorpAI/kyp), con el mismo
+historial y los mismos hashes de commit. Ese repositorio quedó congelado el 2026-12-21 como la
+entrega a la hackathon Build Your Bridge, cuyo plazo venció el 2026-12-20; el trabajo posterior a
+esa fecha se sube aquí.
+
 **Antes del 2026-12-14 13:00** (del 2026-12-01 al 2026-12-13, 15 commits): el borrador v0 de la
 especificación, el verificador en TypeScript y los vectores de conformidad, el contrato Soroban de
 política, la sonda de testnet, la compuerta del facilitador x402 y su servicio HTTP, las
@@ -143,6 +148,8 @@ Un comando, desde un clon limpio. Necesita Node 22.18 o superior, pnpm y conexi�
 Sin llaves, sin cuentas y sin instalar Rust.
 
 ```bash
+git clone https://github.com/NovaCorpAI/kyp-protocol.git
+cd kyp-protocol
 pnpm install
 pnpm demo
 ```

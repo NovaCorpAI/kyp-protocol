@@ -1,6 +1,6 @@
 /**
  * KYP (Know Your Payment): issue and verify signed pre-payment verdicts.
- * Specification: https://github.com/NovaCorpAI/kyp/blob/main/spec/kyp-v0.md
+ * Specification: https://github.com/NovaCorpAI/kyp-protocol/blob/main/spec/kyp-v0.md
  */
 export * from "./types.ts";
 export { kypError, KypIssueError, type KypError, type KypErrorCode } from "./errors.ts";
