@@ -23,6 +23,24 @@ Nothing here is audited.
 | 12 | Approver for a Fystack cosigner callback: approves a Stellar payment only when a verdict covers that exact transaction | `apps/fystack-approver` | block 1, `@stellar/stellar-sdk`, `node:crypto` (RS256) | `pnpm --filter @kyp/fystack-approver test` (20 tests). Linked to a real cosigner (v0.3.1) on 2026-12-17: signed pings verified and answered. It has not decided a real payment, because that cosigner version refuses Stellar transactions when the callback is on |
 | 13 | Read-only test bench: a function that questions public RPC and Horizon about contracts, an oracle price and transactions, and a page script that prints each answer and verifies a verdict in the browser | `apps/site/src/api/probe.ts`, `apps/site/src/bench/bench.ts` | `@stellar/stellar-sdk`, block 1, block 7d, `esbuild` | run on the public site on 2026-12-18: 11 of 11 checks answered as expected. Holds no key and sends no transaction |
 
+## How close each block is to "install and use"
+
+A block is **ready to install** when it is a package of its own that does not need the rest of
+this repository, takes its settings as parameters, has a guide for testnet and for mainnet, has
+tests that include the failure cases, and states its costs and risks. Anything short of that is
+listed with what it lacks.
+
+| Block | Level | What it lacks |
+| ----- | ----- | ------------- |
+| 1 Verdict: `kyp-protocol` (TypeScript) and `kyp-verify` (Python) | Ready to install from a clone | Publication on npm and PyPI. CI packs both, installs them in an empty folder and runs them on every push. No network, so no testnet or mainnet guide applies |
+| 2 Policy contract | Reusable with work | A released WASM with a verified build (SEP-55) and an external audit. It has tests, a self-review with known limits (`SECURITY.md`), and deployments on testnet and mainnet |
+| 3 Facilitator gate, 4 escrow holds | Reusable with work | Its own published package: today it is a workspace package that resolves `kyp-protocol` locally. 37 tests, settings by environment variable |
+| 7d Evaluator over MCP | Reusable with work | Its own published package and a mainnet guide. 50 tests, declarative policy file, runs on testnet from a fresh clone (`pnpm demo:agent`) |
+| 11 Fystack gate, 12 Fystack approver | Reusable with work | Published packages, and a cosigner that accepts Stellar transactions with the callback on (12). 15 and 20 tests. Sandbox only |
+| 6 WebAuthn bridge, 7 passkey owner, 7b hosted console | Example only | A package, parameters instead of constants, and tests: none of the three has unit tests. They have run with real passkeys on testnet and mainnet, and the cost and recovery notes are below |
+| 5 Inspecting signer, 10 Fystack client | Example only | A package and tests of their own. Both are small and used by every run of their demos |
+| 7c Hosted demo service, 8 walk-through, 9 demo harness, 13 test bench | Example only | They are demonstrations of the blocks above, written for this repository's own site and demos |
+
 ## Reusing a block
 
 1. **Verdict (1).** Import `kyp-protocol`. `verifyVerdict` needs only the evaluator's public key; run
