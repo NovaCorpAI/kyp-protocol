@@ -32,6 +32,15 @@ async function waitFor(url: string, name: string): Promise<void> {
   throw new Error(`${name} did not start at ${url}`);
 }
 
+// Network fees on testnet stopped being a guide to mainnet on 2026-12-22. Testnet's contract state
+// passed its target size (7.26 GB against 7.0 GB), and past that point the rent for new entries is
+// multiplied by the network's growth factor of 5,000. The first payment under a new payment rule,
+// which writes the rule's spending record, went from 5,263,624 stroops on 2026-12-21 to
+// 2,479,292,659 (248 XLM) a day later; an ordinary payment from 19,000 to 125,049. Mainnet's state
+// was at 1.67 GB of 3.0 GB the same day and its fees did not move. So on testnet, and only there,
+// the ceiling is generous: 1,000 XLM of friendbot money, paid by the demo's operator.
+const TESTNET_FEE_CEILING = process.env.KYP_TESTNET_MAX_FEE_STROOPS ?? "10000000000";
+
 export async function startServices(onLine: (line: string) => void = () => {}): Promise<Services> {
   const state = loadState();
   const store = Keypair.fromSecret(state.payee).publicKey();
@@ -77,11 +86,7 @@ export async function startServices(onLine: (line: string) => void = () => {}): 
       KYP_NETWORK: NETWORK,
       KYP_FEE_PAYER_SECRET: state.operator,
       KYP_TRUSTED_KEYS: evaluatorKey(),
-      // The first payment under a new payment rule costs far more than the ones after it (spec 7.3):
-      // it writes the rule's spending record, and that rent follows the size of the network's state.
-      // On testnet it was under 5,000,000 stroops on 2026-12-18 and 5,263,624 on 2026-12-21, so the
-      // ceiling leaves room. Later payments cost about 19,000.
-      KYP_MAX_FEE_STROOPS: "20000000",
+      KYP_MAX_FEE_STROOPS: TESTNET_FEE_CEILING,
       PORT: String(PORTS.facilitator),
     });
     // The attacker's facilitator: plain x402, no KYP, paid for by the attacker.

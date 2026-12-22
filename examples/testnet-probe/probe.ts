@@ -47,6 +47,14 @@ import { inspectingSigner } from "./escrow-signer.ts";
 import { TRUSTLESS_WORK_URLS, trustlessWork } from "./trustlesswork.ts";
 
 const MAINNET = process.env.KYP_NETWORK === "mainnet";
+// Network fees on testnet stopped being a guide to mainnet on 2026-12-22. Testnet's contract state
+// passed its target size (7.26 GB against 7.0 GB), and past that point the rent for new entries is
+// multiplied by the network's growth factor of 5,000. The first payment under a new payment rule,
+// which writes the rule's spending record, went from 5,263,624 stroops on 2026-12-21 to
+// 2,479,292,659 (248 XLM) a day later; an ordinary payment from 19,000 to 125,049. Mainnet's state
+// was at 1.67 GB of 3.0 GB the same day and its fees did not move. So on testnet, and only there,
+// the ceiling is generous: 1,000 XLM of friendbot money, paid by the demo's operator.
+const TESTNET_FEE_CEILING = Number(process.env.KYP_TESTNET_MAX_FEE_STROOPS ?? "10000000000");
 if (MAINNET && process.env.KYP_ALLOW_MAINNET !== "yes") {
   throw new Error("mainnet moves real funds and this contract is unaudited: set KYP_ALLOW_MAINNET=yes to go on");
 }
@@ -689,9 +697,9 @@ async function pay(flags: Set<string>, units: bigint, key: AssetKey, held?: { es
       feePayerSecret: state.operator!,
       trustedKeys: [flags.has("--untrusted") ? strangerKey : evaluatorKey],
       ...(MAINNET && { rpcUrl: RPC_URL }),
-      // The first transfer to a new escrow creates its balance entry, which costs
-      // more than the default ceiling of 50,000 stroops.
-      ...(held && { maxTransactionFeeStroops: 1_000_000 }),
+      // Mainnet: the library's ceiling of 50,000 stroops, or 1,000,000 for the first transfer to a
+      // new escrow, which creates its balance entry. Testnet: see TESTNET_FEE_CEILING.
+      ...(MAINNET ? held && { maxTransactionFeeStroops: 1_000_000 } : { maxTransactionFeeStroops: TESTNET_FEE_CEILING }),
     }) as never;
   } else {
     const apiKey = process.env.KYP_FACILITATOR_API_KEY;

@@ -44,8 +44,10 @@ export async function startServices(onLine: (line: string) => void = () => {}): 
       KYP_FEE_PAYER_SECRET: state.operator,
       KYP_TRUSTED_KEYS: evaluatorKey,
       KYP_ACCEPT_ESCROW_HOLDS: "trustless-work",
-      // The first transfer into a new escrow creates its balance entry.
-      KYP_MAX_FEE_STROOPS: "1000000",
+      // Testnet only. Its rent for new entries rose about 470 times on 2026-12-22, when its contract
+      // state passed its target size; see the note in examples/agent-mcp/services.ts. 1,000 XLM of
+      // friendbot money. On mainnet 1,000,000 stroops covered the first transfer into a new escrow.
+      KYP_MAX_FEE_STROOPS: process.env.KYP_TESTNET_MAX_FEE_STROOPS ?? "10000000000",
       PORT: String(PORTS.facilitator),
     });
     await waitFor(`${URLS.facilitator}/supported`, "facilitator");
