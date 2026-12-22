@@ -1,0 +1,25 @@
+{
+  "name": "kyp-mpp-charge-demo",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "demo": "node run.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@stellar/mpp": "0.7.1",
+    "@stellar/stellar-sdk": "^15.1.0",
+    "express": "^5.1.0",
+    "kyp-agent": "workspace:*",
+    "kyp-evaluator": "workspace:*",
+    "kyp-mpp": "workspace:*",
+    "kyp-protocol": "workspace:*",
+    "mppx": "^0.6.31"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3"
+  }
+}

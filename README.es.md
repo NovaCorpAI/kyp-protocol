@@ -83,6 +83,7 @@ ellos dejan abierto. La comparación, pregunta por pregunta, está en
 | Cuentas inteligentes de OpenZeppelin (`stellar-accounts` 0.8.0) | La cuenta del dueño y sus reglas por agente | Mainnet y testnet |
 | Oráculo Reflector | Valorar el pago en USD para el tope | Mainnet y testnet |
 | x402 en Stellar | Llevar el veredicto junto al pago | Mainnet y testnet |
+| MPP en Stellar (`@stellar/mpp`, cobro) | Un segundo riel para el mismo veredicto: el agente pregunta antes de firmar, el vendedor rechaza un pago sin veredicto | Testnet (2026-12-22) |
 | Passkeys (`smart-account-kit`) | El dueño crea, delega y revoca con una passkey | Testnet, en la demo en vivo; mainnet, desde la consola local |
 | Custodia en garantía de Trustless Work | Un veredicto `hold` envía los fondos a una garantía que una persona libera o devuelve | Testnet: por script y en la demo alojada |
 
@@ -101,6 +102,7 @@ especificación está en v0 y va a cambiar.
 | Contrato de política Soroban (`contracts/kyp-policy`) | 23 pruebas unitarias; desplegado en testnet y mainnet |
 | Facilitador KYP (`apps/facilitator`) | Servicio x402 (`/verify`, `/settle`, `/supported`); 37 pruebas; liquidó en testnet y mainnet |
 | Revisor sobre MCP (`apps/evaluator-mcp`) | La herramienta `kyp_check_payment` sobre un archivo de política de nivel 0; ata el veredicto y agrega la segunda firma en transferencias de cuentas inteligentes; registra los pagos retenidos para que el dueño los apruebe o rechace; 42 pruebas; liquidó en testnet desde un agente real (`examples/agent-mcp`) |
+| KYP sobre MPP (`packages/mpp`) | Gancho del cliente y puerta del vendedor para el método de cobro de Stellar; 116 pruebas; dos pagos liquidados en testnet (2026-12-22). No está en mainnet ni se exige en la cadena: ver su README |
 | Consola del dueño y demo alojada (`apps/site`) | En vivo sobre testnet |
 
 Lo que falta:
@@ -163,6 +165,7 @@ consola del dueño con passkey y la demo alojada en testnet.
 | La billetera del agente, o cualquier cliente x402 | [`kyp-agent`](packages/agent/README.es.md) | Preguntar al revisor, verificar el veredicto y pagar solo con un permiso verificado. Tres líneas alrededor de tu llamada x402 actual |
 | El dueño, que corre la revisión | [`kyp-evaluator`](apps/evaluator-mcp/README.es.md) | Un servidor MCP con la herramienta `kyp_check_payment`, un archivo de política y retenciones que apruebas o rechazas. `npx kyp-evaluator init` y se corre |
 | Una tienda, un facilitador, un servicio de billetera | [`kyp-protocol`](packages/kyp/README.md) (TypeScript) o [`kyp-verify`](implementations/python/README.es.md) (Python) | `verifyVerdict`: una llamada en el paso donde ya puedes negarte |
+| Cualquiera de los dos lados de un pago MPP en Stellar | [`kyp-mpp`](packages/mpp/README.es.md) | Una línea en el cliente `mppx` para que pregunte antes de firmar; un middleware delante de `mppx.charge` para que el vendedor no liquide nada sin veredicto |
 
 ```sh
 npm install kyp-agent        # el lado que paga
@@ -225,6 +228,26 @@ mintiéndole al revisor, y saltándoselo en cada tienda.
 En las dos últimas la tienda y el facilitador del atacante no piden nada, y la cuenta inteligente
 igual se niega. Ver [`examples/agent-mcp`](examples/agent-mcp/README.es.md).
 
+Un tercero paga por un segundo riel:
+
+```bash
+pnpm demo:mpp              # sin modelo y sin llaves
+```
+
+El mismo revisor, un vendedor que cobra por MPP (Machine Payments Protocol, método de cobro de
+Stellar) y un agente que le paga. Cinco escenas, trece comprobaciones: permitido, retenido y
+luego aprobado por el dueño, bloqueado, tres formas de pagar esquivando a KYP, y el revisor
+caído. Ver [`examples/mpp-charge`](examples/mpp-charge/README.es.md). `kyp-mpp` y el revisor que
+lee ofertas MPP (`kyp-evaluator` 0.0.2) están en este repositorio y todavía no en npm.
+
+Una nota sobre las comisiones de testnet. El 2026-12-22 el estado de contratos de la testnet de
+Stellar pasó su tamaño objetivo (7,26 GB contra 7,0 GB), y desde ese punto la red multiplica el
+arriendo de cada entrada nueva. El primer pago bajo una regla de pago nueva pasó de 0,5 XLM el día
+anterior a 248 XLM; mainnet, con 1,67 GB de 3,0 GB, no se movió. Las demos lo pagan con dinero de
+friendbot y sus techos de comisión se subieron solo en testnet (`KYP_TESTNET_MAX_FEE_STROOPS`,
+1.000 XLM por defecto). La demo de MPP no crea entradas de contrato y sigue costando 0,0007 XLM
+por pago.
+
 Sin correr nada: [kyp-protocol.agentposhq.com](https://kyp-protocol.agentposhq.com/es) tiene un botón por cada pieza
 conectada que le pregunta a la red pública y escribe la respuesta, y una consola del dueño en
 [/es/owner](https://kyp-protocol.agentposhq.com/es/owner) donde una passkey crea la cuenta.
@@ -260,6 +283,7 @@ Modelo de amenazas, qué se revisó y los límites conocidos: [`SECURITY.es.md`]
 | `packages/kyp` | Verificador, emisor y utilidades de la extensión x402 en TypeScript (`kyp-protocol`) |
 | `contracts/kyp-policy` | Contrato de política Soroban para cuentas inteligentes de OpenZeppelin |
 | `packages/agent` | El lado que paga: pregunta al revisor, verifica el veredicto y paga solo con un permiso verificado (`kyp-agent`) |
+| `packages/mpp` | KYP sobre MPP, cobro de Stellar: el gancho del cliente y la puerta del vendedor (`kyp-mpp`) |
 | `apps/facilitator` | Facilitador x402 que rechaza un pago sin veredicto válido |
 | `apps/evaluator-mcp` | Revisor como servidor MCP: la herramienta `kyp_check_payment` |
 | `apps/fystack-approver` | Servidor de la llamada de aprobación del cofirmante de Fystack en Stellar; enlazado a un cofirmante real el 2026-12-17, que todavía no firma pagos de Stellar con la llamada activada |

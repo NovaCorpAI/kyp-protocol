@@ -365,6 +365,33 @@ codes `KYP_VERDICT_MISSING`, `KYP_UNSUPPORTED_TRANSACTION` and `KYP_BINDING_MISM
 EVM (smart accounts with a co-signer module) and fiat rails (the verdict is checked by the payment
 gateway before capture) are in scope and not yet specified.
 
+### 7.5 MPP profile, Stellar charge (provisional)
+
+The Machine Payments Protocol has no facilitator: the payee issues a challenge, the payer signs
+a SEP-41 `transfer` and the payee broadcasts it. The verdict is checked by the two parties that
+remain.
+
+- `rail.protocol` is `mpp`. `rail.network` is the CAIP-2 id in the challenge's
+  `request.methodDetails.network`.
+- The payer's agent asks for a verdict when it receives the challenge and before it creates the
+  credential. The offer it sends is the challenge's `request` object as JSON text; `offerHash`
+  binds the verdict to it. It MUST NOT sign without a verified `allow`.
+- The verdict travels in the `KYP-Verdict` request header, as the base64url of its JSON, on the
+  request that carries the `Authorization: Payment` credential.
+- A payee that requires a verdict reads the transaction in the credential before it verifies or
+  broadcasts it. It takes payer, destination, amount and token from that transaction, never
+  from the header, and runs section 6 with them. It refuses a credential whose transaction is
+  not a single SEP-41 `transfer`, and a push-mode credential, which was broadcast before the
+  payee could refuse it. It adds the codes `KYP_VERDICT_MISSING`, `KYP_VERDICT_UNREADABLE`,
+  `KYP_PAYMENT_UNREADABLE` and `KYP_PUSH_UNSUPPORTED`.
+- The payee marks the verdict as settled (step 9) when it lets the payment through.
+
+This profile is weaker than 7.3: the payer is an ordinary account and no contract checks the
+verdict, so a payer that skips the evaluator and a payee that does not ask for a verdict are
+stopped by nothing. It is provisional for that reason, and because the offer is the request as
+parsed by the client rather than the bytes of the challenge header. Session (channel) payments
+are not specified.
+
 ## 8. Settlement record
 
 After settlement, any party MAY issue a record `kyp-settlement-0` in the same envelope, with body

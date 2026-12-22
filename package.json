@@ -14,6 +14,7 @@
     "typecheck": "pnpm -r typecheck",
     "vectors": "pnpm --filter kyp-protocol vectors",
     "conformance": "pnpm --filter kyp-protocol conformance",
-    "conformance:python": "pnpm --filter kyp-protocol conformance --cmd \"python ../../implementations/python/kyp_verify.py\""
+    "conformance:python": "pnpm --filter kyp-protocol conformance --cmd \"python ../../implementations/python/kyp_verify.py\"",
+    "demo:mpp": "node examples/mpp-charge/run.ts"
   }
 }

@@ -160,7 +160,7 @@ que ignora: una regla ignorada sería una regla que nadie hace cumplir.
 - No tiene límites por período ni de velocidad.
 - No le avisa al dueño que hay un pago esperando ni tiene una página para decidir: el dueño corre
   un comando. Las revisiones viven en un archivo JSON, lo que sirve para un solo proceso revisor.
-- Solo lee ofertas x402.
+- Lee ofertas x402 y ofertas de cobro MPP en Stellar (el `request` del desafío), estas últimas desde la versión 0.0.2. Una oferta en cualquier otro formato hace fallar `offer.match`.
 - Firma junto al agente solo `transfer` en cuentas inteligentes de OpenZeppelin con un firmante
   Ed25519 del revisor y el digest `preimage-v1`. No retiene pagos en un depósito en garantía: el
   revisor que lo hace es `apps/site/src/api/evaluator.ts`.

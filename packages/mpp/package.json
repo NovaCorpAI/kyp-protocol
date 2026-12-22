@@ -1,0 +1,68 @@
+{
+  "name": "kyp-mpp",
+  "version": "0.0.1",
+  "description": "KYP on the Machine Payments Protocol (MPP), Stellar charge: the client asks the evaluator before it signs, the server refuses a payment that carries no valid verdict.",
+  "license": "Apache-2.0",
+  "author": "NovaCorpAI SpA",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NovaCorpAI/kyp-protocol.git",
+    "directory": "packages/mpp"
+  },
+  "homepage": "https://kyp-protocol.agentposhq.com",
+  "bugs": {
+    "url": "https://github.com/NovaCorpAI/kyp-protocol/issues"
+  },
+  "keywords": [
+    "kyp",
+    "know-your-payment",
+    "mpp",
+    "machine-payments",
+    "ai-agents",
+    "agent-payments",
+    "stellar"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.es.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "kyp-agent": "workspace:^",
+    "kyp-protocol": "workspace:^"
+  },
+  "peerDependencies": {
+    "@stellar/stellar-sdk": ">=15.1.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "@types/node": "^24.0.0",
+    "kyp-evaluator": "workspace:*",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  }
+}

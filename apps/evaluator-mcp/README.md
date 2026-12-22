@@ -156,7 +156,7 @@ something it ignores: an ignored rule would be a rule nobody enforces.
 - No per period or velocity limits.
 - It does not tell the owner that a payment is waiting, and it has no page to decide on: the
   owner runs a command. Reviews live in one JSON file, which suits one evaluator process.
-- It reads x402 offers only.
+- It reads x402 offers and MPP Stellar charge offers (the `request` of the challenge), the second from version 0.0.2. An offer in any other format fails `offer.match`.
 - It co-signs `transfer` on OpenZeppelin smart accounts with an Ed25519 evaluator signer and the
   `preimage-v1` digest, and nothing else. It does not hold payments in escrow: the evaluator that
   does is `apps/site/src/api/evaluator.ts`.

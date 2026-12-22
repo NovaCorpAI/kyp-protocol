@@ -74,6 +74,16 @@ jobs:
           grep -q "3 USDC: held ABOVE_REVIEW_THRESHOLD" agent.txt
           grep -q "8 USDC: blocked ABOVE_PAYMENT_CAP" agent.txt
           node agent-quickstart.ts http://127.0.0.1:4810/mcp AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= $PAYER $PAYEE | grep -q "1 USDC: blocked KYP_UNTRUSTED_EVALUATOR"
+      - name: Install kyp-mpp from its tarball next to the SDK version @stellar/mpp needs
+        run: |
+          (cd packages/mpp && pnpm pack --pack-destination "$RUNNER_TEMP")
+          mkdir "$RUNNER_TEMP/mpp-user" && cd "$RUNNER_TEMP/mpp-user" && npm init -y > /dev/null
+          npm install "$RUNNER_TEMP"/kyp-protocol-*.tgz "$RUNNER_TEMP"/kyp-agent-*.tgz "$RUNNER_TEMP"/kyp-mpp-*.tgz @stellar/stellar-sdk@15.1.0
+          cp "$GITHUB_WORKSPACE/packages/mpp/examples/gate-check.mjs" .
+          node gate-check.mjs | tee gate.txt
+          grep -q "no credential: passes to MPP" gate.txt
+          grep -q "payment without a verdict: KYP_VERDICT_MISSING" gate.txt
+          grep -q "transfer read: 10000000" gate.txt
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"

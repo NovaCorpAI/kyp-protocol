@@ -74,6 +74,39 @@ describe("kyp_check_payment over MCP", () => {
     expect(((await call(ask("10000000", { offer: JSON.stringify(requirement) }))).body.verdict as Verdict).body.decision).toBe("allow");
   });
 
+  it("reads an MPP Stellar charge offer, and blocks a payment that differs from it", async () => {
+    const mpp = { protocol: "mpp", network: "stellar:testnet" };
+    const mppPolicy = JSON.stringify({ payers: [PAYER], rails: [mpp], assets: [{ asset: USDC, decimals: 7, cap: "50000000", reviewAbove: "20000000" }], payees: [STORE] });
+    const mppConfig: EvaluatorConfig = { ...config, policy: parsePolicy(mppPolicy), policyText: mppPolicy };
+    const request = { amount: "10000000", currency: USDC.split(":").pop(), recipient: STORE.split(":").pop(), methodDetails: { network: "stellar:testnet" } };
+    const decided = async (offer: string) => (await checkPayment({ ...ask("10000000", { offer }), rail: mpp }, mppConfig)).body;
+    expect((await decided(JSON.stringify(request))).decision).toBe("allow");
+    const cases: [unknown, string][] = [
+      [{ ...request, amount: "9000000" }, "PAYMENT_DIFFERS_FROM_OFFER"],
+      [{ ...request, recipient: "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF" }, "PAYMENT_DIFFERS_FROM_OFFER"],
+      [{ ...request, currency: "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC" }, "PAYMENT_DIFFERS_FROM_OFFER"],
+      [{ ...request, methodDetails: { network: "stellar:pubnet" } }, "PAYMENT_DIFFERS_FROM_OFFER"],
+      [{ ...request, methodDetails: undefined }, "PAYMENT_DIFFERS_FROM_OFFER"],
+      // An x402 requirement is not an MPP offer, and the other way around.
+      [{ scheme: "exact", network: "stellar:testnet", asset: request.currency, amount: "10000000", payTo: request.recipient }, "PAYMENT_DIFFERS_FROM_OFFER"],
+      [{ accepts: [request] }, "PAYMENT_DIFFERS_FROM_OFFER"],
+    ];
+    for (const [offer, code] of cases) {
+      const body = await decided(JSON.stringify(offer));
+      expect(body.decision).toBe("block");
+      expect(body.checks).toContainEqual({ type: "offer.match", result: "fail", code });
+    }
+    expect((await decided("amount: one dollar")).checks).toContainEqual({ type: "offer.match", result: "fail", code: "OFFER_UNREADABLE" });
+    // The x402 evaluator does not take an MPP offer for an x402 payment.
+    const crossed = (await call(ask("10000000", { offer: JSON.stringify(request) }))).body.verdict as Verdict;
+    expect(crossed.body.checks).toContainEqual({ type: "offer.match", result: "fail", code: "PAYMENT_DIFFERS_FROM_OFFER" });
+    // A rail whose offers this evaluator cannot read stays unsupported.
+    const other = { protocol: "ap2", network: "stellar:testnet" };
+    const otherPolicy = JSON.stringify({ payers: [PAYER], rails: [other], assets: [{ asset: USDC, decimals: 7, cap: "50000000", reviewAbove: "20000000" }], payees: [STORE] });
+    const unread = await checkPayment({ ...ask("10000000", { offer: JSON.stringify(request) }), rail: other }, { ...config, policy: parsePolicy(otherPolicy), policyText: otherPolicy });
+    expect(unread.body.checks).toContainEqual({ type: "offer.match", result: "fail", code: "OFFER_FORMAT_UNSUPPORTED" });
+  });
+
   it("holds for a person above the review threshold, and that verdict authorizes nothing", async () => {
     const { body } = await call(ask("30000000"));
     const verdict = body.verdict as Verdict;

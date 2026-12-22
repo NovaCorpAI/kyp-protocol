@@ -112,12 +112,14 @@ function request(input: unknown): CheckInput {
 
 /**
  * `offer.match` (spec 4.8): the payment equals what the payee asked for. Reads
- * x402 offers, a `PaymentRequired` or one of its requirements. An offer this
- * evaluator cannot read fails the check: it never vouches for text it did not understand.
+ * x402 offers (a `PaymentRequired` or one of its requirements) and MPP Stellar
+ * charge offers (the `request` of the challenge). An offer this evaluator
+ * cannot read fails the check: it never vouches for text it did not understand.
  */
 export function offerMatch(asked: CheckInput): Check {
   const fail = (code: string): Check => ({ type: "offer.match", result: "fail", code });
-  if (asked.rail.protocol !== "x402") return fail("OFFER_FORMAT_UNSUPPORTED");
+  const { protocol } = asked.rail;
+  if (protocol !== "x402" && protocol !== "mpp") return fail("OFFER_FORMAT_UNSUPPORTED");
   let parsed: unknown;
   try {
     parsed = JSON.parse(asked.offer ?? "");
@@ -125,22 +127,19 @@ export function offerMatch(asked: CheckInput): Check {
     return fail("OFFER_UNREADABLE");
   }
   if (typeof parsed !== "object" || parsed === null) return fail("OFFER_UNREADABLE");
-  const accepts = (parsed as { accepts?: unknown }).accepts;
-  const options = Array.isArray(accepts) ? accepts : [parsed];
   // CAIP ids end in the reference the rail itself uses: the account, the token contract.
   const tail = (id: string): string => id.slice(id.lastIndexOf(":") + 1);
+  const accepts = (parsed as { accepts?: unknown }).accepts;
+  const options = protocol === "x402" && Array.isArray(accepts) ? accepts : [parsed];
   const same = options.some((option) => {
     const o = option as Record<string, unknown> | null;
-    return (
-      typeof o === "object" &&
-      o !== null &&
-      o.network === asked.rail.network &&
-      o.amount === asked.amount.value &&
-      typeof o.payTo === "string" &&
-      o.payTo === tail(asked.payee) &&
-      typeof o.asset === "string" &&
-      o.asset === tail(asked.amount.asset)
-    );
+    if (typeof o !== "object" || o === null || o.amount !== asked.amount.value) return false;
+    if (protocol === "mpp") {
+      // The `request` of an MPP challenge, Stellar charge method: amount, currency, recipient, methodDetails.network.
+      const details = o.methodDetails as Record<string, unknown> | null | undefined;
+      return typeof details === "object" && details !== null && details.network === asked.rail.network && o.recipient === tail(asked.payee) && o.currency === tail(asked.amount.asset);
+    }
+    return o.network === asked.rail.network && typeof o.payTo === "string" && o.payTo === tail(asked.payee) && typeof o.asset === "string" && o.asset === tail(asked.amount.asset);
   });
   return same ? { type: "offer.match", result: "pass" } : fail("PAYMENT_DIFFERS_FROM_OFFER");
 }

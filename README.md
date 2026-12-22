@@ -81,6 +81,7 @@ open. The comparison, question by question, is at
 | OpenZeppelin smart accounts (`stellar-accounts` 0.8.0) | The owner's account and its per-agent rules | Mainnet and testnet |
 | Reflector oracle | Pricing the payment in USD for the cap | Mainnet and testnet |
 | x402 on Stellar | Carrying the verdict with the payment | Mainnet and testnet |
+| MPP on Stellar (`@stellar/mpp`, charge) | A second rail for the same verdict: the agent asks before it signs, the seller refuses a payment with no verdict | Testnet (2026-12-22) |
 | Passkeys (`smart-account-kit`) | The owner creates, delegates and revokes with a passkey | Testnet, on the live demo; mainnet, from the local console |
 | Trustless Work escrow | A `hold` verdict sends the funds to an escrow a human releases or refunds | Testnet: by script, and in the hosted demo |
 
@@ -99,6 +100,7 @@ at v0 and will change.
 | Soroban policy contract (`contracts/kyp-policy`) | 23 unit tests; deployed on testnet and mainnet |
 | KYP facilitator (`apps/facilitator`) | x402 service (`/verify`, `/settle`, `/supported`); 37 tests; settled on testnet and mainnet |
 | Evaluator over MCP (`apps/evaluator-mcp`) | The `kyp_check_payment` tool over a level 0 policy file; binds and co-signs smart account transfers; records held payments for the owner to approve or reject; 42 tests; settled on testnet from a real agent (`examples/agent-mcp`) |
+| KYP on MPP (`packages/mpp`) | Client hook and seller gate for the Stellar charge method; 116 tests; two payments settled on testnet (2026-12-22). Not on mainnet, and not enforced on chain: see its README |
 | Owner console and hosted demo (`apps/site`) | Live on testnet |
 
 Not done yet:
@@ -151,13 +153,14 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 
 ## Add it to your own project
 
-> **In plain words.** Three small packages, one per role. You install the one for the place you stand in: the one that pays, the one that decides, or the one that checks.
+> **In plain words.** Small packages, one per role. You install the one for the place you stand in: the one that pays, the one that decides, or the one that checks. A fourth one carries the same verdict over a second payment rail, MPP.
 
 | You are | Install | What you get |
 | --- | --- | --- |
 | The agent's wallet, or any x402 client | [`kyp-agent`](packages/agent/README.md) | Ask the evaluator, verify the verdict, pay only on a verified allow. Three lines around your existing x402 call |
 | The owner, running the check | [`kyp-evaluator`](apps/evaluator-mcp/README.md) | An MCP server with the `kyp_check_payment` tool, a policy file, and holds you approve or reject. `npx kyp-evaluator init`, then run |
 | A store, a facilitator, a wallet service | [`kyp-protocol`](packages/kyp/README.md) (TypeScript) or [`kyp-verify`](implementations/python/README.md) (Python) | `verifyVerdict`: one call in the step where you can already refuse |
+| Either side of an MPP payment on Stellar | [`kyp-mpp`](packages/mpp/README.md) | One spread in the `mppx` client so it asks before it signs; one middleware in front of `mppx.charge` so the seller settles nothing without a verdict |
 
 ```sh
 npm install kyp-agent        # the paying side
@@ -168,7 +171,8 @@ npm install kyp-protocol     # verify a verdict
 The three TypeScript packages are on npm since 2026-12-22 (version 0.0.1, a v0 draft with no
 external review). `kyp-verify` is not on PyPI yet; its README says how to install it from this
 repository. CI packs all four on every push, installs them in an empty folder, starts the
-evaluator and makes the paying side ask it.
+evaluator and makes the paying side ask it. `kyp-mpp` and the evaluator that reads MPP offers
+(`kyp-evaluator` 0.0.2) are in this repository and not on npm yet.
 
 ## How to run
 
@@ -218,6 +222,24 @@ each store. In the last two the attacker's
 store and facilitator ask for nothing, and the smart account still refuses. See
 [`examples/agent-mcp`](examples/agent-mcp/README.md).
 
+A third one pays over a second rail:
+
+```bash
+pnpm demo:mpp              # no model and no keys
+```
+
+The same evaluator, a seller that charges over MPP (the Machine Payments Protocol, Stellar
+charge method) and an agent that pays it. Five scenes, thirteen checks: allowed, held and then
+approved by the owner, blocked, three ways of paying around KYP, and the evaluator down. See
+[`examples/mpp-charge`](examples/mpp-charge/README.md).
+
+A note on testnet fees. On 2026-12-22 Stellar testnet's contract state passed its target size
+(7.26 GB against 7.0 GB), and from that point the network multiplies the rent of every new entry.
+The first payment under a new payment rule went from 0.5 XLM the day before to 248 XLM; mainnet,
+at 1.67 GB of 3.0 GB, did not move. The demos pay it with friendbot money and their fee ceilings
+are raised on testnet only (`KYP_TESTNET_MAX_FEE_STROOPS`, 1,000 XLM by default). The MPP demo
+creates no contract entries and still costs 0.0007 XLM a payment.
+
 Without running anything: [kyp-protocol.agentposhq.com](https://kyp-protocol.agentposhq.com) has a button per
 connected piece that questions the public network and prints the answer, and an owner console
 at [/owner](https://kyp-protocol.agentposhq.com/owner) where a passkey creates the account.
@@ -253,6 +275,7 @@ Threat model, what was reviewed and the known limits: [`SECURITY.md`](SECURITY.m
 | `packages/kyp` | TypeScript verifier, issuer and x402 extension helpers (`kyp-protocol`) |
 | `contracts/kyp-policy` | Soroban policy contract for OpenZeppelin smart accounts |
 | `packages/agent` | The paying side: asks the evaluator, verifies the verdict, pays only on a verified allow (`kyp-agent`) |
+| `packages/mpp` | KYP on MPP, Stellar charge: the client hook and the seller's gate (`kyp-mpp`) |
 | `apps/facilitator` | x402 facilitator that refuses a payment without a valid verdict |
 | `apps/evaluator-mcp` | Evaluator as an MCP server: the `kyp_check_payment` tool (`kyp-evaluator`) |
 | `apps/fystack-approver` | Approval callback server for a Fystack cosigner on Stellar; linked to a real cosigner on 2026-12-17, which does not yet sign Stellar payments with the callback on |
