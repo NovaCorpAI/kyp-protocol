@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@kyp/evaluator-mcp": "workspace:*",
+    "kyp-evaluator": "workspace:*",
     "@kyp/fystack-gate": "workspace:*",
     "kyp-protocol": "workspace:*"
   },

@@ -9,18 +9,21 @@ Spanish: [README.es.md](README.es.md).
 ## Run it
 
 ```sh
-pnpm install
-cd apps/evaluator-mcp
-node src/main.ts keygen evaluator.seed        # prints the public key; the seed stays in the file
-cp policy.example.json policy.json            # edit: your account, your limits
-KYP_EVALUATOR_SEED_FILE=evaluator.seed KYP_POLICY_FILE=policy.json node src/main.ts
+npx kyp-evaluator init my-evaluator   # writes evaluator.seed and policy.json; prints the public key only
+# edit my-evaluator/policy.json: the paying account, who it may pay, your limits
+KYP_EVALUATOR_SEED_FILE=my-evaluator/evaluator.seed KYP_POLICY_FILE=my-evaluator/policy.json npx kyp-evaluator
 ```
+
+Not on npm yet: until it is, run it from this repository (`pnpm install`, `cd apps/evaluator-mcp`,
+and `node src/main.ts` wherever this page says `kyp-evaluator`). `init` never overwrites a file.
+The paying side is [`kyp-agent`](../../packages/agent/README.md): it calls this tool and verifies
+what comes back.
 
 It serves MCP over Streamable HTTP at `http://127.0.0.1:4810/mcp` (`KYP_MCP_HOST`, `KYP_MCP_PORT`).
 `KYP_EVALUATOR_ID` is how relying parties name the evaluator, usually its URL. Give the public key
 to whoever verifies the verdicts: a store, a facilitator, the account's policy.
 
-Run it on a machine the agent does not control. `node src/main.ts --stdio` exists to try the tool,
+Run it on a machine the agent does not control. `kyp-evaluator --stdio` exists to try the tool,
 but under stdio the agent's host starts the process and can read the key, and a key the agent can
 reach makes every verdict meaningless.
 
@@ -64,9 +67,9 @@ A payment above `reviewAbove` gets a `hold` with `route: "human"` and a `ref`. W
 machine the evaluator runs on:
 
 ```bash
-KYP_REVIEWS_FILE=reviews.json node src/main.ts reviews         # what is waiting
-KYP_REVIEWS_FILE=reviews.json node src/main.ts approve <ref>
-KYP_REVIEWS_FILE=reviews.json node src/main.ts reject <ref>
+KYP_REVIEWS_FILE=reviews.json kyp-evaluator reviews         # what is waiting
+KYP_REVIEWS_FILE=reviews.json kyp-evaluator approve <ref>
+KYP_REVIEWS_FILE=reviews.json kyp-evaluator reject <ref>
 ```
 
 The agent then calls `kyp_check_payment` again for the same payment with `review` set to that

@@ -10,19 +10,22 @@ English: [README.md](README.md).
 ## Cómo correrlo
 
 ```sh
-pnpm install
-cd apps/evaluator-mcp
-node src/main.ts keygen evaluator.seed        # muestra la llave pública; la semilla queda en el archivo
-cp policy.example.json policy.json            # edítalo: tu cuenta, tus límites
-KYP_EVALUATOR_SEED_FILE=evaluator.seed KYP_POLICY_FILE=policy.json node src/main.ts
+npx kyp-evaluator init mi-revisor   # escribe evaluator.seed y policy.json; muestra solo la llave pública
+# edita mi-revisor/policy.json: la cuenta que paga, a quién puede pagar, tus límites
+KYP_EVALUATOR_SEED_FILE=mi-revisor/evaluator.seed KYP_POLICY_FILE=mi-revisor/policy.json npx kyp-evaluator
 ```
+
+Todavía no está en npm: mientras tanto se corre desde este repositorio (`pnpm install`,
+`cd apps/evaluator-mcp`, y `node src/main.ts` donde esta página dice `kyp-evaluator`). `init` nunca
+sobrescribe un archivo. El lado que paga es [`kyp-agent`](../../packages/agent/README.es.md): llama
+a esta herramienta y verifica lo que vuelve.
 
 Sirve MCP por Streamable HTTP en `http://127.0.0.1:4810/mcp` (`KYP_MCP_HOST`, `KYP_MCP_PORT`).
 `KYP_EVALUATOR_ID` es el nombre con que los demás identifican al revisor, normalmente su URL.
 Entrega la llave pública a quien verifica los veredictos: una tienda, un facilitador, la política
 de la cuenta.
 
-Córrelo en una máquina que el agente no controle. `node src/main.ts --stdio` existe para probar
+Córrelo en una máquina que el agente no controle. `kyp-evaluator --stdio` existe para probar
 la herramienta, pero con stdio es el anfitrión del agente quien inicia el proceso y puede leer la
 llave, y una llave al alcance del agente deja sin valor todos los veredictos.
 
@@ -66,9 +69,9 @@ Un pago sobre `reviewAbove` recibe un `hold` con `route: "human"` y un `ref`. Co
 máquina donde corre el revisor:
 
 ```bash
-KYP_REVIEWS_FILE=reviews.json node src/main.ts reviews         # lo que está esperando
-KYP_REVIEWS_FILE=reviews.json node src/main.ts approve <ref>
-KYP_REVIEWS_FILE=reviews.json node src/main.ts reject <ref>
+KYP_REVIEWS_FILE=reviews.json kyp-evaluator reviews         # lo que está esperando
+KYP_REVIEWS_FILE=reviews.json kyp-evaluator approve <ref>
+KYP_REVIEWS_FILE=reviews.json kyp-evaluator reject <ref>
 ```
 
 Después el agente vuelve a llamar a `kyp_check_payment` por el mismo pago con `review` igual a ese

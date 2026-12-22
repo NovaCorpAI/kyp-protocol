@@ -149,6 +149,20 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | 12-19 | A second verifier, in Python, written from the specification alone. It passed 32 of 33 vectors on its first run; the differences it exposed were settled in the specification and six vectors were added | `implementations/python`, `spec/kyp-v0.md`, `vectors/` |
 | 12-18 | Self-review of the policy contract, with its known limits pinned by tests | `SECURITY.md`, `contracts/kyp-policy/src/test.rs` |
 
+## Add it to your own project
+
+> **In plain words.** Three small packages, one per role. You install the one for the place you stand in: the one that pays, the one that decides, or the one that checks.
+
+| You are | Install | What you get |
+| --- | --- | --- |
+| The agent's wallet, or any x402 client | [`kyp-agent`](packages/agent/README.md) | Ask the evaluator, verify the verdict, pay only on a verified allow. Three lines around your existing x402 call |
+| The owner, running the check | [`kyp-evaluator`](apps/evaluator-mcp/README.md) | An MCP server with the `kyp_check_payment` tool, a policy file, and holds you approve or reject. `npx kyp-evaluator init`, then run |
+| A store, a facilitator, a wallet service | [`kyp-protocol`](packages/kyp/README.md) (TypeScript) or [`kyp-verify`](implementations/python/README.md) (Python) | `verifyVerdict`: one call in the step where you can already refuse |
+
+None of the four is on npm or PyPI yet. Until they are, each README says how to build and install
+it from this repository, and CI does exactly that on every push: it packs them, installs them in
+an empty folder, starts the evaluator and makes the paying side ask it.
+
 ## How to run
 
 > **In plain words.** For developers. Two commands start a full demonstration on Stellar's test network, with play money. If you do not write code, the live site shows the same thing with buttons.
@@ -231,8 +245,9 @@ Threat model, what was reviewed and the known limits: [`SECURITY.md`](SECURITY.m
 | `vectors/` | Test vectors every implementation must pass |
 | `packages/kyp` | TypeScript verifier, issuer and x402 extension helpers (`kyp-protocol`) |
 | `contracts/kyp-policy` | Soroban policy contract for OpenZeppelin smart accounts |
+| `packages/agent` | The paying side: asks the evaluator, verifies the verdict, pays only on a verified allow (`kyp-agent`) |
 | `apps/facilitator` | x402 facilitator that refuses a payment without a valid verdict |
-| `apps/evaluator-mcp` | Evaluator as an MCP server: the `kyp_check_payment` tool |
+| `apps/evaluator-mcp` | Evaluator as an MCP server: the `kyp_check_payment` tool (`kyp-evaluator`) |
 | `apps/fystack-approver` | Approval callback server for a Fystack cosigner on Stellar; linked to a real cosigner on 2026-12-17, which does not yet sign Stellar payments with the callback on |
 | `apps/site` | The public site, the owner console and the hosted demo |
 | `apps/fystack-gate` | Payment gate in front of a Fystack wallet: holds the Fystack credential and pays only what a valid verdict allows; run on Stellar testnet on 2026-12-17 |

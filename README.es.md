@@ -154,6 +154,20 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-19 | Un segundo verificador, en Python, escrito solo desde la especificación. Pasó 32 de 33 vectores en su primera corrida; las diferencias que dejó a la vista se resolvieron en la especificación y se agregaron seis vectores | `implementations/python`, `spec/kyp-v0.md`, `vectors/` |
 | 12-18 | Revisión propia del contrato de política, con sus límites conocidos fijados por pruebas | `SECURITY.es.md`, `contracts/kyp-policy/src/test.rs` |
 
+## Agrégalo a tu propio proyecto
+
+> **En simple.** Tres paquetes chicos, uno por rol. Instalas el del lugar donde estás parado: el que paga, el que decide o el que comprueba.
+
+| Eres | Instalas | Qué obtienes |
+| --- | --- | --- |
+| La billetera del agente, o cualquier cliente x402 | [`kyp-agent`](packages/agent/README.es.md) | Preguntar al revisor, verificar el veredicto y pagar solo con un permiso verificado. Tres líneas alrededor de tu llamada x402 actual |
+| El dueño, que corre la revisión | [`kyp-evaluator`](apps/evaluator-mcp/README.es.md) | Un servidor MCP con la herramienta `kyp_check_payment`, un archivo de política y retenciones que apruebas o rechazas. `npx kyp-evaluator init` y se corre |
+| Una tienda, un facilitador, un servicio de billetera | [`kyp-protocol`](packages/kyp/README.md) (TypeScript) o [`kyp-verify`](implementations/python/README.es.md) (Python) | `verifyVerdict`: una llamada en el paso donde ya puedes negarte |
+
+Ninguno de los cuatro está todavía en npm ni en PyPI. Mientras tanto, cada README dice cómo armarlo
+e instalarlo desde este repositorio, y CI hace exactamente eso en cada subida: los empaqueta, los
+instala en una carpeta vacía, levanta el revisor y hace que el lado que paga le pregunte.
+
 ## Cómo correrlo
 
 > **En simple.** Para desarrolladores. Dos comandos levantan una demostración completa en la red de pruebas de Stellar, con dinero de juguete. Si no programas, el sitio en vivo muestra lo mismo con botones.
@@ -238,6 +252,7 @@ Modelo de amenazas, qué se revisó y los límites conocidos: [`SECURITY.es.md`]
 | `vectors/` | Vectores de prueba que toda implementación debe pasar |
 | `packages/kyp` | Verificador, emisor y utilidades de la extensión x402 en TypeScript (`kyp-protocol`) |
 | `contracts/kyp-policy` | Contrato de política Soroban para cuentas inteligentes de OpenZeppelin |
+| `packages/agent` | El lado que paga: pregunta al revisor, verifica el veredicto y paga solo con un permiso verificado (`kyp-agent`) |
 | `apps/facilitator` | Facilitador x402 que rechaza un pago sin veredicto válido |
 | `apps/evaluator-mcp` | Revisor como servidor MCP: la herramienta `kyp_check_payment` |
 | `apps/fystack-approver` | Servidor de la llamada de aprobación del cofirmante de Fystack en Stellar; enlazado a un cofirmante real el 2026-12-17, que todavía no firma pagos de Stellar con la llamada activada |

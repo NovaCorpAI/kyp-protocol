@@ -1,17 +1,53 @@
 {
-  "name": "@kyp/evaluator-mcp",
+  "name": "kyp-evaluator",
   "version": "0.0.1",
-  "private": true,
-  "description": "KYP evaluator as an MCP server: the kyp_check_payment tool of the specification (7.1), with the Stellar co-signature (7.2).",
+  "description": "KYP evaluator as an MCP server: the kyp_check_payment tool, a declarative policy, holds the owner resolves, and the Stellar smart account co-signature.",
   "license": "Apache-2.0",
-  "type": "module",
-  "exports": {
-    ".": "./src/index.ts"
+  "author": "NovaCorpAI SpA",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NovaCorpAI/kyp-protocol.git",
+    "directory": "apps/evaluator-mcp"
   },
+  "homepage": "https://kyp-protocol.agentposhq.com",
+  "bugs": {
+    "url": "https://github.com/NovaCorpAI/kyp-protocol/issues"
+  },
+  "keywords": [
+    "kyp",
+    "know-your-payment",
+    "mcp",
+    "mcp-server",
+    "ai-agents",
+    "agent-payments",
+    "x402",
+    "stellar"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "kyp-evaluator": "./dist/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "policy.example.json",
+    "README.md",
+    "README.es.md",
+    "LICENSE"
+  ],
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22.5"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "tsc -p tsconfig.build.json",
     "start": "node src/main.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
@@ -19,7 +55,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@stellar/stellar-sdk": "^17.5.0",
-    "kyp-protocol": "workspace:*",
+    "kyp-protocol": "workspace:^",
     "smart-account-kit": "0.11.0",
     "zod": "^4.6.7"
   },
@@ -27,5 +63,8 @@
     "@types/node": "^24.0.0",
     "typescript": "^5.9.0",
     "vitest": "^3.2.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

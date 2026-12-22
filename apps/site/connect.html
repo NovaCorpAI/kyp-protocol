@@ -74,12 +74,11 @@ if (!r.ok) refuse(r.error.code);</pre>
             <p class="who">You write the rules</p>
             <h3>Run an evaluator</h3>
             <p>Your key, your policy file, on a machine the agent cannot reach.</p>
-            <pre>node src/main.ts keygen evaluator.seed
-cp policy.example.json policy.json
+            <pre>npx kyp-evaluator init my-evaluator
 
-KYP_EVALUATOR_SEED_FILE=evaluator.seed \
-KYP_POLICY_FILE=policy.json \
-node src/main.ts</pre>
+KYP_EVALUATOR_SEED_FILE=my-evaluator/evaluator.seed \
+KYP_POLICY_FILE=my-evaluator/policy.json \
+npx kyp-evaluator</pre>
             <a href="https://github.com/NovaCorpAI/kyp-protocol/tree/main/apps/evaluator-mcp" rel="noopener">Evaluator over MCP</a>
           </article>
         </div>

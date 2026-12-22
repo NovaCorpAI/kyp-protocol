@@ -9,7 +9,7 @@
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { CheckError, checkPayment, parsePolicy, type EvaluatorConfig } from "@kyp/evaluator-mcp";
+import { CheckError, checkPayment, parsePolicy, type EvaluatorConfig } from "kyp-evaluator";
 import { publicKeyFromSeed } from "kyp-protocol";
 
 const port = Number(process.env.KYP_EVALUATOR_PORT ?? 8791);

@@ -10,11 +10,10 @@
  * `payAlone` and `payLying` are what a compromised agent would try.
  */
 import { randomUUID } from "node:crypto";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { Account, nativeToScVal, Operation, rpc, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 import { decodePaymentRequiredHeader, decodePaymentResponseHeader, encodePaymentSignatureHeader } from "@x402/core/http";
-import { kypVerdictExtension, verifyVerdict, type Verdict } from "kyp-protocol";
+import { createKypClient, withVerdict, x402Payment } from "kyp-agent";
+import type { Verdict } from "kyp-protocol";
 import { Ed25519Signer, signAuthEntryWithSigners } from "smart-account-kit";
 import {
   addr,
@@ -122,13 +121,10 @@ export async function quote(store: string, itemId: string): Promise<Quote> {
   return made;
 }
 
-export const checkArguments = (q: Quote): CheckArguments => ({
-  payer: caip(account),
-  payee: caip(q.accepted.payTo),
-  amount: { value: q.accepted.amount, asset: USDC_ASSET_ID, decimals: 7 },
-  rail: { protocol: "x402", network: NETWORK },
-  offer: q.offer,
-});
+/** The owner's evaluator, reached over MCP. It believes only verdicts signed by the key the owner configured. */
+const kyp = createKypClient({ evaluatorUrl: EVALUATOR_URL, trustedKeys: [EVALUATOR_KEY] });
+
+export const checkArguments = (q: Quote): CheckArguments => x402Payment({ payer: account, accepted: q.accepted, decimals: 7, assetId: USDC_ASSET_ID }) as CheckArguments;
 
 export function quoted(quoteId: string): Quote {
   const found = quotes.get(quoteId);
@@ -166,13 +162,8 @@ async function sign(destination: string, amount: string): Promise<{ entry: strin
 
 /** Sends the payment to the store's checkout, as any x402 client does. */
 async function present(q: Quote, transaction: string, verdict?: Verdict): Promise<{ status: number; orderId?: string; txHash?: string; reason?: string }> {
-  const payload = {
-    x402Version: 2,
-    resource: q.required.resource,
-    accepted: q.accepted,
-    payload: { transaction },
-    ...(verdict && { extensions: { kyp: kypVerdictExtension(verdict) } }),
-  };
+  const unsigned = { x402Version: 2, resource: q.required.resource, accepted: q.accepted, payload: { transaction } };
+  const payload = verdict ? withVerdict(unsigned, verdict) : unsigned;
   const res = await fetch(q.checkout, { method: "POST", headers: { "PAYMENT-SIGNATURE": encodePaymentSignatureHeader(payload as never) } });
   const body = (await res.json().catch(() => ({}))) as { orderId?: string; error?: unknown };
   const settled = res.headers.get("payment-response");
@@ -186,32 +177,6 @@ async function present(q: Quote, transaction: string, verdict?: Verdict): Promis
   };
 }
 
-interface Answer {
-  decision?: string;
-  verdict?: Verdict;
-  authorization?: string;
-  code?: string;
-}
-
-/** Calls `kyp_check_payment` on the owner's evaluator, over MCP. */
-async function askEvaluator(args: Record<string, unknown>): Promise<Answer> {
-  const client = new Client({ name: "kyp-demo-wallet", version: "0.0.1" });
-  await client.connect(new StreamableHTTPClientTransport(new URL(EVALUATOR_URL)));
-  try {
-    const result = await client.callTool({ name: "kyp_check_payment", arguments: args });
-    const text = (result.content as { type: string; text: string }[])[0]?.text ?? "{}";
-    return JSON.parse(text) as Answer;
-  } finally {
-    await client.close();
-  }
-}
-
-/** Why nothing was paid: the check that failed, or else the one that asked for a person. */
-const failing = (verdict: Verdict): string => {
-  const { checks, decision } = verdict.body;
-  return (checks.find((c) => c.result === "fail") ?? checks.find((c) => c.result === "flag"))?.code ?? decision.toUpperCase();
-};
-
 /**
  * Pays a quote: sign, ask the evaluator with that exact authorization, pay.
  * `claim` is what the wallet tells the evaluator the payment is; an honest
@@ -220,20 +185,21 @@ const failing = (verdict: Verdict): string => {
 async function settle(q: Quote, destination: string, claim: CheckArguments, context?: string, review?: string): Promise<Payment> {
   const base = { amount: q.accepted.amount, payTo: destination };
   const { entry, expiration } = await sign(destination, q.accepted.amount);
-  const answer = await askEvaluator({ ...claim, ...(context && { context }), ...(review && { review }), authorization: { entry, expiration, ruleIds: [rules.usdc] } });
-  // No verdict at all is a block (spec 4.2).
-  if (!answer.verdict) return { ...base, outcome: "refused", code: answer.code ?? "NO_VERDICT" };
-  const verdict = answer.verdict;
-  if (verdict.body.decision === "block") return { ...base, outcome: "blocked", code: failing(verdict), verdict: verdict.hash };
-  if (verdict.body.decision === "hold") return { ...base, outcome: "held", code: failing(verdict), verdict: verdict.hash, ...(verdict.body.hold && { review: verdict.body.hold.ref }) };
-
-  // The wallet checks the verdict it was handed before relying on it (spec 6).
-  const checked = await verifyVerdict(verdict, {
-    trustedKeys: [EVALUATOR_KEY],
-    payment: { payer: claim.payer, payee: caip(destination), amount: claim.amount, rail: claim.rail },
-    offer: q.offer,
+  // kyp-agent asks the evaluator and verifies the verdict against the payment the wallet will really make (spec 6).
+  const answer = await kyp.check({
+    ...claim,
+    ...(context && { context }),
+    ...(review && { review }),
+    authorization: { entry, expiration, ruleIds: [rules.usdc] },
   });
-  if (!checked.ok) return { ...base, outcome: "refused", code: checked.error.code, verdict: verdict.hash };
+  if (answer.decision === "hold") return { ...base, outcome: "held", code: answer.code, verdict: answer.verdict.hash, ...(answer.review && { review: answer.review }) };
+  if (answer.decision === "block") {
+    // A signed block is the evaluator's decision; anything else is the wallet refusing to rely on what it got.
+    const signed = answer.verdict?.body.decision === "block";
+    return { ...base, outcome: signed ? "blocked" : "refused", code: answer.code, ...(answer.verdict && { verdict: answer.verdict.hash }) };
+  }
+  const verdict = answer.verdict;
+  if (caip(destination) !== claim.payee) return { ...base, outcome: "refused", code: "KYP_PAYMENT_MISMATCH", verdict: verdict.hash };
   if (!answer.authorization) return { ...base, outcome: "refused", code: "NOT_COSIGNED", verdict: verdict.hash };
 
   const op = transfer(destination, q.accepted.amount, [xdr.SorobanAuthorizationEntry.fromXDR(answer.authorization, "base64")]);

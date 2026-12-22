@@ -1,0 +1,50 @@
+{
+  "name": "kyp-agent",
+  "version": "0.0.1",
+  "description": "KYP for the paying side: ask the owner's evaluator before a payment, verify the verdict, and pay only when it allows.",
+  "license": "Apache-2.0",
+  "author": "NovaCorpAI SpA",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NovaCorpAI/kyp-protocol.git",
+    "directory": "packages/agent"
+  },
+  "homepage": "https://kyp-protocol.agentposhq.com",
+  "bugs": {
+    "url": "https://github.com/NovaCorpAI/kyp-protocol/issues"
+  },
+  "keywords": ["kyp", "know-your-payment", "ai-agents", "agent-payments", "x402", "mcp", "stellar"],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "kyp-protocol": "workspace:^"
+  },
+  "devDependencies": {
+    "kyp-evaluator": "workspace:*",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  }
+}

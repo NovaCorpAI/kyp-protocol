@@ -1,12 +1,15 @@
+#!/usr/bin/env node
 /**
- * Runs the evaluator as an MCP server.
+ * Runs the evaluator as an MCP server. Installed, the command is `kyp-evaluator`; in this
+ * repository, `node src/main.ts`.
  *
- *   node src/main.ts keygen <seed file>   creates the evaluator key; prints the public key only
- *   node src/main.ts                      serves MCP over Streamable HTTP (default 127.0.0.1:4810, path /mcp)
- *   node src/main.ts --stdio              serves MCP over stdio
- *   node src/main.ts reviews              lists the payments held for the owner
- *   node src/main.ts approve <ref>        the owner approves one: the agent's next question gets an allow
- *   node src/main.ts reject <ref>         the owner rejects one: the agent's next question gets a block
+ *   kyp-evaluator init [folder]           creates evaluator.seed and policy.json there; prints the public key only
+ *   kyp-evaluator keygen <seed file>   creates the evaluator key; prints the public key only
+ *   kyp-evaluator                         serves MCP over Streamable HTTP (default 127.0.0.1:4810, path /mcp)
+ *   kyp-evaluator --stdio              serves MCP over stdio
+ *   kyp-evaluator reviews              lists the payments held for the owner
+ *   kyp-evaluator approve <ref>        the owner approves one: the agent's next question gets an allow
+ *   kyp-evaluator reject <ref>         the owner rejects one: the agent's next question gets a block
  *
  * Environment: KYP_EVALUATOR_SEED_FILE (the file keygen wrote), KYP_POLICY_FILE,
  * KYP_EVALUATOR_ID (how relying parties name this evaluator), KYP_MCP_HOST, KYP_MCP_PORT.
@@ -22,7 +25,8 @@
  * agent's host starts this process and can read its key, which makes every
  * verdict meaningless (spec 9): stdio is for trying the tool, nothing else.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { createServer } from "node:http";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -40,11 +44,51 @@ const fail = (code: string, message: string, hint: string): never => {
 };
 
 async function keygen(file: string | undefined): Promise<void> {
-  if (!file) return fail("USAGE", "keygen needs a file to write the seed to", "node src/main.ts keygen evaluator.seed");
+  if (!file) return fail("USAGE", "keygen needs a file to write the seed to", "kyp-evaluator keygen evaluator.seed");
   if (existsSync(file)) return fail("SEED_EXISTS", `${file} already exists`, "a key is never overwritten: choose another file");
   const seed = crypto.getRandomValues(new Uint8Array(32));
   writeFileSync(file, `${Buffer.from(seed).toString("base64")}\n`, { mode: 0o600, flag: "wx" });
   console.log(JSON.stringify({ seedFile: file, publicKey: await publicKeyFromSeed(seed) }));
+}
+
+/**
+ * The policy `init` writes: one payer, one payee, USDC on Stellar testnet, 5 per payment and a
+ * person above 2. The accounts are placeholders the owner replaces.
+ */
+const STARTER_POLICY = {
+  payers: ["stellar:testnet:REPLACE_WITH_THE_ACCOUNT_THAT_PAYS"],
+  rails: [{ protocol: "x402", network: "stellar:testnet" }],
+  assets: [{ asset: "stellar:testnet/sep41:CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA", decimals: 7, cap: "50000000", reviewAbove: "20000000" }],
+  payees: ["stellar:testnet:REPLACE_WITH_AN_ACCOUNT_IT_MAY_PAY"],
+};
+
+/** Creates the two files an evaluator needs, and never overwrites either. */
+async function init(folder = "."): Promise<void> {
+  const seedFile = join(folder, "evaluator.seed");
+  const policyFile = join(folder, "policy.json");
+  for (const file of [seedFile, policyFile]) {
+    if (existsSync(file)) return fail("FILE_EXISTS", `${file} already exists`, "nothing was written: choose an empty folder, or keep using the files that are there");
+  }
+  mkdirSync(folder, { recursive: true });
+  const seed = crypto.getRandomValues(new Uint8Array(32));
+  writeFileSync(seedFile, `${Buffer.from(seed).toString("base64")}\n`, { mode: 0o600, flag: "wx" });
+  writeFileSync(policyFile, `${JSON.stringify(STARTER_POLICY, null, 2)}\n`, { flag: "wx" });
+  console.log(
+    JSON.stringify(
+      {
+        seedFile,
+        policyFile,
+        publicKey: await publicKeyFromSeed(seed),
+        next: [
+          `edit ${policyFile}: the paying account, who it may pay, the cap and the amount above which you want to be asked`,
+          `KYP_EVALUATOR_SEED_FILE=${seedFile} KYP_POLICY_FILE=${policyFile} kyp-evaluator`,
+          "give publicKey to whoever verifies the verdicts: the agent's wallet, the store, the facilitator",
+        ],
+      },
+      null,
+      2,
+    ),
+  );
 }
 
 function reviews(): ReviewStore {
@@ -54,7 +98,7 @@ function reviews(): ReviewStore {
 }
 
 function resolve(status: "approved" | "rejected", ref: string | undefined): void {
-  if (!ref) return fail("USAGE", "name the review", "node src/main.ts reviews lists them");
+  if (!ref) return fail("USAGE", "name the review", "kyp-evaluator reviews lists them");
   try {
     console.log(JSON.stringify(decide(reviews(), ref, status)));
   } catch (error) {
@@ -66,7 +110,7 @@ function resolve(status: "approved" | "rejected", ref: string | undefined): void
 async function config(): Promise<EvaluatorConfig> {
   const seedFile = process.env.KYP_EVALUATOR_SEED_FILE;
   const policyFile = process.env.KYP_POLICY_FILE;
-  if (!seedFile || !policyFile) return fail("CONFIG_MISSING", "set KYP_EVALUATOR_SEED_FILE and KYP_POLICY_FILE", "create the key with keygen and copy policy.example.json");
+  if (!seedFile || !policyFile) return fail("CONFIG_MISSING", "set KYP_EVALUATOR_SEED_FILE and KYP_POLICY_FILE", "kyp-evaluator init creates both");
   let seed: Buffer;
   let policyText: string;
   try {
@@ -107,7 +151,13 @@ async function config(): Promise<EvaluatorConfig> {
 }
 
 const [command, argument] = process.argv.slice(2);
-if (command === "keygen") {
+if (command === "init") {
+  await init(argument);
+} else if (command === "--help" || command === "-h" || command === "help") {
+  console.log("kyp-evaluator init [folder] | keygen <seed file> | reviews | approve <ref> | reject <ref> | --stdio | (no command: serve MCP over HTTP)\nhttps://github.com/NovaCorpAI/kyp-protocol/tree/main/apps/evaluator-mcp");
+} else if (command !== undefined && !["keygen", "reviews", "approve", "reject", "--stdio"].includes(command)) {
+  fail("USAGE", `unknown command ${command}`, "kyp-evaluator --help");
+} else if (command === "keygen") {
   await keygen(argument);
 } else if (command === "reviews") {
   console.log(JSON.stringify(reviews().list().filter((r) => r.status === "pending"), null, 2));
