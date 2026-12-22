@@ -74,23 +74,6 @@ jobs:
           grep -q "3 USDC: held ABOVE_REVIEW_THRESHOLD" agent.txt
           grep -q "8 USDC: blocked ABOVE_PAYMENT_CAP" agent.txt
           node agent-quickstart.ts http://127.0.0.1:4810/mcp AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= $PAYER $PAYEE | grep -q "1 USDC: blocked KYP_UNTRUSTED_EVALUATOR"
-      - name: Install the evaluator and the paying side from their tarballs and make them talk
-        run: |
-          for d in packages/agent apps/evaluator-mcp; do (cd $d && pnpm pack --pack-destination "$RUNNER_TEMP"); done
-          cd "$RUNNER_TEMP/npm-user"
-          npm install "$RUNNER_TEMP"/kyp-protocol-*.tgz "$RUNNER_TEMP"/kyp-agent-*.tgz "$RUNNER_TEMP"/kyp-evaluator-*.tgz
-          PAYER=stellar:testnet:CBKNBZEI5VNJAJNARNRXI7RX6GKBGSF7NWLZTXBKAGDYAHCC27PH7OSL
-          PAYEE=stellar:testnet:GDQ6OAYCKEAFLFKGWI45PC4Q6HPNFCZBZLIZYTELC3BHQ3WSB6RQEMJT
-          npx kyp-evaluator init ev > init.json
-          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('ev/policy.json','utf8'));p.payers=['$PAYER'];p.payees=['$PAYEE'];fs.writeFileSync('ev/policy.json',JSON.stringify(p))"
-          KYP_EVALUATOR_SEED_FILE=ev/evaluator.seed KYP_POLICY_FILE=ev/policy.json KYP_REVIEWS_FILE=ev/reviews.json npx kyp-evaluator &
-          sleep 5
-          cp "$GITHUB_WORKSPACE/packages/agent/examples/quickstart.ts" agent-quickstart.ts
-          node agent-quickstart.ts http://127.0.0.1:4810/mcp "$(node -p "require('./init.json').publicKey")" $PAYER $PAYEE | tee agent.txt
-          grep -q "1 USDC: allow" agent.txt
-          grep -q "3 USDC: held ABOVE_REVIEW_THRESHOLD" agent.txt
-          grep -q "8 USDC: blocked ABOVE_PAYMENT_CAP" agent.txt
-          node agent-quickstart.ts http://127.0.0.1:4810/mcp AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= $PAYER $PAYEE | grep -q "1 USDC: blocked KYP_UNTRUSTED_EVALUATOR"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
