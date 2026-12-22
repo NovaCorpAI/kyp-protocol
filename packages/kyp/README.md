@@ -12,7 +12,7 @@ npm install kyp-protocol
 
 Node 22.5 or newer, or any runtime with WebCrypto and Ed25519. ES modules only.
 
-Node 22.5 or newer, no dependencies. CI packs this package, installs it in an empty folder and runs
+No dependencies. CI packs this package, installs it in an empty folder and runs
 the example below on every push.
 
 ## Five minute start
