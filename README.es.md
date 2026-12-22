@@ -164,9 +164,16 @@ consola del dueño con passkey y la demo alojada en testnet.
 | El dueño, que corre la revisión | [`kyp-evaluator`](apps/evaluator-mcp/README.es.md) | Un servidor MCP con la herramienta `kyp_check_payment`, un archivo de política y retenciones que apruebas o rechazas. `npx kyp-evaluator init` y se corre |
 | Una tienda, un facilitador, un servicio de billetera | [`kyp-protocol`](packages/kyp/README.md) (TypeScript) o [`kyp-verify`](implementations/python/README.es.md) (Python) | `verifyVerdict`: una llamada en el paso donde ya puedes negarte |
 
-Ninguno de los cuatro está todavía en npm ni en PyPI. Mientras tanto, cada README dice cómo armarlo
-e instalarlo desde este repositorio, y CI hace exactamente eso en cada subida: los empaqueta, los
-instala en una carpeta vacía, levanta el revisor y hace que el lado que paga le pregunte.
+```sh
+npm install kyp-agent        # el lado que paga
+npx kyp-evaluator init       # el revisor: una llave y una política de partida, y se corre
+npm install kyp-protocol     # verificar un veredicto
+```
+
+Los tres paquetes de TypeScript están en npm desde el 2026-12-22 (versión 0.0.1, borrador v0 sin
+revisión externa). `kyp-verify` todavía no está en PyPI; su README dice cómo instalarlo desde este
+repositorio. CI empaqueta los cuatro en cada subida, los instala en una carpeta vacía, levanta el
+revisor y hace que el lado que paga le pregunte.
 
 ## Cómo correrlo
 

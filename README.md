@@ -159,9 +159,16 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | The owner, running the check | [`kyp-evaluator`](apps/evaluator-mcp/README.md) | An MCP server with the `kyp_check_payment` tool, a policy file, and holds you approve or reject. `npx kyp-evaluator init`, then run |
 | A store, a facilitator, a wallet service | [`kyp-protocol`](packages/kyp/README.md) (TypeScript) or [`kyp-verify`](implementations/python/README.md) (Python) | `verifyVerdict`: one call in the step where you can already refuse |
 
-None of the four is on npm or PyPI yet. Until they are, each README says how to build and install
-it from this repository, and CI does exactly that on every push: it packs them, installs them in
-an empty folder, starts the evaluator and makes the paying side ask it.
+```sh
+npm install kyp-agent        # the paying side
+npx kyp-evaluator init       # the evaluator: a key and a starter policy, then run it
+npm install kyp-protocol     # verify a verdict
+```
+
+The three TypeScript packages are on npm since 2026-12-22 (version 0.0.1, a v0 draft with no
+external review). `kyp-verify` is not on PyPI yet; its README says how to install it from this
+repository. CI packs all four on every push, installs them in an empty folder, starts the
+evaluator and makes the paying side ask it.
 
 ## How to run
 
