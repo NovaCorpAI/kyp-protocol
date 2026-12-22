@@ -14,8 +14,8 @@ npx kyp-evaluator init my-evaluator   # writes evaluator.seed and policy.json; p
 KYP_EVALUATOR_SEED_FILE=my-evaluator/evaluator.seed KYP_POLICY_FILE=my-evaluator/policy.json npx kyp-evaluator
 ```
 
-Not on npm yet: until it is, run it from this repository (`pnpm install`, `cd apps/evaluator-mcp`,
-and `node src/main.ts` wherever this page says `kyp-evaluator`). `init` never overwrites a file.
+Node 22.5 or newer. `init` never overwrites a file. Inside this repository the same program is
+`node src/main.ts` in `apps/evaluator-mcp`.
 The paying side is [`kyp-agent`](../../packages/agent/README.md): it calls this tool and verifies
 what comes back.
 

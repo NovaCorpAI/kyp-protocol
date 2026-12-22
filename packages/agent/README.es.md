@@ -16,8 +16,7 @@ English: [README.md](README.md).
 npm install kyp-agent
 ```
 
-Todavía no está en npm: mientras tanto se arma desde este repositorio (`pnpm install` y luego
-`pnpm --filter kyp-agent pack`) y se instala el archivo. Node 22.5 o superior.
+Node 22.5 o superior.
 
 ## Tres líneas en un cliente x402
 

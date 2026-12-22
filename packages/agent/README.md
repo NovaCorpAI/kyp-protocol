@@ -16,8 +16,7 @@ Spanish: [README.es.md](README.es.md).
 npm install kyp-agent
 ```
 
-Not on npm yet: until it is, build it from this repository (`pnpm install`, then
-`pnpm --filter kyp-agent pack`) and install the tarball. Node 22.5 or newer.
+Node 22.5 or newer.
 
 ## Three lines in an x402 client
 

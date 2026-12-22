@@ -15,9 +15,8 @@ npx kyp-evaluator init mi-revisor   # escribe evaluator.seed y policy.json; mues
 KYP_EVALUATOR_SEED_FILE=mi-revisor/evaluator.seed KYP_POLICY_FILE=mi-revisor/policy.json npx kyp-evaluator
 ```
 
-Todavía no está en npm: mientras tanto se corre desde este repositorio (`pnpm install`,
-`cd apps/evaluator-mcp`, y `node src/main.ts` donde esta página dice `kyp-evaluator`). `init` nunca
-sobrescribe un archivo. El lado que paga es [`kyp-agent`](../../packages/agent/README.es.md): llama
+Node 22.5 o superior. `init` nunca sobrescribe un archivo. Dentro de este repositorio el mismo
+programa es `node src/main.ts` en `apps/evaluator-mcp`. El lado que paga es [`kyp-agent`](../../packages/agent/README.es.md): llama
 a esta herramienta y verifica lo que vuelve.
 
 Sirve MCP por Streamable HTTP en `http://127.0.0.1:4810/mcp` (`KYP_MCP_HOST`, `KYP_MCP_PORT`).
