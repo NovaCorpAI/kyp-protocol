@@ -156,8 +156,8 @@
       "v12": "By the author, written down with its known limits. No third-party audit",
       "r13": "KYP on a second rail: MPP (Machine Payments Protocol), Stellar charge",
       "v13": "Two payments settled on testnet, 2026-12-22. Not run on mainnet, and the check is at the seller, not on chain",
-      "r14": "Packages on npm: kyp-protocol, kyp-agent, kyp-evaluator, kyp-mpp",
-      "v14": "Published, v0 with no external review. The Python verifier is in the repository, not on PyPI"
+      "r14": "Packages on npm: kyp-protocol, kyp-agent, kyp-evaluator, kyp-mpp. On PyPI: kyp-verify",
+      "v14": "Published, v0 with no external review"
     },
     "pr": {
       "h2": "What KYP will not do",
@@ -827,8 +827,8 @@
       "v12": "Hecha por el autor, escrita con sus límites conocidos. Sin auditoría de terceros",
       "r13": "KYP en un segundo riel: MPP (Machine Payments Protocol), cobro en Stellar",
       "v13": "Dos pagos liquidados en testnet, 2026-12-22. No ha corrido en mainnet, y la comprobación está en el vendedor, no en la cadena",
-      "r14": "Paquetes en npm: kyp-protocol, kyp-agent, kyp-evaluator, kyp-mpp",
-      "v14": "Publicados, v0 sin revisión externa. El verificador en Python está en el repositorio, no en PyPI"
+      "r14": "Paquetes en npm: kyp-protocol, kyp-agent, kyp-evaluator, kyp-mpp. En PyPI: kyp-verify",
+      "v14": "Publicados, v0 sin revisión externa"
     },
     "pr": {
       "h2": "Lo que KYP no va a hacer",

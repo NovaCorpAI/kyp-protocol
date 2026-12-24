@@ -42,9 +42,9 @@ salida estándar. La sección 6.1 de la especificación describe los dos tipos d
 pip install kyp-verify
 ```
 
-La primera versión todavía no está en PyPI. Mientras tanto se instala desde un clon:
-`pip install ./implementations/python`. La integración continua lo instala y lo corre así en cada
-subida.
+Está en PyPI desde el 2026-12-24. Desde un clon también se instala con
+`pip install ./implementations/python`, que es como la integración continua lo instala y lo corre
+en cada subida.
 
 ```python
 from datetime import datetime, timezone

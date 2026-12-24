@@ -158,6 +158,7 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | 12-22 | A second rail: KYP on MPP, Stellar charge, with two payments settled on testnet | `packages/mpp`, `examples/mpp-charge`, `spec/kyp-v0.md` section 7.5 |
 | 12-24 | The two verifiers compared on random verdicts in CI; tests for the WebAuthn bridge; a one-file custom evaluator; the guides for writing an evaluator and adding a rail | `packages/kyp/scripts/cross.ts`, `examples/custom-evaluator`, `docs/` |
 | 12-24 | `kyp-mpp` and `kyp-evaluator` 0.0.2 on npm | `packages/mpp` |
+| 12-24 | `kyp-verify` 0.0.1 on PyPI | `implementations/python` |
 
 ## What comes next
 
@@ -165,7 +166,6 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 
 **First, what closes gaps a user would hit today.**
 
-- `kyp-verify` on PyPI, so the Python verifier installs without a clone.
 - A shared store for used verdicts. The replay check keeps them in memory, for one process.
 - A page and a notification for the owner when a payment is held, in place of the command line.
 - A second signer for passkey accounts, so losing the passkey does not lose the account.
@@ -202,8 +202,7 @@ npm install kyp-protocol     # verify a verdict
 ```
 
 The three TypeScript packages are on npm since 2026-12-22 (version 0.0.1, a v0 draft with no
-external review). `kyp-verify` is not on PyPI yet; its README says how to install it from this
-repository. CI packs all four on every push, installs them in an empty folder, starts the
+external review). `kyp-verify` 0.0.1 is on PyPI since 2026-12-24 (`pip install kyp-verify`). CI packs all four on every push, installs them in an empty folder, starts the
 evaluator and makes the paying side ask it. `kyp-mpp` and the evaluator that reads MPP
 offers (`kyp-evaluator` 0.0.2) are on npm since 2026-12-24.
 

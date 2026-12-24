@@ -34,7 +34,7 @@ listed with what it lacks.
 
 | Block | Level | What it lacks |
 | ----- | ----- | ------------- |
-| 1 Verdict: `kyp-protocol` (TypeScript) and `kyp-verify` (Python) | Ready to install: `npm install kyp-protocol` (on npm since 2026-12-22). The Python one, from a clone | Publication of `kyp-verify` on PyPI. CI packs both, installs them in an empty folder and runs them on every push. No network, so no testnet or mainnet guide applies |
+| 1 Verdict: `kyp-protocol` (TypeScript) and `kyp-verify` (Python) | Ready to install: `npm install kyp-protocol` (on npm since 2026-12-22) and `pip install kyp-verify` (on PyPI since 2026-12-24) | An external review. CI packs both, installs them in an empty folder and runs them on every push. No network, so no testnet or mainnet guide applies |
 | 2 Policy contract | Reusable with work | A released WASM with a verified build (SEP-55) and an external audit. It has tests, a self-review with known limits (`SECURITY.md`), and deployments on testnet and mainnet |
 | 3 Facilitator gate, 4 escrow holds | Reusable with work | Its own published package: today it is a workspace package that resolves `kyp-protocol` locally. 37 tests, settings by environment variable |
 | 7d Evaluator over MCP: `kyp-evaluator` | Ready to install: `npx kyp-evaluator init` (on npm since 2026-12-22) | A mainnet guide of its own. It has a command (`kyp-evaluator init`, then run), 51 tests, a declarative policy file, and CI installs its tarball in an empty folder and starts it |

@@ -41,8 +41,8 @@ the specification states both request kinds.
 pip install kyp-verify
 ```
 
-The first release is not on PyPI yet. Until it is, install it from a clone:
-`pip install ./implementations/python`. CI installs and runs it that way on every push.
+It is on PyPI since 2026-12-24. From a clone it also installs with
+`pip install ./implementations/python`, which is how CI installs and runs it on every push.
 
 ```python
 from datetime import datetime, timezone

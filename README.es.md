@@ -163,6 +163,7 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-22 | Un segundo riel: KYP sobre MPP, cobro en Stellar, con dos pagos liquidados en testnet | `packages/mpp`, `examples/mpp-charge`, `spec/kyp-v0.md` sección 7.5 |
 | 12-24 | Los dos verificadores comparados con veredictos al azar en CI; pruebas del puente de WebAuthn; un revisor propio de un archivo; las guías para escribir un revisor y agregar un riel | `packages/kyp/scripts/cross.ts`, `examples/custom-evaluator`, `docs/` |
 | 12-24 | `kyp-mpp` y `kyp-evaluator` 0.0.2 en npm | `packages/mpp` |
+| 12-24 | `kyp-verify` 0.0.1 en PyPI | `implementations/python` |
 
 ## Lo que viene
 
@@ -170,7 +171,6 @@ consola del dueño con passkey y la demo alojada en testnet.
 
 **Primero, lo que cierra vacíos con los que un usuario se toparía hoy.**
 
-- `kyp-verify` en PyPI, para que el verificador en Python se instale sin clonar.
 - Un almacén compartido de veredictos usados. La comprobación de repetición los guarda en memoria,
   para un solo proceso.
 - Una página y un aviso para el dueño cuando un pago queda retenido, en vez de la línea de comandos.
@@ -208,8 +208,7 @@ npm install kyp-protocol     # verificar un veredicto
 ```
 
 Los tres paquetes de TypeScript están en npm desde el 2026-12-22 (versión 0.0.1, borrador v0 sin
-revisión externa). `kyp-verify` todavía no está en PyPI; su README dice cómo instalarlo desde este
-repositorio. CI empaqueta los cuatro en cada subida, los instala en una carpeta vacía, levanta el
+revisión externa). `kyp-verify` 0.0.1 está en PyPI desde el 2026-12-24 (`pip install kyp-verify`). CI empaqueta los cuatro en cada subida, los instala en una carpeta vacía, levanta el
 revisor y hace que el lado que paga le pregunte.
 
 ## Cómo correrlo

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kyp-verify"
-version = "0.0.1"
+version = "0.0.2"
 description = "KYP (Know Your Payment): verify signed pre-payment verdicts for AI agent payments."
 readme = "README.md"
 requires-python = ">=3.10"
