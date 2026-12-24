@@ -171,8 +171,8 @@ npm install kyp-protocol     # verify a verdict
 The three TypeScript packages are on npm since 2026-12-22 (version 0.0.1, a v0 draft with no
 external review). `kyp-verify` is not on PyPI yet; its README says how to install it from this
 repository. CI packs all four on every push, installs them in an empty folder, starts the
-evaluator and makes the paying side ask it. `kyp-mpp` and the evaluator that reads MPP offers
-(`kyp-evaluator` 0.0.2) are in this repository and not on npm yet.
+evaluator and makes the paying side ask it. `kyp-mpp` and the evaluator that reads MPP
+offers (`kyp-evaluator` 0.0.2) are on npm since 2026-12-24.
 
 ## How to run
 
@@ -250,6 +250,8 @@ The rest of the checks:
 pnpm test                  # verifier against the conformance vectors, facilitator, MCP evaluator, Fystack gate and approver
 pnpm conformance           # the vectors against the reference verifier; --cmd "<command>" for another implementation
 pnpm conformance:python    # the same vectors against the Python verifier (needs Python 3 and the cryptography package)
+pnpm check:evaluator       # the one-file custom evaluator, questioned and verified through kyp-agent
+pnpm cross:python          # 1,000 random verdicts: the TypeScript and Python verifiers must give the same answer; --seed repeats a run
 cargo test -p kyp-policy   # on Windows use the MSVC toolchain: cargo +stable-x86_64-pc-windows-msvc
 ```
 
@@ -284,6 +286,8 @@ Threat model, what was reviewed and the known limits: [`SECURITY.md`](SECURITY.m
 | `examples/` | Deployment walk-through, passkey owner, multi-process demo, agent paying from a Fystack wallet |
 | `docs/BUILDING-BLOCKS.md` | The pieces that can be reused on their own |
 | `docs/CONNECT.md` | How to connect a wallet or a store; Fystack and AgentPOS; a Fystack wallet pays on testnet through an agent that asks KYP, the wallet-level and store connections are not done |
+| `docs/WRITE-AN-EVALUATOR.md` | How to write an evaluator with rules of your own, with a one-file example (`examples/custom-evaluator`) that `kyp-agent` questions and verifies |
+| `docs/ADD-A-RAIL.md` | How to put KYP on another payment rail: the four questions, what to write, and the nine ways around it to test, with MPP as the worked case |
 
 ## How KYP sustains itself
 

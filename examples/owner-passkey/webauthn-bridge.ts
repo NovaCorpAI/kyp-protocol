@@ -137,8 +137,16 @@ export function createWebAuthnBridge(options: { timeoutMs?: number } = {}): WebA
         return true;
       }
       if (req.method === "POST" && path === "/webauthn/result") {
-        const body = (await readJson(req)) as { id?: string; response?: unknown; error?: string };
-        const pending = body.id ? inFlight.get(body.id) : undefined;
+        let body: { id?: string; response?: unknown; error?: string };
+        try {
+          const read = await readJson(req);
+          if (typeof read !== "object" || read === null || Array.isArray(read)) throw new Error("not an object");
+          body = read as typeof body;
+        } catch {
+          json(res, 400, { code: "PASSKEY_BAD_REQUEST", message: "the passkey result could not be read", hint: "post a JSON object of at most 64 KiB: { id, response } or { id, error }" });
+          return true;
+        }
+        const pending = typeof body.id === "string" ? inFlight.get(body.id) : undefined;
         if (!pending) {
           json(res, 404, { code: "PASSKEY_UNKNOWN_CEREMONY", message: "no such passkey request", hint: "start the action again" });
           return true;

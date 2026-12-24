@@ -237,8 +237,8 @@ pnpm demo:mpp              # sin modelo y sin llaves
 El mismo revisor, un vendedor que cobra por MPP (Machine Payments Protocol, método de cobro de
 Stellar) y un agente que le paga. Cinco escenas, trece comprobaciones: permitido, retenido y
 luego aprobado por el dueño, bloqueado, tres formas de pagar esquivando a KYP, y el revisor
-caído. Ver [`examples/mpp-charge`](examples/mpp-charge/README.es.md). `kyp-mpp` y el revisor que
-lee ofertas MPP (`kyp-evaluator` 0.0.2) están en este repositorio y todavía no en npm.
+caído. Ver [`examples/mpp-charge`](examples/mpp-charge/README.es.md). `kyp-mpp` y el revisor
+que lee ofertas MPP (`kyp-evaluator` 0.0.2) están en npm desde el 2026-12-24.
 
 Una nota sobre las comisiones de testnet. El 2026-12-22 el estado de contratos de la testnet de
 Stellar pasó su tamaño objetivo (7,26 GB contra 7,0 GB), y desde ese punto la red multiplica el
@@ -258,6 +258,8 @@ El resto de las pruebas:
 pnpm test                  # verificador contra los vectores, facilitador, evaluador MCP, gate y aprobador de Fystack
 pnpm conformance           # los vectores contra el verificador de referencia; --cmd "<comando>" para otra implementación
 pnpm conformance:python    # los mismos vectores contra el verificador en Python (requiere Python 3 y el paquete cryptography)
+pnpm check:evaluator       # el revisor propio de un solo archivo, interrogado y verificado con kyp-agent
+pnpm cross:python          # 1.000 veredictos al azar: los verificadores de TypeScript y Python deben responder lo mismo; --seed repite una corrida
 cargo test -p kyp-policy   # en Windows usa la cadena MSVC: cargo +stable-x86_64-pc-windows-msvc
 ```
 
@@ -292,6 +294,8 @@ Modelo de amenazas, qué se revisó y los límites conocidos: [`SECURITY.es.md`]
 | `examples/` | Guía de despliegue, dueño con passkey, demo de varios procesos, agente que paga desde una billetera Fystack |
 | `docs/BUILDING-BLOCKS.md` | Las piezas que se pueden reutilizar por separado |
 | `docs/CONNECT.es.md` | Cómo conectar una billetera o una tienda; Fystack y AgentPOS; una billetera Fystack paga en la red de prueba mediante un agente que le pregunta a KYP, falta la conexión a nivel de billetera y la de la tienda |
+| `docs/WRITE-AN-EVALUATOR.es.md` | Cómo escribir un revisor con reglas propias, con un ejemplo de un solo archivo (`examples/custom-evaluator`) al que `kyp-agent` interroga y verifica |
+| `docs/ADD-A-RAIL.es.md` | Cómo poner KYP sobre otro riel de pago: las cuatro preguntas, qué hay que escribir y las nueve formas de esquivarlo que hay que probar, con MPP como caso resuelto |
 
 ## Cómo se sostiene KYP
 

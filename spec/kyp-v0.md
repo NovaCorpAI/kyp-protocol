@@ -133,7 +133,10 @@ types it does not know; it never treats an unknown type as a pass at a higher le
 ### 4.4 Signature
 
 Canonical JSON is RFC 8785 (JCS). KYP bodies contain no JSON numbers other than small integers
-(`level`, `decimals`), so JCS reduces to sorted keys with no insignificant whitespace.
+(`level`, `decimals`), so JCS reduces to sorted keys with no insignificant whitespace. A `null` or
+a number that is not a safe integer is never part of a valid body, and a verifier rejects a body
+that has one as `KYP_MALFORMED`. What a canonicalizer does when handed one outside a verdict is
+not specified: the reference refuses it and the Python verifier applies RFC 8785 in full.
 
 ```
 hash      = sha256( JCS(body) )                     lowercase hex

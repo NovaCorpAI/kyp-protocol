@@ -47,7 +47,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "vectors": "node scripts/gen-vectors.ts",
-    "conformance": "node scripts/conformance.ts"
+    "conformance": "node scripts/conformance.ts",
+    "cross": "node scripts/cross.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

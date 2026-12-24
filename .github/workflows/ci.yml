@@ -20,12 +20,16 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+      # The one-file evaluator of docs/WRITE-AN-EVALUATOR.md, questioned through kyp-agent.
+      - run: pnpm check:evaluator
       - run: pnpm conformance
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - run: pip install cryptography
       - run: pnpm conformance:python
+      # Random verdicts, a new seed on every run and printed: the two verifiers must agree on all of them.
+      - run: pnpm cross:python --count 5000
 
   contract:
     runs-on: ubuntu-latest

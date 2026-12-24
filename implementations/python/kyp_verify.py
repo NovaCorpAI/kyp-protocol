@@ -4,6 +4,7 @@
 See README.md for how it was written and what changed after its first run.
 
 Reads ONE JSON request on stdin, writes ONE JSON answer on stdout, exits 0.
+With --lines: one request per line, one answer per line, in the same order.
 
   {"kind": "canonicalize", "input": <json>}
       -> {"canonical": "<RFC 8785 text>", "sha256": "<hex>"}
@@ -440,6 +441,14 @@ def handle(raw: bytes):
 
 
 def main() -> int:
+    if "--lines" in sys.argv[1:]:
+        # One request per line in, one answer per line out, in the same order: for the
+        # cross test, which asks thousands of questions and should start Python once.
+        for line in sys.stdin.buffer:
+            if line.strip():
+                sys.stdout.buffer.write(json.dumps(handle(line)).encode("utf-8") + b"\n")
+        sys.stdout.buffer.flush()
+        return 0
     answer = handle(sys.stdin.buffer.read())
     sys.stdout.buffer.write(json.dumps(answer).encode("utf-8") + b"\n")
     sys.stdout.buffer.flush()
