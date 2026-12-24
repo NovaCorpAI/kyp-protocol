@@ -1,6 +1,6 @@
 {
   "name": "kyp-mpp",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "KYP on the Machine Payments Protocol (MPP), Stellar charge: the client asks the evaluator before it signs, the server refuses a payment that carries no valid verdict.",
   "license": "Apache-2.0",
   "author": "NovaCorpAI SpA",

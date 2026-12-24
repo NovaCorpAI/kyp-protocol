@@ -18,8 +18,13 @@ ha corrido en mainnet.
 ## Instalación
 
 ```sh
-npm install kyp-mpp kyp-agent @stellar/mpp mppx@^0.6.31 @stellar/stellar-sdk@^15
+npm install kyp-mpp kyp-agent @stellar/mpp mppx@^0.6.31 @stellar/stellar-sdk@^15 viem@~2.55.0
 ```
+
+Por qué `viem` va en esa línea: `mppx` 0.6 necesita `viem`, y `viem` desde la 2.58 pide `mppx`
+0.17 o posterior, así que npm rechaza el par (`ERESOLVE`). Ese conflicto es entre esos dos
+paquetes, no de `kyp-mpp`, que no usa `viem`. Nombrar un `viem` anterior a ese requisito lo
+resuelve (probado con npm el 2026-12-24). pnpm instala sin eso.
 
 `@stellar/mpp` 0.7 necesita `@stellar/stellar-sdk` 15 y `mppx` 0.6. `kyp-mpp` lee las
 transacciones con el `@stellar/stellar-sdk` que tengas, desde la 15.1 (probado con 15.1.0 y

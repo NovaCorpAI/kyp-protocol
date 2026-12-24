@@ -17,8 +17,13 @@ State: v0 draft, no external review. Ran on Stellar testnet on 2026-12-22. Never
 ## Install
 
 ```sh
-npm install kyp-mpp kyp-agent @stellar/mpp mppx@^0.6.31 @stellar/stellar-sdk@^15
+npm install kyp-mpp kyp-agent @stellar/mpp mppx@^0.6.31 @stellar/stellar-sdk@^15 viem@~2.55.0
 ```
+
+Why `viem` is on that line: `mppx` 0.6 needs `viem`, and `viem` from 2.58 on asks for `mppx`
+0.17 or later, so npm refuses the pair (`ERESOLVE`). That conflict is between those two
+packages, not in `kyp-mpp`, which does not use `viem`. Naming a `viem` from before that
+requirement settles it (checked with npm on 2026-12-24). pnpm installs without it.
 
 `@stellar/mpp` 0.7 needs `@stellar/stellar-sdk` 15 and `mppx` 0.6. `kyp-mpp` itself reads
 transactions with whichever `@stellar/stellar-sdk` you have, from 15.1 on (checked with 15.1.0
