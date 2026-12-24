@@ -54,9 +54,10 @@
           </li>
           <li>
             <h3>El veredicto viaja</h3>
-            <p>Va con el pago como una extensión de x402.</p>
+            <p>Va con el pago: como una extensión de x402, o como un encabezado en MPP.</p>
             <span class="plug">x402 en Stellar</span>
             <span class="plug">Facilitador de OpenZeppelin</span>
+            <span class="plug">MPP en Stellar</span>
           </li>
           <li>
             <h3>La billetera lo exige</h3>
@@ -90,6 +91,7 @@
           <tr><th scope="row"><div class="piece"><span class="mark logo"><img src="/logos/openzeppelin.png" alt="" width="26" height="26" loading="lazy" /></span><span>Cuentas inteligentes de OpenZeppelin</span></div></th><td>La cuenta del dueño y la regla con tope del agente.</td><td><span class="dot on"></span>Mainnet y testnet</td><td class="link"><a href="https://stellar.expert/explorer/public/contract/CCWQOVMC64DN742I3UQQWBWUSA4MTWSAAIU2PCVWP2ECOI6JLYO647TD" rel="noopener">Cuenta CCWQOV…47TD</a><button type="button" class="run" data-check="oz">Correr prueba</button></td></tr>
           <tr><th scope="row"><div class="piece"><span class="mark" data-piece="x402" aria-hidden="true">402</span><span>x402 en Stellar</span></div></th><td>Lleva el veredicto con el pago. El facilitador de KYP rechaza un pago que no lo trae.</td><td><span class="dot on"></span>Mainnet y testnet</td><td class="link"><a href="https://stellar.expert/explorer/public/tx/985349bf758baf7371f78cebfe9baa651db8f1f2cf87640551d3dc663c9e0a80" rel="noopener">Transacción 985349bf…0a80</a><button type="button" class="run" data-check="x402">Correr prueba</button></td></tr>
           <tr><th scope="row"><div class="piece"><span class="mark logo"><img src="/logos/openzeppelin.png" alt="" width="26" height="26" loading="lazy" /></span><span>Facilitador alojado de OpenZeppelin</span></div></th><td>Liquida un pago de una cuenta que exige el veredicto, sin cambios de su lado.</td><td><span class="dot on"></span>Testnet</td><td class="link"><a href="https://stellar.expert/explorer/testnet/tx/593c8c7730f4d2e1221e55a4a84423cb093485b9092c4bea7d8084ded389d439" rel="noopener">Transacción 593c8c77…d439</a><button type="button" class="run" data-check="ozfac">Correr prueba</button></td></tr>
+          <tr><th scope="row"><div class="piece"><span class="mark" data-piece="mpp" aria-hidden="true">MPP</span><span>MPP en Stellar (cobro)</span></div></th><td>Otra forma de pagar, el mismo veredicto. La puerta del vendedor no liquida nada sin él. Aquí la comprobación está en el vendedor, no en la cadena.</td><td><span class="dot on"></span>Testnet</td><td class="link"><a href="https://stellar.expert/explorer/testnet/tx/a32701b428fffe8dd8fb3f097ddb32aa2ac020ab08e175b7d4581be899f0578d" rel="noopener">Transacción a32701b4…578d</a><button type="button" class="run" data-check="mpp">Correr prueba</button></td></tr>
           <tr class="group"><th colspan="4" scope="colgroup">En qué se apoya</th></tr>
           <tr><th scope="row"><div class="piece"><span class="mark" data-piece="reflector" aria-hidden="true">Re</span><span>Oráculo Reflector</span></div></th><td>Valora el pago en USD, para que el tope del dueño valga en cualquier activo.</td><td><span class="dot on"></span>Mainnet y testnet</td><td class="link"><a href="https://stellar.expert/explorer/public/contract/CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN" rel="noopener">Feed CAFJZQ…4DLN</a><button type="button" class="run" data-check="reflector">Correr prueba</button></td></tr>
           <tr><th scope="row"><div class="piece"><span class="mark" data-piece="passkey" aria-hidden="true">Pk</span><span>Passkeys (smart-account-kit)</span></div></th><td>El dueño crea la cuenta, delega en el agente y revoca, cada paso con su passkey.</td><td><span class="dot on"></span>Mainnet y testnet</td><td class="link"><a href="/es/owner" rel="noopener">Pruébalo en este sitio</a></td></tr>

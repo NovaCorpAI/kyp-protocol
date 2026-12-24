@@ -95,11 +95,12 @@ at v0 and will change.
 | Piece | State |
 | ----- | ----- |
 | Specification v0 (`spec/kyp-v0.md`) | Draft |
-| Conformance vectors (`vectors/`) | 35 cases, passed by two implementations |
-| TypeScript verifier and issuer (`packages/kyp`) | 51 tests, including every vector |
+| Conformance vectors (`vectors/`) | 35 cases, passed by two implementations, which CI also compares on 5,000 random verdicts |
+| TypeScript verifier and issuer (`packages/kyp`) | 96 tests, including every vector |
+| The paying side (`packages/agent`) | `kyp-agent`: asks, verifies and pays only on a verified allow; 75 tests |
 | Soroban policy contract (`contracts/kyp-policy`) | 23 unit tests; deployed on testnet and mainnet |
 | KYP facilitator (`apps/facilitator`) | x402 service (`/verify`, `/settle`, `/supported`); 37 tests; settled on testnet and mainnet |
-| Evaluator over MCP (`apps/evaluator-mcp`) | The `kyp_check_payment` tool over a level 0 policy file; binds and co-signs smart account transfers; records held payments for the owner to approve or reject; 42 tests; settled on testnet from a real agent (`examples/agent-mcp`) |
+| Evaluator over MCP (`apps/evaluator-mcp`) | The `kyp_check_payment` tool over a level 0 policy file; binds and co-signs smart account transfers; records held payments for the owner to approve or reject; 51 tests; settled on testnet from a real agent (`examples/agent-mcp`) |
 | KYP on MPP (`packages/mpp`) | Client hook and seller gate for the Stellar charge method; 116 tests; two payments settled on testnet (2026-12-22). Not on mainnet, and not enforced on chain: see its README |
 | Owner console and hosted demo (`apps/site`) | Live on testnet |
 
@@ -150,6 +151,38 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | 12-18 | JSON Schema of the verdict, a conformance command for other implementations and a threat table in the specification | `spec/schema`, `packages/kyp/scripts/conformance.ts`, `spec/kyp-v0.md` section 9.1 |
 | 12-19 | A second verifier, in Python, written from the specification alone. It passed 32 of 33 vectors on its first run; the differences it exposed were settled in the specification and six vectors were added | `implementations/python`, `spec/kyp-v0.md`, `vectors/` |
 | 12-18 | Self-review of the policy contract, with its known limits pinned by tests | `SECURITY.md`, `contracts/kyp-policy/src/test.rs` |
+| 12-19 | The site as one page per topic | `apps/site` |
+| 12-20 | The passkey owner console on mainnet: account created, rule delegated, paid, revoked, balance taken back | `examples/owner-passkey` |
+| 12-21 | This repository and its site; the verifier installable as a package in TypeScript and in Python | `packages/kyp`, `implementations/python` |
+| 12-22 | `kyp-agent` for the paying side, the evaluator as a command (`npx kyp-evaluator init`), and the three TypeScript packages on npm | `packages/agent`, `apps/evaluator-mcp` |
+| 12-22 | A second rail: KYP on MPP, Stellar charge, with two payments settled on testnet | `packages/mpp`, `examples/mpp-charge`, `spec/kyp-v0.md` section 7.5 |
+| 12-24 | The two verifiers compared on random verdicts in CI; tests for the WebAuthn bridge; a one-file custom evaluator; the guides for writing an evaluator and adding a rail | `packages/kyp/scripts/cross.ts`, `examples/custom-evaluator`, `docs/` |
+| 12-24 | `kyp-mpp` and `kyp-evaluator` 0.0.2 on npm | `packages/mpp` |
+
+## What comes next
+
+> **In plain words.** What we intend to build after this, in order. These are plans, not things that exist: nothing in this section is done, and none of it has a date.
+
+**First, what closes gaps a user would hit today.**
+
+- `kyp-verify` on PyPI, so the Python verifier installs without a clone.
+- A shared store for used verdicts. The replay check keeps them in memory, for one process.
+- A page and a notification for the owner when a payment is held, in place of the command line.
+- A second signer for passkey accounts, so losing the passkey does not lose the account.
+- A run of the MPP sponsored-fee mode, which this gate has never been run with.
+
+**Then, what lets someone else rely on it.**
+
+- A verified build (SEP-55) that ties the deployed contract to this source.
+- A third-party audit of the policy contract. The review in `SECURITY.md` is the author's.
+- An external review of the specification, on the way from v0 to v1.
+- Limits per period, in the evaluator's policy file and in the contract.
+
+**Later, what tests whether the format travels.**
+
+- A rail outside Stellar, following `docs/ADD-A-RAIL.md`.
+- An evaluator or a verifier written by someone else. The conformance command and the cross test
+  exist so that it can be checked without asking us.
 
 ## Add it to your own project
 

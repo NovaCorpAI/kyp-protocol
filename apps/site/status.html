@@ -41,7 +41,7 @@
         <h1 class="title">What exists today</h1>
         <table>
           <tr><td>Specification v0</td><td><span class="dot draft"></span>Draft, with a JSON Schema and a threat table</td></tr>
-          <tr><td>Conformance vectors</td><td><span class="dot on"></span>35 cases, passed by two independent implementations (TypeScript and Python)</td></tr>
+          <tr><td>Conformance vectors</td><td><span class="dot on"></span>35 cases, passed by two independent implementations (TypeScript and Python), which are also compared on 5,000 random verdicts on every push</td></tr>
           <tr><td>TypeScript verifier and issuer</td><td><span class="dot on"></span>Tested against the vectors</td></tr>
           <tr><td>Soroban policy contract for OpenZeppelin smart accounts, with a USD cap priced by Reflector</td><td><span class="dot on"></span>Deployed on testnet</td></tr>
           <tr><td>x402 facilitator that requires a verdict</td><td><span class="dot on"></span>Settling on testnet</td></tr>
@@ -50,6 +50,8 @@
           <tr><td>Passkey as the owner's key</td><td><span class="dot on"></span>Create, delegate, revoke and take the balance back run on testnet and on mainnet (2026-12-20)</td></tr>
           <tr><td>Fystack MPC wallet that pays only what a verdict allows</td><td><span class="dot on"></span>Paid on testnet</td></tr>
           <tr><td>MCP evaluator that co-signs the payment it allowed and lets the owner approve or reject a held one, from a local page or the command line, with a real agent connected</td><td><span class="dot on"></span>Bought and was stopped on testnet, on 2026-12-18</td></tr>
+          <tr><td>KYP on a second rail: MPP (Machine Payments Protocol), Stellar charge</td><td><span class="dot on"></span>Two payments settled on testnet, 2026-12-22. Not run on mainnet, and the check is at the seller, not on chain</td></tr>
+          <tr><td>Packages on npm: kyp-protocol, kyp-agent, kyp-evaluator, kyp-mpp</td><td><span class="dot on"></span>Published, v0 with no external review. The Python verifier is in the repository, not on PyPI</td></tr>
           <tr><td>Mainnet</td><td><span class="dot on"></span>Ran twice with the owner's own funds: 6 USDC on 2026-12-14, and 5 USDC from a passkey-created account on 2026-12-20</td></tr>
           <tr><td>Security review of the contract</td><td><span class="dot draft"></span>By the author, written down with its known limits. No third-party audit</td></tr>
         </table>

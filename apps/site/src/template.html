@@ -266,6 +266,39 @@ npx kyp-evaluator</pre>
             <a href="https://github.com/NovaCorpAI/kyp-protocol/tree/main/apps/evaluator-mcp" rel="noopener">{{go.c.l}}</a>
           </article>
         </div>
+        <h2 class="more">{{go.more}}</h2>
+        <div class="ways">
+          <article>
+            <p class="who">{{go.d.who}}</p>
+            <h3>{{go.d.t}}</h3>
+            <p>{{go.d.p}}</p>
+            <pre>npm install kyp-agent
+npm install kyp-protocol
+npx kyp-evaluator init</pre>
+            <a href="https://www.npmjs.com/~novacorplabs" rel="noopener">{{go.d.l}}</a>
+          </article>
+          <article>
+            <p class="who">{{go.e.who}}</p>
+            <h3>{{go.e.t}}</h3>
+            <p>{{go.e.p}}</p>
+            <pre>git clone \
+  https://github.com/NovaCorpAI/kyp-protocol
+cd kyp-protocol
+pnpm install
+pnpm check:evaluator</pre>
+            <a href="https://github.com/NovaCorpAI/kyp-protocol/blob/main/docs/WRITE-AN-EVALUATOR{{go.docSuffix}}.md" rel="noopener">{{go.e.l}}</a>
+          </article>
+          <article>
+            <p class="who">{{go.f.who}}</p>
+            <h3>{{go.f.t}}</h3>
+            <p>{{go.f.p}}</p>
+            <pre>npm install kyp-mpp kyp-agent \
+  @stellar/mpp mppx@^0.6.31 \
+  @stellar/stellar-sdk@^15 \
+  viem@~2.55.0</pre>
+            <a href="https://github.com/NovaCorpAI/kyp-protocol/blob/main/docs/ADD-A-RAIL{{go.docSuffix}}.md" rel="noopener">{{go.f.l}}</a>
+          </article>
+        </div>
         <p class="aside">{{go.note}}</p>
       </section>
 
@@ -289,6 +322,7 @@ npx kyp-evaluator</pre>
             <p>{{cx.s3.p}}</p>
             <span class="plug">{{cx.s3.a}}</span>
             <span class="plug">{{cx.s3.b}}</span>
+            <span class="plug">{{cx.s3.c}}</span>
           </li>
           <li>
             <h3>{{cx.s4.t}}</h3>
@@ -322,6 +356,7 @@ npx kyp-evaluator</pre>
           <tr><th scope="row"><div class="piece"><span class="mark logo"><img src="/logos/openzeppelin.png" alt="" width="26" height="26" loading="lazy" /></span><span>{{cx.oz.n}}</span></div></th><td>{{cx.oz.d}}</td><td><span class="dot on"></span>{{cx.oz.w}}</td><td class="link"><a href="https://stellar.expert/explorer/public/contract/CCWQOVMC64DN742I3UQQWBWUSA4MTWSAAIU2PCVWP2ECOI6JLYO647TD" rel="noopener">{{cx.oz.l}}</a><button type="button" class="run" data-check="oz">{{bench.run}}</button></td></tr>
           <tr><th scope="row"><div class="piece"><span class="mark" data-piece="x402" aria-hidden="true">402</span><span>{{cx.x402.n}}</span></div></th><td>{{cx.x402.d}}</td><td><span class="dot on"></span>{{cx.x402.w}}</td><td class="link"><a href="https://stellar.expert/explorer/public/tx/985349bf758baf7371f78cebfe9baa651db8f1f2cf87640551d3dc663c9e0a80" rel="noopener">{{cx.x402.l}}</a><button type="button" class="run" data-check="x402">{{bench.run}}</button></td></tr>
           <tr><th scope="row"><div class="piece"><span class="mark logo"><img src="/logos/openzeppelin.png" alt="" width="26" height="26" loading="lazy" /></span><span>{{cx.ozfac.n}}</span></div></th><td>{{cx.ozfac.d}}</td><td><span class="dot on"></span>{{cx.ozfac.w}}</td><td class="link"><a href="https://stellar.expert/explorer/testnet/tx/593c8c7730f4d2e1221e55a4a84423cb093485b9092c4bea7d8084ded389d439" rel="noopener">{{cx.ozfac.l}}</a><button type="button" class="run" data-check="ozfac">{{bench.run}}</button></td></tr>
+          <tr><th scope="row"><div class="piece"><span class="mark" data-piece="mpp" aria-hidden="true">MPP</span><span>{{cx.mpp.n}}</span></div></th><td>{{cx.mpp.d}}</td><td><span class="dot on"></span>{{cx.mpp.w}}</td><td class="link"><a href="https://stellar.expert/explorer/testnet/tx/a32701b428fffe8dd8fb3f097ddb32aa2ac020ab08e175b7d4581be899f0578d" rel="noopener">{{cx.mpp.l}}</a><button type="button" class="run" data-check="mpp">{{bench.run}}</button></td></tr>
           <tr class="group"><th colspan="4" scope="colgroup">{{cx.g.lean}}</th></tr>
           <tr><th scope="row"><div class="piece"><span class="mark" data-piece="reflector" aria-hidden="true">Re</span><span>{{cx.reflector.n}}</span></div></th><td>{{cx.reflector.d}}</td><td><span class="dot on"></span>{{cx.reflector.w}}</td><td class="link"><a href="https://stellar.expert/explorer/public/contract/CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN" rel="noopener">{{cx.reflector.l}}</a><button type="button" class="run" data-check="reflector">{{bench.run}}</button></td></tr>
           <tr><th scope="row"><div class="piece"><span class="mark" data-piece="passkey" aria-hidden="true">Pk</span><span>{{cx.passkey.n}}</span></div></th><td>{{cx.passkey.d}}</td><td><span class="dot on"></span>{{cx.passkey.w}}</td><td class="link"><a href="{{ownerHref}}" rel="noopener">{{cx.passkey.l}}</a></td></tr>
@@ -428,6 +463,8 @@ npx kyp-evaluator</pre>
           <tr><td>{{st.r8}}</td><td><span class="dot on"></span>{{st.v8}}</td></tr>
           <tr><td>{{st.r9}}</td><td><span class="dot on"></span>{{st.v9}}</td></tr>
           <tr><td>{{st.r11}}</td><td><span class="dot on"></span>{{st.v11}}</td></tr>
+          <tr><td>{{st.r13}}</td><td><span class="dot on"></span>{{st.v13}}</td></tr>
+          <tr><td>{{st.r14}}</td><td><span class="dot on"></span>{{st.v14}}</td></tr>
           <tr><td>{{st.r10}}</td><td><span class="dot on"></span>{{st.v10}}</td></tr>
           <tr><td>{{st.r12}}</td><td><span class="dot draft"></span>{{st.v12}}</td></tr>
         </table>

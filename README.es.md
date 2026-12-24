@@ -97,11 +97,12 @@ especificación está en v0 y va a cambiar.
 | Pieza | Estado |
 | ----- | ------ |
 | Especificación v0 (`spec/kyp-v0.md`) | Borrador |
-| Vectores de conformidad (`vectors/`) | 35 casos, que pasan dos implementaciones |
-| Verificador y emisor en TypeScript (`packages/kyp`) | 51 pruebas, incluidos todos los vectores |
+| Vectores de conformidad (`vectors/`) | 35 casos, que pasan dos implementaciones, comparadas además por CI con 5.000 veredictos al azar |
+| Verificador y emisor en TypeScript (`packages/kyp`) | 96 pruebas, incluidos todos los vectores |
+| El lado que paga (`packages/agent`) | `kyp-agent`: pregunta, verifica y paga solo con un allow verificado; 75 pruebas |
 | Contrato de política Soroban (`contracts/kyp-policy`) | 23 pruebas unitarias; desplegado en testnet y mainnet |
 | Facilitador KYP (`apps/facilitator`) | Servicio x402 (`/verify`, `/settle`, `/supported`); 37 pruebas; liquidó en testnet y mainnet |
-| Revisor sobre MCP (`apps/evaluator-mcp`) | La herramienta `kyp_check_payment` sobre un archivo de política de nivel 0; ata el veredicto y agrega la segunda firma en transferencias de cuentas inteligentes; registra los pagos retenidos para que el dueño los apruebe o rechace; 42 pruebas; liquidó en testnet desde un agente real (`examples/agent-mcp`) |
+| Revisor sobre MCP (`apps/evaluator-mcp`) | La herramienta `kyp_check_payment` sobre un archivo de política de nivel 0; ata el veredicto y agrega la segunda firma en transferencias de cuentas inteligentes; registra los pagos retenidos para que el dueño los apruebe o rechace; 51 pruebas; liquidó en testnet desde un agente real (`examples/agent-mcp`) |
 | KYP sobre MPP (`packages/mpp`) | Gancho del cliente y puerta del vendedor para el método de cobro de Stellar; 116 pruebas; dos pagos liquidados en testnet (2026-12-22). No está en mainnet ni se exige en la cadena: ver su README |
 | Consola del dueño y demo alojada (`apps/site`) | En vivo sobre testnet |
 
@@ -155,6 +156,39 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-18 | JSON Schema del veredicto, un comando de conformidad para otras implementaciones y una tabla de amenazas en la especificación | `spec/schema`, `packages/kyp/scripts/conformance.ts`, `spec/kyp-v0.md` sección 9.1 |
 | 12-19 | Un segundo verificador, en Python, escrito solo desde la especificación. Pasó 32 de 33 vectores en su primera corrida; las diferencias que dejó a la vista se resolvieron en la especificación y se agregaron seis vectores | `implementations/python`, `spec/kyp-v0.md`, `vectors/` |
 | 12-18 | Revisión propia del contrato de política, con sus límites conocidos fijados por pruebas | `SECURITY.es.md`, `contracts/kyp-policy/src/test.rs` |
+| 12-19 | El sitio como una página por tema | `apps/site` |
+| 12-20 | La consola del dueño con passkey en mainnet: cuenta creada, regla delegada, pago, revocación y saldo recuperado | `examples/owner-passkey` |
+| 12-21 | Este repositorio y su sitio; el verificador instalable como paquete en TypeScript y en Python | `packages/kyp`, `implementations/python` |
+| 12-22 | `kyp-agent` para el lado que paga, el revisor como comando (`npx kyp-evaluator init`) y los tres paquetes de TypeScript en npm | `packages/agent`, `apps/evaluator-mcp` |
+| 12-22 | Un segundo riel: KYP sobre MPP, cobro en Stellar, con dos pagos liquidados en testnet | `packages/mpp`, `examples/mpp-charge`, `spec/kyp-v0.md` sección 7.5 |
+| 12-24 | Los dos verificadores comparados con veredictos al azar en CI; pruebas del puente de WebAuthn; un revisor propio de un archivo; las guías para escribir un revisor y agregar un riel | `packages/kyp/scripts/cross.ts`, `examples/custom-evaluator`, `docs/` |
+| 12-24 | `kyp-mpp` y `kyp-evaluator` 0.0.2 en npm | `packages/mpp` |
+
+## Lo que viene
+
+> **En simple.** Lo que pensamos construir después de esto, en orden. Son planes, no cosas que existan: nada de esta sección está hecho y nada tiene fecha.
+
+**Primero, lo que cierra vacíos con los que un usuario se toparía hoy.**
+
+- `kyp-verify` en PyPI, para que el verificador en Python se instale sin clonar.
+- Un almacén compartido de veredictos usados. La comprobación de repetición los guarda en memoria,
+  para un solo proceso.
+- Una página y un aviso para el dueño cuando un pago queda retenido, en vez de la línea de comandos.
+- Un segundo firmante para las cuentas con passkey, para que perder la passkey no sea perder la cuenta.
+- Una corrida del modo de MPP con comisión patrocinada, con el que esta puerta nunca se ha corrido.
+
+**Después, lo que permite que otro se apoye en esto.**
+
+- Una compilación verificada (SEP-55) que ate el contrato desplegado a este código.
+- Una auditoría externa del contrato de política. La revisión de `SECURITY.es.md` es del autor.
+- Una revisión externa de la especificación, en el camino de v0 a v1.
+- Límites por período, en el archivo de política del revisor y en el contrato.
+
+**Más adelante, lo que prueba si el formato viaja.**
+
+- Un riel fuera de Stellar, siguiendo `docs/ADD-A-RAIL.es.md`.
+- Un revisor o un verificador escrito por otra persona. El comando de conformidad y la prueba
+  cruzada existen para que se pueda comprobar sin preguntarnos.
 
 ## Agrégalo a tu propio proyecto
 

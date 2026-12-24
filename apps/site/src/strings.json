@@ -131,7 +131,7 @@
       "r1": "Specification v0",
       "v1": "Draft, with a JSON Schema and a threat table",
       "r2": "Conformance vectors",
-      "v2": "35 cases, passed by two independent implementations (TypeScript and Python)",
+      "v2": "35 cases, passed by two independent implementations (TypeScript and Python), which are also compared on 5,000 random verdicts on every push",
       "r3": "TypeScript verifier and issuer",
       "v3": "Tested against the vectors",
       "r4": "Soroban policy contract for OpenZeppelin smart accounts, with a USD cap priced by Reflector",
@@ -153,7 +153,11 @@
       "r11": "MCP evaluator that co-signs the payment it allowed and lets the owner approve or reject a held one, from a local page or the command line, with a real agent connected",
       "v11": "Bought and was stopped on testnet, on 2026-12-18",
       "r12": "Security review of the contract",
-      "v12": "By the author, written down with its known limits. No third-party audit"
+      "v12": "By the author, written down with its known limits. No third-party audit",
+      "r13": "KYP on a second rail: MPP (Machine Payments Protocol), Stellar charge",
+      "v13": "Two payments settled on testnet, 2026-12-22. Not run on mainnet, and the check is at the seller, not on chain",
+      "r14": "Packages on npm: kyp-protocol, kyp-agent, kyp-evaluator, kyp-mpp",
+      "v14": "Published, v0 with no external review. The Python verifier is in the repository, not on PyPI"
     },
     "pr": {
       "h2": "What KYP will not do",
@@ -161,7 +165,7 @@
       "b": "Use floating point for money. Amounts are integers in minor units.",
       "c": "Charge a fee or issue a token.",
       "d": "Pick the evaluator for you. Whoever relies on a verdict chooses whom to trust.",
-      "source": "The code is Apache-2.0 and the specification text is CC BY 4.0. The repository opens with the Build Your Bridge hackathon submission in December 2026."
+      "source": "The code is Apache-2.0 and the specification text is CC BY 4.0. The repository is public."
     },
     "foot": {
       "a": "Started by NovaCorpAI SpA as KYP Labs. Part of the",
@@ -329,9 +333,10 @@
       },
       "s3": {
         "t": "The verdict travels",
-        "p": "It rides with the payment as an x402 extension.",
+        "p": "It rides with the payment: as an x402 extension, or as a header on MPP.",
         "a": "x402 on Stellar",
-        "b": "OpenZeppelin facilitator"
+        "b": "OpenZeppelin facilitator",
+        "c": "MPP on Stellar"
       },
       "s4": {
         "t": "The wallet demands it",
@@ -420,7 +425,13 @@
         "lean": "What it leans on",
         "land": "Where the money lands"
       },
-      "works": "Works with"
+      "works": "Works with",
+      "mpp": {
+        "n": "MPP on Stellar (charge)",
+        "d": "A second way to pay, same verdict. The seller's gate settles nothing without one. Here the check is at the seller, not on chain.",
+        "w": "Testnet",
+        "l": "Transaction a32701b4…578d"
+      }
     },
     "bench": {
       "intro": "Do not take the table on trust. Each button asks the public network right now and prints the answer under its row.",
@@ -554,8 +565,27 @@
         "p": "Your key, your policy file, on a machine the agent cannot reach.",
         "l": "Evaluator over MCP"
       },
-      "note": "The links open the repository, which becomes public with the hackathon submission.",
-      "docSuffix": ""
+      "note": "The links open the public repository and the package pages on npm.",
+      "docSuffix": "",
+      "more": "Install it, or extend it",
+      "d": {
+        "who": "You want it without cloning",
+        "t": "Install from npm",
+        "p": "Three packages, one per side of the payment. They are v0 drafts with no external review.",
+        "l": "Packages on npm"
+      },
+      "e": {
+        "who": "The reference rules are not yours",
+        "t": "Write your own evaluator",
+        "p": "One file is enough: your key, your rule, a signed verdict. A script asks it six questions and checks the answers.",
+        "l": "Guide: write an evaluator"
+      },
+      "f": {
+        "who": "You pay over another protocol",
+        "t": "Add a rail",
+        "p": "The verdict does not change. MPP on Stellar is the worked case, with the nine ways around the check to test.",
+        "l": "Guide: add a rail"
+      }
     },
     "dir": {
       "h2": "Where to look next",
@@ -772,7 +802,7 @@
       "r1": "Especificación v0",
       "v1": "Borrador, con JSON Schema y tabla de amenazas",
       "r2": "Vectores de conformidad",
-      "v2": "35 casos, que pasan dos implementaciones independientes (TypeScript y Python)",
+      "v2": "35 casos, que pasan dos implementaciones independientes (TypeScript y Python), comparadas además con 5.000 veredictos al azar en cada subida",
       "r3": "Verificador y emisor en TypeScript",
       "v3": "Probado contra los vectores",
       "r4": "Contrato Soroban de política para cuentas inteligentes de OpenZeppelin, con tope en USD valorado por Reflector",
@@ -794,7 +824,11 @@
       "r11": "Evaluador MCP que cofirma el pago que permitió y deja al dueño aprobar o rechazar uno retenido, desde una página local o la línea de comandos, con un agente real conectado",
       "v11": "Compró y fue frenado en testnet, el 2026-12-18",
       "r12": "Revisión de seguridad del contrato",
-      "v12": "Hecha por el autor, escrita con sus límites conocidos. Sin auditoría de terceros"
+      "v12": "Hecha por el autor, escrita con sus límites conocidos. Sin auditoría de terceros",
+      "r13": "KYP en un segundo riel: MPP (Machine Payments Protocol), cobro en Stellar",
+      "v13": "Dos pagos liquidados en testnet, 2026-12-22. No ha corrido en mainnet, y la comprobación está en el vendedor, no en la cadena",
+      "r14": "Paquetes en npm: kyp-protocol, kyp-agent, kyp-evaluator, kyp-mpp",
+      "v14": "Publicados, v0 sin revisión externa. El verificador en Python está en el repositorio, no en PyPI"
     },
     "pr": {
       "h2": "Lo que KYP no va a hacer",
@@ -802,7 +836,7 @@
       "b": "Usar punto flotante para el dinero. Los montos son enteros en unidades mínimas.",
       "c": "Cobrar comisión ni emitir un token.",
       "d": "Elegir el evaluador por ti. Quien confía en un veredicto elige en quién confiar.",
-      "source": "El código es Apache-2.0 y el texto de la especificación es CC BY 4.0. El repositorio se abre con la entrega del hackathon Build Your Bridge, en diciembre de 2026."
+      "source": "El código es Apache-2.0 y el texto de la especificación es CC BY 4.0. El repositorio es público."
     },
     "foot": {
       "a": "Iniciado por NovaCorpAI SpA como KYP Labs. Parte de la familia",
@@ -970,9 +1004,10 @@
       },
       "s3": {
         "t": "El veredicto viaja",
-        "p": "Va con el pago como una extensión de x402.",
+        "p": "Va con el pago: como una extensión de x402, o como un encabezado en MPP.",
         "a": "x402 en Stellar",
-        "b": "Facilitador de OpenZeppelin"
+        "b": "Facilitador de OpenZeppelin",
+        "c": "MPP en Stellar"
       },
       "s4": {
         "t": "La billetera lo exige",
@@ -1061,7 +1096,13 @@
         "lean": "En qué se apoya",
         "land": "Dónde llega el dinero"
       },
-      "works": "Funciona con"
+      "works": "Funciona con",
+      "mpp": {
+        "n": "MPP en Stellar (cobro)",
+        "d": "Otra forma de pagar, el mismo veredicto. La puerta del vendedor no liquida nada sin él. Aquí la comprobación está en el vendedor, no en la cadena.",
+        "w": "Testnet",
+        "l": "Transacción a32701b4…578d"
+      }
     },
     "bench": {
       "intro": "No hay que creerle a la tabla. Cada botón le pregunta a la red pública en este momento y escribe la respuesta debajo de su fila.",
@@ -1195,8 +1236,27 @@
         "p": "Tu llave y tu archivo de política, en una máquina que el agente no alcanza.",
         "l": "Evaluador por MCP"
       },
-      "note": "Los enlaces abren el repositorio, que se hace público con la postulación a la hackathon.",
-      "docSuffix": ".es"
+      "note": "Los enlaces abren el repositorio público y las páginas de los paquetes en npm.",
+      "docSuffix": ".es",
+      "more": "Instálalo, o extiéndelo",
+      "d": {
+        "who": "Lo quieres sin clonar",
+        "t": "Instala desde npm",
+        "p": "Tres paquetes, uno por cada lado del pago. Son borradores v0 sin revisión externa.",
+        "l": "Paquetes en npm"
+      },
+      "e": {
+        "who": "Las reglas de referencia no son las tuyas",
+        "t": "Escribe tu propio evaluador",
+        "p": "Basta un archivo: tu llave, tu regla, un veredicto firmado. Un script le hace seis preguntas y revisa las respuestas.",
+        "l": "Guía: escribir un evaluador"
+      },
+      "f": {
+        "who": "Pagas por otro protocolo",
+        "t": "Agrega un riel",
+        "p": "El veredicto no cambia. MPP en Stellar es el caso resuelto, con las nueve formas de esquivar la comprobación que hay que probar.",
+        "l": "Guía: agregar un riel"
+      }
     },
     "dir": {
       "h2": "Dónde seguir",

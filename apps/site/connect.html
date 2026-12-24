@@ -82,7 +82,40 @@ npx kyp-evaluator</pre>
             <a href="https://github.com/NovaCorpAI/kyp-protocol/tree/main/apps/evaluator-mcp" rel="noopener">Evaluator over MCP</a>
           </article>
         </div>
-        <p class="aside">The links open the repository, which becomes public with the hackathon submission.</p>
+        <h2 class="more">Install it, or extend it</h2>
+        <div class="ways">
+          <article>
+            <p class="who">You want it without cloning</p>
+            <h3>Install from npm</h3>
+            <p>Three packages, one per side of the payment. They are v0 drafts with no external review.</p>
+            <pre>npm install kyp-agent
+npm install kyp-protocol
+npx kyp-evaluator init</pre>
+            <a href="https://www.npmjs.com/~novacorplabs" rel="noopener">Packages on npm</a>
+          </article>
+          <article>
+            <p class="who">The reference rules are not yours</p>
+            <h3>Write your own evaluator</h3>
+            <p>One file is enough: your key, your rule, a signed verdict. A script asks it six questions and checks the answers.</p>
+            <pre>git clone \
+  https://github.com/NovaCorpAI/kyp-protocol
+cd kyp-protocol
+pnpm install
+pnpm check:evaluator</pre>
+            <a href="https://github.com/NovaCorpAI/kyp-protocol/blob/main/docs/WRITE-AN-EVALUATOR.md" rel="noopener">Guide: write an evaluator</a>
+          </article>
+          <article>
+            <p class="who">You pay over another protocol</p>
+            <h3>Add a rail</h3>
+            <p>The verdict does not change. MPP on Stellar is the worked case, with the nine ways around the check to test.</p>
+            <pre>npm install kyp-mpp kyp-agent \
+  @stellar/mpp mppx@^0.6.31 \
+  @stellar/stellar-sdk@^15 \
+  viem@~2.55.0</pre>
+            <a href="https://github.com/NovaCorpAI/kyp-protocol/blob/main/docs/ADD-A-RAIL.md" rel="noopener">Guide: add a rail</a>
+          </article>
+        </div>
+        <p class="aside">The links open the public repository and the package pages on npm.</p>
       </section>
     </main>
 

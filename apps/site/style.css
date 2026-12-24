@@ -325,3 +325,4 @@ footer p { margin: 0; }
   .layers th, .layers td, .layers tbody th, .layers td:last-child { display: block; width: auto; padding: 3px 18px; border: 0; }
   .layers td::before { content: attr(data-th) ": "; font-weight: 500; color: var(--soft); }
 }
+.start h2.more { margin: 56px 0 24px; }

@@ -54,9 +54,10 @@
           </li>
           <li>
             <h3>The verdict travels</h3>
-            <p>It rides with the payment as an x402 extension.</p>
+            <p>It rides with the payment: as an x402 extension, or as a header on MPP.</p>
             <span class="plug">x402 on Stellar</span>
             <span class="plug">OpenZeppelin facilitator</span>
+            <span class="plug">MPP on Stellar</span>
           </li>
           <li>
             <h3>The wallet demands it</h3>
@@ -90,6 +91,7 @@
           <tr><th scope="row"><div class="piece"><span class="mark logo"><img src="/logos/openzeppelin.png" alt="" width="26" height="26" loading="lazy" /></span><span>OpenZeppelin smart accounts</span></div></th><td>The owner's account and the agent's capped rule.</td><td><span class="dot on"></span>Mainnet and testnet</td><td class="link"><a href="https://stellar.expert/explorer/public/contract/CCWQOVMC64DN742I3UQQWBWUSA4MTWSAAIU2PCVWP2ECOI6JLYO647TD" rel="noopener">Account CCWQOV…47TD</a><button type="button" class="run" data-check="oz">Run check</button></td></tr>
           <tr><th scope="row"><div class="piece"><span class="mark" data-piece="x402" aria-hidden="true">402</span><span>x402 on Stellar</span></div></th><td>Carries the verdict with the payment. The KYP facilitator refuses a payment without one.</td><td><span class="dot on"></span>Mainnet and testnet</td><td class="link"><a href="https://stellar.expert/explorer/public/tx/985349bf758baf7371f78cebfe9baa651db8f1f2cf87640551d3dc663c9e0a80" rel="noopener">Transaction 985349bf…0a80</a><button type="button" class="run" data-check="x402">Run check</button></td></tr>
           <tr><th scope="row"><div class="piece"><span class="mark logo"><img src="/logos/openzeppelin.png" alt="" width="26" height="26" loading="lazy" /></span><span>OpenZeppelin hosted facilitator</span></div></th><td>Settles a payment from an account that requires the verdict, with no change on its side.</td><td><span class="dot on"></span>Testnet</td><td class="link"><a href="https://stellar.expert/explorer/testnet/tx/593c8c7730f4d2e1221e55a4a84423cb093485b9092c4bea7d8084ded389d439" rel="noopener">Transaction 593c8c77…d439</a><button type="button" class="run" data-check="ozfac">Run check</button></td></tr>
+          <tr><th scope="row"><div class="piece"><span class="mark" data-piece="mpp" aria-hidden="true">MPP</span><span>MPP on Stellar (charge)</span></div></th><td>A second way to pay, same verdict. The seller's gate settles nothing without one. Here the check is at the seller, not on chain.</td><td><span class="dot on"></span>Testnet</td><td class="link"><a href="https://stellar.expert/explorer/testnet/tx/a32701b428fffe8dd8fb3f097ddb32aa2ac020ab08e175b7d4581be899f0578d" rel="noopener">Transaction a32701b4…578d</a><button type="button" class="run" data-check="mpp">Run check</button></td></tr>
           <tr class="group"><th colspan="4" scope="colgroup">What it leans on</th></tr>
           <tr><th scope="row"><div class="piece"><span class="mark" data-piece="reflector" aria-hidden="true">Re</span><span>Reflector oracle</span></div></th><td>Prices the payment in USD, so the owner's cap holds in any asset.</td><td><span class="dot on"></span>Mainnet and testnet</td><td class="link"><a href="https://stellar.expert/explorer/public/contract/CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN" rel="noopener">Feed CAFJZQ…4DLN</a><button type="button" class="run" data-check="reflector">Run check</button></td></tr>
           <tr><th scope="row"><div class="piece"><span class="mark" data-piece="passkey" aria-hidden="true">Pk</span><span>Passkeys (smart-account-kit)</span></div></th><td>The owner creates the account, delegates to the agent and revokes, each with a passkey prompt.</td><td><span class="dot on"></span>Mainnet and testnet</td><td class="link"><a href="/owner" rel="noopener">Try it on this site</a></td></tr>

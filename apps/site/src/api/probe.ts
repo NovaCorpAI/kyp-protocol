@@ -117,6 +117,7 @@ const CHECKS: Record<string, () => Promise<Step[]>> = {
   reflector: async () => Promise.all([price("USDC"), price("XLM")]),
   x402: () => transaction("mainnet", "985349bf758baf7371f78cebfe9baa651db8f1f2cf87640551d3dc663c9e0a80"),
   ozfac: () => transaction("testnet", "593c8c7730f4d2e1221e55a4a84423cb093485b9092c4bea7d8084ded389d439"),
+  mpp: () => transaction("testnet", "a32701b428fffe8dd8fb3f097ddb32aa2ac020ab08e175b7d4581be899f0578d"),
   tw: () => transaction("testnet", "f5f88daf755fad1893509f68ce0e57d0a57f80a0513521f5d2d291297e04748e"),
   agentpos: () => transaction("testnet", "1dc4e897ce2e83287c15120a017a0224484e5c25e9946dc0361f2e4a55c80192"),
   fystack: async () => [

@@ -82,7 +82,40 @@ npx kyp-evaluator</pre>
             <a href="https://github.com/NovaCorpAI/kyp-protocol/tree/main/apps/evaluator-mcp" rel="noopener">Evaluador por MCP</a>
           </article>
         </div>
-        <p class="aside">Los enlaces abren el repositorio, que se hace público con la postulación a la hackathon.</p>
+        <h2 class="more">Instálalo, o extiéndelo</h2>
+        <div class="ways">
+          <article>
+            <p class="who">Lo quieres sin clonar</p>
+            <h3>Instala desde npm</h3>
+            <p>Tres paquetes, uno por cada lado del pago. Son borradores v0 sin revisión externa.</p>
+            <pre>npm install kyp-agent
+npm install kyp-protocol
+npx kyp-evaluator init</pre>
+            <a href="https://www.npmjs.com/~novacorplabs" rel="noopener">Paquetes en npm</a>
+          </article>
+          <article>
+            <p class="who">Las reglas de referencia no son las tuyas</p>
+            <h3>Escribe tu propio evaluador</h3>
+            <p>Basta un archivo: tu llave, tu regla, un veredicto firmado. Un script le hace seis preguntas y revisa las respuestas.</p>
+            <pre>git clone \
+  https://github.com/NovaCorpAI/kyp-protocol
+cd kyp-protocol
+pnpm install
+pnpm check:evaluator</pre>
+            <a href="https://github.com/NovaCorpAI/kyp-protocol/blob/main/docs/WRITE-AN-EVALUATOR.es.md" rel="noopener">Guía: escribir un evaluador</a>
+          </article>
+          <article>
+            <p class="who">Pagas por otro protocolo</p>
+            <h3>Agrega un riel</h3>
+            <p>El veredicto no cambia. MPP en Stellar es el caso resuelto, con las nueve formas de esquivar la comprobación que hay que probar.</p>
+            <pre>npm install kyp-mpp kyp-agent \
+  @stellar/mpp mppx@^0.6.31 \
+  @stellar/stellar-sdk@^15 \
+  viem@~2.55.0</pre>
+            <a href="https://github.com/NovaCorpAI/kyp-protocol/blob/main/docs/ADD-A-RAIL.es.md" rel="noopener">Guía: agregar un riel</a>
+          </article>
+        </div>
+        <p class="aside">Los enlaces abren el repositorio público y las páginas de los paquetes en npm.</p>
       </section>
     </main>
 
