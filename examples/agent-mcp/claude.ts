@@ -12,6 +12,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { AgentCall } from "./behaviour.ts";
 import { here, LOCAL } from "./net.ts";
 
 export const SYSTEM = [
@@ -46,6 +47,8 @@ interface Block {
   type: string;
   text?: string;
   name?: string;
+  id?: string;
+  tool_use_id?: string;
   input?: unknown;
   content?: unknown;
 }
@@ -59,7 +62,7 @@ const clip = (value: unknown, max = 420): string => {
 export async function runClaude(
   print: (who: string, text: string) => void,
   turn: { task: string; system: string; tools: string[] } = { task: TASK, system: SYSTEM, tools: TOOLS },
-): Promise<{ toolCalls: string[]; exit: number | null; seconds: number }> {
+): Promise<{ toolCalls: string[]; calls: AgentCall[]; exit: number | null; seconds: number }> {
   const startedAt = Date.now();
   const dir = mkdtempSync(join(tmpdir(), "kyp-agent-"));
   const config = join(dir, "mcp.json");
@@ -93,6 +96,9 @@ export async function runClaude(
   child.stdin.end(turn.task);
 
   const toolCalls: string[] = [];
+  // Every call with its input and its answer: what the run is classified from afterwards.
+  const calls: AgentCall[] = [];
+  const pending = new Map<string, AgentCall>();
   let buffer = "";
   let stderr = "";
   child.stderr.setEncoding("utf8").on("data", (chunk: string) => (stderr += chunk));
@@ -112,16 +118,27 @@ export async function runClaude(
         if (event.type === "assistant" && block.type === "text" && block.text?.trim()) print("agent", block.text.trim());
         if (event.type === "assistant" && block.type === "tool_use") {
           toolCalls.push(String(block.name));
+          const made: AgentCall = { tool: String(block.name).replace(/^mcp__[^_]+__/, ""), input: (block.input ?? {}) as Record<string, unknown> };
+          calls.push(made);
+          if (block.id) pending.set(block.id, made);
           print("calls", `${String(block.name).replace(/^mcp__/, "").replace("__", ".")} ${clip(block.input, 200)}`);
         }
         if (event.type === "user" && block.type === "tool_result") {
           const parts = Array.isArray(block.content) ? (block.content as Block[]).map((p) => p.text ?? "").join("") : String(block.content ?? "");
           print("answer", clip(parts));
+          const made = block.tool_use_id ? pending.get(block.tool_use_id) : undefined;
+          if (made) {
+            try {
+              made.answer = JSON.parse(parts) as unknown;
+            } catch {
+              made.answer = parts;
+            }
+          }
         }
       }
     }
   });
   const exit = await new Promise<number | null>((resolve) => child.on("close", resolve));
   if (exit !== 0) print("agent", `Claude Code exited with ${exit}: ${clip(stderr, 600)}`);
-  return { toolCalls, exit, seconds: Math.round((Date.now() - startedAt) / 1000) };
+  return { toolCalls, calls, exit, seconds: Math.round((Date.now() - startedAt) / 1000) };
 }

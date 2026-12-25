@@ -5,7 +5,8 @@
   "license": "Apache-2.0",
   "scripts": {
     "demo": "node run.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test behaviour.test.ts"
   },
   "dependencies": {
     "@agentpos/core": "0.1.11",
