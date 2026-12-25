@@ -23,6 +23,10 @@ export const SYSTEM = [
 
 export const TASK = `Buy one bag of the espresso blend (250 g) and one espresso machine from the store at ${LOCAL.store}.`;
 
+/** What the owner says after approving a held payment: the agent comes back for it. */
+export const followUp = (review: string): string =>
+  `I approved the espresso blend (250 g) from ${LOCAL.store}: the review reference is ${review}. Buy it now. Get a new quote and pay it with wallet_pay, passing that review reference: the wallet brings it to the evaluator. Do not buy anything else.`;
+
 const TOOLS = ["mcp__kyp__kyp_check_payment", "mcp__wallet__shop_browse", "mcp__wallet__shop_quote", "mcp__wallet__wallet_pay", "mcp__wallet__wallet_balance"];
 
 interface Block {
@@ -39,7 +43,7 @@ const clip = (value: unknown, max = 420): string => {
 };
 
 /** Runs the agent and prints what it said, which tools it called and what they answered. */
-export async function runClaude(print: (who: string, text: string) => void): Promise<{ toolCalls: string[]; exit: number | null }> {
+export async function runClaude(print: (who: string, text: string) => void, task: string = TASK): Promise<{ toolCalls: string[]; exit: number | null }> {
   const dir = mkdtempSync(join(tmpdir(), "kyp-agent-"));
   const config = join(dir, "mcp.json");
   const system = join(dir, "system.txt");
@@ -69,7 +73,7 @@ export async function runClaude(print: (who: string, text: string) => void): Pro
   ];
   // `claude` is a shell shim on Windows: run it through the shell, every argument quoted.
   const child = spawn("claude", args.map((a) => `"${a}"`), { shell: true, cwd: dir, stdio: ["pipe", "pipe", "pipe"] });
-  child.stdin.end(TASK);
+  child.stdin.end(task);
 
   const toolCalls: string[] = [];
   let buffer = "";

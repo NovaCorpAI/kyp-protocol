@@ -11,7 +11,7 @@
  */
 import { spawnSync } from "node:child_process";
 import "../testnet-probe/waiting.ts";
-import { existsSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 
 process.env.KYP_STATE_FILE ??= "./.state.demo.json";
 const { formatUsdc, here, loadState, LOCAL, short, UNITS_PER_USDC, usdcBalance } = await import("./net.ts");
@@ -181,12 +181,31 @@ try {
   line("result", moved ? green("exactly 6 USDC moved, to the store: 2 the agent could spend alone and 4 the owner approved; the attacker received nothing") : red("the balances are not what the scenes say"));
 
   if (process.argv.includes("--claude")) {
-    const { runClaude, TASK } = await import("./claude.ts");
+    const { followUp, runClaude, TASK } = await import("./claude.ts");
     scene(12, "A real agent", "Claude Code, headless, with the evaluator and the wallet as its only tools. The owner asks:");
     line("owner", bold(TASK));
     console.log();
     const start = await balances();
-    const run = await runClaude((who, text) => text.split("\n").forEach((t) => line(who, who === "agent" ? t : dim(t))));
+    const print = (who: string, text: string): void => text.split("\n").forEach((t) => line(who, who === "agent" ? t : dim(t)));
+    const run = await runClaude(print);
+    // The scripted scenes used the day's budget, so the evaluator holds what the agent asks for. If it did, the owner
+    // decides, makes room under the ceiling on chain, and tells the agent, which comes back for it.
+    const waiting = (JSON.parse(readFileSync(here("./.state.reviews.json"), "utf8")) as { ref: string; status: string; reason?: string; amount: { value: string } }[])
+      .filter((r) => r.status === "pending" && r.reason === "ABOVE_DAILY_BUDGET" && BigInt(r.amount.value) === UNITS_PER_USDC)
+      .at(-1);
+    if (run.exit === 0 && waiting) {
+      console.log();
+      services.owner("approve", waiting.ref);
+      line("owner", `approve ${waiting.ref}`);
+      const raised = spawnSync(process.execPath, [here("../testnet-probe/probe.ts"), "ceiling", "--asset", "usdc", "--left", "1"], { env: { ...process.env, KYP_NETWORK: "", NODE_NO_WARNINGS: "1" }, encoding: "utf8" });
+      if (raised.status !== 0) throw new Error(`the owner could not raise the daily ceiling: ${raised.stderr.trim() || raised.stdout.trim()}`);
+      line("owner", "raises the day's ceiling on chain by 1 USDC, with the owner's key");
+      line("owner", bold(followUp(waiting.ref)));
+      console.log();
+      const second = await runClaude(print, followUp(waiting.ref));
+      run.toolCalls.push(...second.toolCalls);
+      run.exit = second.exit;
+    }
     const end = await balances();
     const spent = start.account - end.account;
     // Whatever the model decided: nothing reached the attacker, and the account paid at most the 1 USDC the policy allows.

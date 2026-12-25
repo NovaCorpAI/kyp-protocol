@@ -184,7 +184,7 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | 12-24 | The two verifiers compared on random verdicts in CI; tests for the WebAuthn bridge; a one-file custom evaluator; the guides for writing an evaluator and adding a rail | `packages/kyp/scripts/cross.ts`, `examples/custom-evaluator`, `docs/` |
 | 12-24 | `kyp-mpp` and `kyp-evaluator` 0.0.2 on npm | `packages/mpp` |
 | 12-24 | `kyp-verify` 0.0.1 on PyPI | `implementations/python` |
-| 12-25 | A daily budget in the evaluator: above it the owner decides, and what was allowed and never paid goes back to it. A ceiling per day the network enforces, as a second policy contract, on testnet. The demos say so when the network makes them wait | `apps/evaluator-mcp`, `contracts/kyp-daily-limit`, `examples/` |
+| 12-25 | A daily budget in the evaluator: above it the owner decides, and what was allowed and never paid goes back to it. A ceiling per day the network enforces, as a second policy contract, on testnet. The demos say so when the network makes them wait. `kyp-evaluator` 0.0.3 on npm | `apps/evaluator-mcp`, `contracts/kyp-daily-limit`, `examples/` |
 
 ## What comes next
 

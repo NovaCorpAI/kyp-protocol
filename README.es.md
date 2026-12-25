@@ -190,7 +190,7 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-24 | Los dos verificadores comparados con veredictos al azar en CI; pruebas del puente de WebAuthn; un revisor propio de un archivo; las guías para escribir un revisor y agregar un riel | `packages/kyp/scripts/cross.ts`, `examples/custom-evaluator`, `docs/` |
 | 12-24 | `kyp-mpp` y `kyp-evaluator` 0.0.2 en npm | `packages/mpp` |
 | 12-24 | `kyp-verify` 0.0.1 en PyPI | `implementations/python` |
-| 12-25 | Presupuesto diario en el revisor: sobre él decide el dueño, y lo que se permitió y nunca se pagó vuelve a él. Un techo por día que hace cumplir la red, como segundo contrato de política, en testnet. Las demos avisan cuando la red las hace esperar | `apps/evaluator-mcp`, `contracts/kyp-daily-limit`, `examples/` |
+| 12-25 | Presupuesto diario en el revisor: sobre él decide el dueño, y lo que se permitió y nunca se pagó vuelve a él. Un techo por día que hace cumplir la red, como segundo contrato de política, en testnet. Las demos avisan cuando la red las hace esperar. `kyp-evaluator` 0.0.3 en npm | `apps/evaluator-mcp`, `contracts/kyp-daily-limit`, `examples/` |
 
 ## Lo que viene
 
