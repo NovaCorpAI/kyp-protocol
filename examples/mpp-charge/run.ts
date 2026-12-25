@@ -9,6 +9,7 @@
  * agent). Every balance printed is read from the ledger.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import "../testnet-probe/waiting.ts";
 import { randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { Keypair } from "@stellar/stellar-sdk";

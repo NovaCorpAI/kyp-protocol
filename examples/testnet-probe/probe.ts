@@ -16,6 +16,7 @@
  * The facilitator key is read from KYP_FACILITATOR_API_KEY.
  */
 import { randomBytes } from "node:crypto";
+import "./waiting.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {

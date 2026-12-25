@@ -10,6 +10,7 @@
  * picks another one) and creates it when there is none.
  */
 import { spawnSync } from "node:child_process";
+import "../testnet-probe/waiting.ts";
 import { existsSync, renameSync, writeFileSync } from "node:fs";
 
 process.env.KYP_STATE_FILE ??= "./.state.demo.json";

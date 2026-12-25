@@ -11,6 +11,7 @@
  * (ignored by git), so a second run reuses the deployment.
  */
 import { spawn } from "node:child_process";
+import "./waiting.ts";
 import { fileURLToPath } from "node:url";
 
 interface Step {
