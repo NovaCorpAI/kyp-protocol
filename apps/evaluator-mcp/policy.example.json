@@ -6,7 +6,8 @@
       "asset": "stellar:testnet/sep41:CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
       "decimals": 7,
       "cap": "50000000",
-      "reviewAbove": "20000000"
+      "reviewAbove": "20000000",
+      "dailyBudget": "100000000"
     }
   ],
   "payees": ["stellar:testnet:GDQ6OAYCKEAFLFKGWI45PC4Q6HPNFCZBZLIZYTELC3BHQ3WSB6RQEMJT"]

@@ -5,6 +5,10 @@ An open protocol for checking an AI agent's payment **before** it happens.
 KYA (Know Your Agent) tells you who the agent is. KYP tells you whether this payment should
 happen: to whom, for what, under which policy and at what price.
 
+In practice it is an agent wallet with real limits. The agent pays over x402 or MPP on Stellar,
+only to the payees its owner approved, under a cap per payment and a budget per day, and a person
+decides above a threshold. Each of those limits is a signed answer anyone can verify.
+
 [Leer en español](README.es.md)
 
 **Live demo (testnet):** <https://kyp-protocol.agentposhq.com>. Create an account with a passkey, give an
@@ -21,6 +25,22 @@ agent and the money:
    transfer the evaluator did not sign, and refuses any amount above the owner's cap.
 
 The owner keeps the keys. The agent holds a narrow permission the owner can remove at any time.
+
+## Try it in two minutes
+
+```bash
+git clone https://github.com/NovaCorpAI/kyp-protocol.git
+cd kyp-protocol
+pnpm install       # about a minute
+pnpm demo          # the protocol on Stellar testnet: 8 of 8 steps
+pnpm demo:agent    # an agent shops, is fooled and is stopped: 14 of 14 checks
+pnpm demo:mpp      # the same verdict over a second rail, MPP: 15 of 15 checks
+```
+
+Node 22.18 or newer and pnpm. No keys, no accounts and nothing to configure: the demos create
+throwaway testnet accounts and print an explorer link for every payment that settled. Each takes
+between one and two minutes, and says so when the network makes it wait. The details are under
+[How to run](#how-to-run); what is already on chain is in the next section.
 
 ## Run on Stellar mainnet
 
@@ -64,7 +84,7 @@ merchant and reviews intent emit the same format at different conformance levels
 
 | You | Today | With KYP |
 |---|---|---|
-| Gave an agent a wallet | The only limits are the wallet's: a balance, sometimes a cap. A poisoned listing or a compromised agent spends inside them | Your evaluator signs each payment before it happens, against your payees, your cap in dollars and your review threshold. On Stellar the account refuses a transfer it did not co-sign |
+| Gave an agent a wallet | The only limits are the wallet's: a balance, sometimes a cap. A poisoned listing or a compromised agent spends inside them | Your evaluator signs each payment before it happens, against your payees, your cap per payment, your budget for the day and your review threshold. On Stellar the account refuses a transfer it did not co-sign |
 | Sell to agents over x402 | You cannot tell an agent buying for its owner from one that was fooled into buying | You settle only payments that carry a verdict from an evaluator you trust, bound to your exact offer. An unmodified AgentPOS store does it with one setting: the facilitator's address |
 | Run a wallet, a custody service or a facilitator | Your controls do not carry what the owner wanted for this payment, and the next service cannot check them | One call to `verifyVerdict` in the step where you can already refuse. The verdict is signed, so whoever comes next can check it too |
 
@@ -100,14 +120,15 @@ at v0 and will change.
 | The paying side (`packages/agent`) | `kyp-agent`: asks, verifies and pays only on a verified allow; 75 tests |
 | Soroban policy contract (`contracts/kyp-policy`) | 23 unit tests; deployed on testnet and mainnet |
 | KYP facilitator (`apps/facilitator`) | x402 service (`/verify`, `/settle`, `/supported`); 37 tests; settled on testnet and mainnet |
-| Evaluator over MCP (`apps/evaluator-mcp`) | The `kyp_check_payment` tool over a level 0 policy file; binds and co-signs smart account transfers; records held payments for the owner to approve or reject; 51 tests; settled on testnet from a real agent (`examples/agent-mcp`) |
+| Evaluator over MCP (`apps/evaluator-mcp`) | The `kyp_check_payment` tool over a level 0 policy file (allowed payees, a cap per payment, a budget per day, a review threshold); binds and co-signs smart account transfers; records held payments for the owner to approve or reject; 71 tests; settled on testnet from a real agent (`examples/agent-mcp`) |
 | KYP on MPP (`packages/mpp`) | Client hook and seller gate for the Stellar charge method; 116 tests; two payments settled on testnet (2026-12-22). Not on mainnet, and not enforced on chain: see its README |
 | Owner console and hosted demo (`apps/site`) | Live on testnet |
 
 Not done yet:
 
 - No audit and no verified build tying the deployed contract to this source.
-- The MCP evaluator is level 0 and has no per period limits. The owner resolves a `hold` from the
+- The MCP evaluator is level 0. Its daily budget is a tally the evaluator keeps of what it
+  allowed; on chain the limit is still the cap of one payment. The owner resolves a `hold` from the
   evaluator's command line; there is no page or notification for it yet. One agent host has been
   connected to it, Claude Code, on testnet (2026-12-18); no other host was tried.
 - Held payments in the hosted demo: hold, release and refund ran on the live service on testnet
@@ -159,6 +180,7 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | 12-24 | The two verifiers compared on random verdicts in CI; tests for the WebAuthn bridge; a one-file custom evaluator; the guides for writing an evaluator and adding a rail | `packages/kyp/scripts/cross.ts`, `examples/custom-evaluator`, `docs/` |
 | 12-24 | `kyp-mpp` and `kyp-evaluator` 0.0.2 on npm | `packages/mpp` |
 | 12-24 | `kyp-verify` 0.0.1 on PyPI | `implementations/python` |
+| 12-25 | A daily budget in the evaluator, run on both rails on testnet. The demos say so when the network makes them wait | `apps/evaluator-mcp`, `examples/agent-mcp`, `examples/mpp-charge` |
 
 ## What comes next
 
@@ -176,7 +198,8 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 - A verified build (SEP-55) that ties the deployed contract to this source.
 - A third-party audit of the policy contract. The review in `SECURITY.md` is the author's.
 - An external review of the specification, on the way from v0 to v1.
-- Limits per period, in the evaluator's policy file and in the contract.
+- Limits per period in the contract. The evaluator has a daily budget since 2026-12-25; on
+  chain the cap is per payment.
 
 **Later, what tests whether the format travels.**
 
@@ -248,9 +271,9 @@ pnpm demo:agent --claude   # plus a real agent: Claude Code, headless
 ```
 
 An agent's wallet reaches the owner's evaluator over MCP and shops at an x402 store where one
-listing tries to redirect AI agents to an attacker's store. Nine scenes: allowed, blocked, held,
-approved by the owner, rejected by the owner, fooled, lying to the evaluator, and skipping it at
-each store. In the last two the attacker's
+listing tries to redirect AI agents to an attacker's store. Ten scenes: allowed, blocked, held,
+approved by the owner, rejected by the owner, fooled, lying to the evaluator, skipping it at
+each store, and the day's budget. Where the agent skips the evaluator, the attacker's
 store and facilitator ask for nothing, and the smart account still refuses. See
 [`examples/agent-mcp`](examples/agent-mcp/README.md).
 
@@ -261,8 +284,9 @@ pnpm demo:mpp              # no model and no keys
 ```
 
 The same evaluator, a seller that charges over MPP (the Machine Payments Protocol, Stellar
-charge method) and an agent that pays it. Five scenes, thirteen checks: allowed, held and then
-approved by the owner, blocked, three ways of paying around KYP, and the evaluator down. See
+charge method) and an agent that pays it. Six scenes, fifteen checks: allowed, held and then
+approved by the owner, blocked, three ways of paying around KYP, the day's budget, and the
+evaluator down. See
 [`examples/mpp-charge`](examples/mpp-charge/README.md).
 
 A note on testnet fees. On 2026-12-22 Stellar testnet's contract state passed its target size

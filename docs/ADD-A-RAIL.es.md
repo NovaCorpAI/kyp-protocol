@@ -84,7 +84,7 @@ veredicto pague una sola vez.
 | Lado que cobra: rechazar sin un veredicto que coincida | `createChargeGate`, `requireVerdict` | unas 75 líneas |
 | Lector de ofertas en el revisor, si quieres que compare con la oferta | `offerMatch` | unas 15 líneas |
 | Pruebas, con cada forma de pagar esquivándolo | `packages/mpp/test` | 116 pruebas |
-| Una corrida que liquide dinero de prueba real | `pnpm demo:mpp` | 13 comprobaciones en la testnet de Stellar |
+| Una corrida que liquide dinero de prueba real | `pnpm demo:mpp` | 15 comprobaciones en la testnet de Stellar |
 
 Errores tipados en cada rechazo (`{ code, message, hint }`), para que un agente pueda razonar
 sobre por qué lo rechazaron. Agrega códigos propios para las fallas que solo tiene tu riel: MPP

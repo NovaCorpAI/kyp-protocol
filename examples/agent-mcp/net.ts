@@ -26,14 +26,14 @@ export const caip = (address: string): string => `${NETWORK}:${address}`;
 /** Base64 of the evaluator's public key: what relying parties trust. */
 export const evaluatorKey = (): string => Buffer.from(Keypair.fromSecret(loadState().evaluator).rawPublicKey()).toString("base64");
 
-/** The policy the owner gives the evaluator: one store, USDC, 5 per payment, a person above 2. */
+/** The policy the owner gives the evaluator: one store, USDC, 5 per payment, a person above 2, 7 per day. */
 export function policyText(): string {
   const state = loadState();
   return JSON.stringify(
     {
       payers: [caip(state.account)],
       rails: [{ protocol: "x402", network: NETWORK }],
-      assets: [{ asset: USDC_ASSET_ID, decimals: 7, cap: "50000000", reviewAbove: "20000000" }],
+      assets: [{ asset: USDC_ASSET_ID, decimals: 7, cap: "50000000", reviewAbove: "20000000", dailyBudget: "70000000" }],
       payees: [caip(Keypair.fromSecret(state.payee).publicKey())],
     },
     null,

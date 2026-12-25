@@ -48,14 +48,14 @@ writeFileSync(
     {
       payers: [`${NETWORK}:${payer.publicKey()}`],
       rails: [{ protocol: "mpp", network: NETWORK }],
-      assets: [{ asset: `${NETWORK}/sep41:${USDC_SAC}`, decimals: USDC_DECIMALS, cap: units("5").toString(), reviewAbove: units("2").toString() }],
+      assets: [{ asset: `${NETWORK}/sep41:${USDC_SAC}`, decimals: USDC_DECIMALS, cap: units("5").toString(), reviewAbove: units("2").toString(), dailyBudget: units("6").toString() }],
       payees: [`${NETWORK}:${seller}`],
     },
     null,
     2,
   ),
 );
-line("owner", "policy: this seller only, USDC, 5 per payment at most, a person decides above 2");
+line("owner", "policy: this seller only, USDC, 5 per payment at most, a person decides above 2, 6 per day at most");
 
 const evaluatorMain = here("../../apps/evaluator-mcp/src/main.ts");
 const children: ChildProcess[] = [];
@@ -184,7 +184,15 @@ try {
   const untouched = await moved();
   check("no money moved in any of the three", "0", String(untouched), untouched === 0n);
 
-  console.log("\n5. The evaluator is down");
+  console.log("\n5. The day's budget: the notes, 1.5 USDC");
+  // The evaluator allowed 5 USDC today: purchases 1 and 2, and the 1 USDC verdict of scene 4, which counts although it never paid.
+  line("owner", "6 USDC per day, and the evaluator has allowed 5 today");
+  const overBudget = await buy(agent, "notes");
+  check("1.5 more would pass the day's budget: blocked, nothing signed", "blocked", show(overBudget), overBudget.kind === "blocked" && overBudget.code === "ABOVE_DAILY_BUDGET");
+  const afterBudget = await moved();
+  check("no money moved", "0", String(afterBudget), afterBudget === 0n);
+
+  console.log("\n6. The evaluator is down");
   evaluator.kill();
   await new Promise((r) => setTimeout(r, 500));
   const down = await buy(agent, "report");

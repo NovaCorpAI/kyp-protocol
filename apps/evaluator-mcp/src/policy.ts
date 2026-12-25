@@ -2,8 +2,8 @@
  * The operator's policy, as a file the evaluator loads and the verdict commits
  * to (`policyHash` is the SHA-256 of the file's exact text).
  *
- * Level 0 only: who may pay, on which rails, in which assets, to whom, and how
- * much per payment. Nothing here looks at the agent's task.
+ * Level 0 only: who may pay, on which rails, in which assets, to whom, how much
+ * per payment and how much per day. Nothing here looks at the agent's task.
  */
 import type { Amount, Check, Rail } from "kyp-protocol";
 
@@ -15,6 +15,12 @@ export interface AssetRule {
   cap: bigint;
   /** Payments above this wait for a person. Absent: none does. */
   reviewAbove?: bigint;
+  /**
+   * Highest total the evaluator allows one payer in one UTC day, in the asset's
+   * smallest unit. Absent: no daily limit. The evaluator keeps the tally (see
+   * spending.ts); `evaluate` alone does not apply it, because it has no memory.
+   */
+  dailyBudget?: bigint;
 }
 
 export interface Policy {
@@ -81,7 +87,13 @@ export function parsePolicy(text: string): Policy {
     const cap = units(rule.cap, `cap of ${rule.asset}`);
     const reviewAbove = rule.reviewAbove === undefined ? undefined : units(rule.reviewAbove, `reviewAbove of ${rule.asset}`);
     if (reviewAbove !== undefined && reviewAbove > cap) throw new PolicyError(`reviewAbove of ${rule.asset} is above its cap`);
-    return { asset: rule.asset, decimals: rule.decimals as number, cap, ...(reviewAbove !== undefined && { reviewAbove }) };
+    const dailyBudget = rule.dailyBudget === undefined ? undefined : units(rule.dailyBudget, `dailyBudget of ${rule.asset}`);
+    if (dailyBudget !== undefined && dailyBudget < cap) {
+      throw new PolicyError(`dailyBudget of ${rule.asset} is below its cap`, "a payment at the cap could never be allowed: raise dailyBudget or lower cap");
+    }
+    const known = Object.keys(rule).find((key) => !["asset", "decimals", "cap", "reviewAbove", "dailyBudget"].includes(key));
+    if (known) throw new PolicyError(`unknown field ${known} in the rule of ${rule.asset}`, "a field this evaluator ignores would be a rule it does not enforce");
+    return { asset: rule.asset, decimals: rule.decimals as number, cap, ...(reviewAbove !== undefined && { reviewAbove }), ...(dailyBudget !== undefined && { dailyBudget }) };
   });
   if (new Set(assets.map((a) => a.asset)).size !== assets.length) throw new PolicyError("an asset appears twice");
 
@@ -104,6 +116,7 @@ export type Outcome =
 /**
  * Applies the policy to one payment. Pure: same policy and request, same outcome.
  * A payer the policy does not name is not evaluated at all: see `servesPayer`.
+ * The daily budget needs what was allowed earlier, so `evaluatePayment` applies it.
  */
 export function evaluate(policy: Policy, request: PaymentRequest): Outcome {
   const block = (failing: Check & { code: string }, rest: Check[] = []): Outcome => ({ decision: "block", checks: [failing, ...rest], code: failing.code });

@@ -5,6 +5,11 @@ Un protocolo abierto para revisar el pago de un agente de IA **antes** de que oc
 KYA (Know Your Agent) dice quién es el agente. KYP dice si este pago debe ocurrir: a quién, para
 qué, bajo qué política y a qué precio.
 
+En la práctica es una billetera de agente con límites reales. El agente paga por x402 o por MPP
+en Stellar, solo a los destinatarios que su dueño aprobó, con un tope por pago y un presupuesto
+por día, y sobre cierto monto decide una persona. Cada uno de esos límites es una respuesta
+firmada que cualquiera puede verificar.
+
 [Read in English](README.md)
 
 **Demo en vivo (testnet):** <https://kyp-protocol.agentposhq.com/es>. Crea una cuenta con passkey, dale a
@@ -22,6 +27,22 @@ independiente entre el agente y el dinero:
 
 El dueño conserva las llaves. El agente tiene un permiso acotado que el dueño puede quitar cuando
 quiera.
+
+## Pruébalo en dos minutos
+
+```bash
+git clone https://github.com/NovaCorpAI/kyp-protocol.git
+cd kyp-protocol
+pnpm install       # cerca de un minuto
+pnpm demo          # el protocolo en la testnet de Stellar: 8 de 8 pasos
+pnpm demo:agent    # un agente compra, lo engañan y lo detienen: 14 de 14 comprobaciones
+pnpm demo:mpp      # el mismo veredicto por un segundo riel, MPP: 15 de 15 comprobaciones
+```
+
+Node 22.18 o posterior y pnpm. Sin llaves, sin cuentas y sin configurar nada: las demos crean
+cuentas desechables de testnet e imprimen un enlace al explorador por cada pago liquidado. Cada
+una tarda entre uno y dos minutos, y avisa cuando la red la hace esperar. El detalle está en
+[Cómo correrlo](#cómo-correrlo); lo que ya está en la cadena, en la sección siguiente.
 
 ## Corrido en la mainnet de Stellar
 
@@ -66,7 +87,7 @@ y revisa la intención emiten el mismo formato, en distintos niveles de conformi
 
 | Tú | Hoy | Con KYP |
 |---|---|---|
-| Le diste una billetera a un agente | Los únicos límites son los de la billetera: un saldo, a veces un tope. Un anuncio envenenado o un agente comprometido gastan dentro de ellos | Tu revisor firma cada pago antes de que ocurra, contra tus destinatarios, tu tope en dólares y tu umbral de revisión. En Stellar la cuenta rechaza una transferencia que el revisor no firmó |
+| Le diste una billetera a un agente | Los únicos límites son los de la billetera: un saldo, a veces un tope. Un anuncio envenenado o un agente comprometido gastan dentro de ellos | Tu revisor firma cada pago antes de que ocurra, contra tus destinatarios, tu tope por pago, tu presupuesto del día y tu umbral de revisión. En Stellar la cuenta rechaza una transferencia que el revisor no firmó |
 | Le vendes a agentes por x402 | No puedes distinguir a un agente que compra para su dueño de uno al que engañaron para comprar | Liquidas solo los pagos que traen un veredicto de un revisor en el que confías, atado a tu oferta exacta. Una tienda AgentPOS sin modificar lo hace con un ajuste: la dirección del facilitador |
 | Operas una billetera, un servicio de custodia o un facilitador | Tus controles no llevan lo que el dueño quería para este pago, y el servicio siguiente no los puede comprobar | Una llamada a `verifyVerdict` en el paso donde ya puedes negarte. El veredicto va firmado, así que quien viene después también lo puede comprobar |
 
@@ -102,14 +123,15 @@ especificación está en v0 y va a cambiar.
 | El lado que paga (`packages/agent`) | `kyp-agent`: pregunta, verifica y paga solo con un allow verificado; 75 pruebas |
 | Contrato de política Soroban (`contracts/kyp-policy`) | 23 pruebas unitarias; desplegado en testnet y mainnet |
 | Facilitador KYP (`apps/facilitator`) | Servicio x402 (`/verify`, `/settle`, `/supported`); 37 pruebas; liquidó en testnet y mainnet |
-| Revisor sobre MCP (`apps/evaluator-mcp`) | La herramienta `kyp_check_payment` sobre un archivo de política de nivel 0; ata el veredicto y agrega la segunda firma en transferencias de cuentas inteligentes; registra los pagos retenidos para que el dueño los apruebe o rechace; 51 pruebas; liquidó en testnet desde un agente real (`examples/agent-mcp`) |
+| Revisor sobre MCP (`apps/evaluator-mcp`) | La herramienta `kyp_check_payment` sobre un archivo de política de nivel 0 (destinatarios permitidos, tope por pago, presupuesto por día, umbral de revisión); ata el veredicto y agrega la segunda firma en transferencias de cuentas inteligentes; registra los pagos retenidos para que el dueño los apruebe o rechace; 71 pruebas; liquidó en testnet desde un agente real (`examples/agent-mcp`) |
 | KYP sobre MPP (`packages/mpp`) | Gancho del cliente y puerta del vendedor para el método de cobro de Stellar; 116 pruebas; dos pagos liquidados en testnet (2026-12-22). No está en mainnet ni se exige en la cadena: ver su README |
 | Consola del dueño y demo alojada (`apps/site`) | En vivo sobre testnet |
 
 Lo que falta:
 
 - No hay auditoría ni compilación verificable que ate el contrato desplegado a este código.
-- El revisor MCP es de nivel 0 y no tiene límites por período. El dueño resuelve un `hold` desde la
+- El revisor MCP es de nivel 0. Su presupuesto diario es una cuenta que el revisor lleva de lo
+  que permitió; en la cadena el límite sigue siendo el tope de un pago. El dueño resuelve un `hold` desde la
   línea de comandos del revisor; todavía no hay una página ni un aviso para eso. Se conectó a un
   anfitrión de agentes, Claude Code, en testnet (2026-12-18); no se probó con otro.
 - Pagos retenidos en la demo alojada: retener, liberar y devolver corrieron en el servicio en
@@ -164,6 +186,7 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-24 | Los dos verificadores comparados con veredictos al azar en CI; pruebas del puente de WebAuthn; un revisor propio de un archivo; las guías para escribir un revisor y agregar un riel | `packages/kyp/scripts/cross.ts`, `examples/custom-evaluator`, `docs/` |
 | 12-24 | `kyp-mpp` y `kyp-evaluator` 0.0.2 en npm | `packages/mpp` |
 | 12-24 | `kyp-verify` 0.0.1 en PyPI | `implementations/python` |
+| 12-25 | Presupuesto diario en el revisor, corrido en los dos rieles en testnet. Las demos avisan cuando la red las hace esperar | `apps/evaluator-mcp`, `examples/agent-mcp`, `examples/mpp-charge` |
 
 ## Lo que viene
 
@@ -182,7 +205,8 @@ consola del dueño con passkey y la demo alojada en testnet.
 - Una compilación verificada (SEP-55) que ate el contrato desplegado a este código.
 - Una auditoría externa del contrato de política. La revisión de `SECURITY.es.md` es del autor.
 - Una revisión externa de la especificación, en el camino de v0 a v1.
-- Límites por período, en el archivo de política del revisor y en el contrato.
+- Límites por período en el contrato. El revisor tiene presupuesto diario desde el 2026-12-25;
+  en la cadena el tope es por pago.
 
 **Más adelante, lo que prueba si el formato viaja.**
 
@@ -255,10 +279,10 @@ pnpm demo:agent --claude   # más un agente real: Claude Code sin interfaz
 ```
 
 El monedero de un agente llega al revisor del dueño por MCP y compra en una tienda x402 donde una
-publicación intenta desviar a los agentes de IA hacia la tienda de un atacante. Nueve escenas:
+publicación intenta desviar a los agentes de IA hacia la tienda de un atacante. Diez escenas:
 permitido, bloqueado, retenido, aprobado por el dueño, rechazado por el dueño, engañado,
-mintiéndole al revisor, y saltándoselo en cada tienda.
-En las dos últimas la tienda y el facilitador del atacante no piden nada, y la cuenta inteligente
+mintiéndole al revisor, saltándoselo en cada tienda, y el presupuesto del día.
+Donde el agente se salta al revisor, la tienda y el facilitador del atacante no piden nada, y la cuenta inteligente
 igual se niega. Ver [`examples/agent-mcp`](examples/agent-mcp/README.es.md).
 
 Un tercero paga por un segundo riel:
@@ -268,9 +292,9 @@ pnpm demo:mpp              # sin modelo y sin llaves
 ```
 
 El mismo revisor, un vendedor que cobra por MPP (Machine Payments Protocol, método de cobro de
-Stellar) y un agente que le paga. Cinco escenas, trece comprobaciones: permitido, retenido y
-luego aprobado por el dueño, bloqueado, tres formas de pagar esquivando a KYP, y el revisor
-caído. Ver [`examples/mpp-charge`](examples/mpp-charge/README.es.md). `kyp-mpp` y el revisor
+Stellar) y un agente que le paga. Seis escenas, quince comprobaciones: permitido, retenido y
+luego aprobado por el dueño, bloqueado, tres formas de pagar esquivando a KYP, el presupuesto
+del día, y el revisor caído. Ver [`examples/mpp-charge`](examples/mpp-charge/README.es.md). `kyp-mpp` y el revisor
 que lee ofertas MPP (`kyp-evaluator` 0.0.2) están en npm desde el 2026-12-24.
 
 Una nota sobre las comisiones de testnet. El 2026-12-22 el estado de contratos de la testnet de

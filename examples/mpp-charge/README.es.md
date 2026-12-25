@@ -22,7 +22,7 @@ ambas en `.state.json`, que git ignora. Cada corrida gasta 4 USDC de prueba.
 
 | Proceso | Qué es | Llaves que tiene |
 | --- | --- | --- |
-| `apps/evaluator-mcp` | El evaluador del dueño, un servidor MCP. Política: solo este vendedor, USDC, 5 por pago como máximo, una persona decide sobre 2 | la llave del evaluador |
+| `apps/evaluator-mcp` | El evaluador del dueño, un servidor MCP. Política: solo este vendedor, USDC, 5 por pago como máximo, una persona decide sobre 2, 6 por día como máximo | la llave del evaluador |
 | `seller.ts` | Un servidor MPP de `mppx` y `@stellar/mpp`, con `requireVerdict` de [`kyp-mpp`](../../packages/mpp/README.es.md) delante de cada ruta pagada | ninguna que mueva fondos |
 | `run.ts` | El agente: un cliente `mppx` con `kypMppClient` incorporado | la llave de la cuenta que paga |
 
@@ -37,11 +37,14 @@ Toda la integración de KYP del vendedor es un middleware por ruta. La del agent
 | 2. El conjunto de datos, 3 USDC | Retenido para el dueño, nada firmado. El dueño aprueba desde la línea de comandos del evaluador, el agente vuelve a preguntar y la compra se liquida | 0, después 3 USDC |
 | 3. El archivo, 8 USDC | Bloqueado, `ABOVE_PAYMENT_CAP`, nada firmado | 0 |
 | 4. Pagar esquivando a KYP | Un cliente MPP común con un pago bien firmado y sin veredicto: `403 KYP_VERDICT_MISSING`. El veredicto de la escena 1 enviado otra vez: `403 KYP_REPLAYED`. Un veredicto real por 1 USDC pegado a un pago de 1,5 USDC: `403 KYP_PAYMENT_MISMATCH` | 0 |
-| 5. El evaluador está caído | `EVALUATOR_UNREACHABLE`, nada firmado | 0 |
+| 5. El presupuesto del día: las notas, 1,5 USDC | El evaluador ya permitió 5 de los 6 USDC del día (las compras 1 y 2, y el veredicto de 1 USDC de la escena 4, que cuenta aunque nunca pagó): `ABOVE_DAILY_BUDGET`, nada firmado | 0 |
+| 6. El evaluador está caído | `EVALUATOR_UNREACHABLE`, nada firmado | 0 |
 
-Trece comprobaciones. Cada saldo se lee de Horizon antes y después, no se calcula.
+Quince comprobaciones. Cada saldo se lee de Horizon antes y después, no se calcula.
 
-Corrida del 2026-12-22: 13 de 13. Liquidado en testnet:
+Corrida del 2026-12-25, con el presupuesto del día: 15 de 15.
+
+Corrida del 2026-12-22, antes de que existiera esa escena: 13 de 13. Liquidado en testnet:
 [`1758cd3a…cf6cd77`](https://stellar.expert/explorer/testnet/tx/1758cd3a5c9e15a203725c72f4bae5775e27f58a5ce931c194dadadb3cf6cd77)
 (1 USDC) y
 [`a9c6b7ca…5d39209`](https://stellar.expert/explorer/testnet/tx/a9c6b7cafa897562b1f619618fd21b37118870d05c0af8d82bbb3c5655d39209)

@@ -17,6 +17,8 @@
  * verifier contract of the accounts) and KYP_STELLAR_RPC_URL (read only, for the ledger number).
  * To let the owner resolve holds: KYP_REVIEWS_FILE, a file this process and the three review
  * commands share. The commands are the owner's door: there is no MCP tool that approves.
+ * KYP_SPENDING_FILE keeps the day's allowed total, for a policy with a dailyBudget, across
+ * restarts; without it the total is kept in memory and starts again at zero on restart.
  * KYP_OWNER_PORT adds a page for the same decisions, on 127.0.0.1 only and behind a token
  * printed at start. KYP_HOLD_WEBHOOK_URL (and optionally KYP_HOLD_WEBHOOK_SECRET) makes the
  * evaluator call that address when it holds a payment.
@@ -36,6 +38,7 @@ import type { EvaluatorConfig } from "./check.ts";
 import { parsePolicy } from "./policy.ts";
 import { holdWebhook, newOwnerToken, ownerConsole } from "./owner.ts";
 import { decide, fileReviews, ReviewError, type ReviewStore } from "./reviews.ts";
+import { fileSpending } from "./spending.ts";
 import { createEvaluatorServer } from "./server.ts";
 
 const fail = (code: string, message: string, hint: string): never => {
@@ -52,13 +55,13 @@ async function keygen(file: string | undefined): Promise<void> {
 }
 
 /**
- * The policy `init` writes: one payer, one payee, USDC on Stellar testnet, 5 per payment and a
- * person above 2. The accounts are placeholders the owner replaces.
+ * The policy `init` writes: one payer, one payee, USDC on Stellar testnet, 5 per payment, a
+ * person above 2 and 10 per day. The accounts are placeholders the owner replaces.
  */
 const STARTER_POLICY = {
   payers: ["stellar:testnet:REPLACE_WITH_THE_ACCOUNT_THAT_PAYS"],
   rails: [{ protocol: "x402", network: "stellar:testnet" }],
-  assets: [{ asset: "stellar:testnet/sep41:CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA", decimals: 7, cap: "50000000", reviewAbove: "20000000" }],
+  assets: [{ asset: "stellar:testnet/sep41:CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA", decimals: 7, cap: "50000000", reviewAbove: "20000000", dailyBudget: "100000000" }],
   payees: ["stellar:testnet:REPLACE_WITH_AN_ACCOUNT_IT_MAY_PAY"],
 };
 
@@ -80,7 +83,7 @@ async function init(folder = "."): Promise<void> {
         policyFile,
         publicKey: await publicKeyFromSeed(seed),
         next: [
-          `edit ${policyFile}: the paying account, who it may pay, the cap and the amount above which you want to be asked`,
+          `edit ${policyFile}: the paying account, who it may pay, the cap, the amount above which you want to be asked and the budget of a day`,
           `KYP_EVALUATOR_SEED_FILE=${seedFile} KYP_POLICY_FILE=${policyFile} kyp-evaluator`,
           "give publicKey to whoever verifies the verdicts: the agent's wallet, the store, the facilitator",
         ],
@@ -135,6 +138,7 @@ async function config(): Promise<EvaluatorConfig> {
   try {
     return {
       ...(process.env.KYP_REVIEWS_FILE && { reviews: fileReviews(process.env.KYP_REVIEWS_FILE) }),
+      ...(process.env.KYP_SPENDING_FILE && { spending: fileSpending(process.env.KYP_SPENDING_FILE) }),
       ...(webhook && { onHold: holdWebhook(webhook, { ...(process.env.KYP_HOLD_WEBHOOK_SECRET && { secret: process.env.KYP_HOLD_WEBHOOK_SECRET }), log }) }),
       ...(verifier && ledgers && { stellar: { ed25519Verifier: verifier, latestLedger: async () => (await ledgers.getLatestLedger()).sequence } }),
       policy: parsePolicy(policyText),

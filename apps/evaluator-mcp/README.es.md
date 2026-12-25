@@ -141,7 +141,7 @@ Un archivo JSON. El `policyHash` del veredicto es el SHA-256 de su texto exacto.
 |---|---|
 | `payers` | Cuentas por las que responde este revisor |
 | `rails` | Pares `{ protocol, network }` permitidos |
-| `assets` | Por activo: `decimals`, `cap` (máximo por pago) y `reviewAbove` opcional (sobre ese monto decide una persona) |
+| `assets` | Por activo: `decimals`, `cap` (máximo por pago), `reviewAbove` opcional (sobre ese monto decide una persona) y `dailyBudget` opcional (máximo por pagador en un día UTC, desde la versión 0.0.3) |
 | `payees` | Lista opcional de cuentas a las que se puede pagar |
 
 Los montos son enteros escritos como texto. Un campo que el revisor no conoce es un error, no algo
@@ -149,15 +149,32 @@ que ignora: una regla ignorada sería una regla que nadie hace cumplir.
 
 | Resultado | Cuándo |
 |---|---|
-| `block` | Riel, activo o destinatario no permitido; monto sobre el tope; el pago difiere de la oferta con que llegó, o la oferta no se pudo leer; la autorización no coincide con el pago |
+| `block` | Riel, activo o destinatario no permitido; monto sobre el tope; el total del día pasaría `dailyBudget`; el pago difiere de la oferta con que llegó, o la oferta no se pudo leer; la autorización no coincide con el pago |
 | `hold` (`route: "human"`) | Monto sobre `reviewAbove` y dentro del tope |
 | `allow` | Todo lo demás |
+
+### El presupuesto diario
+
+`dailyBudget` es lo máximo que el revisor le permite a un pagador, en un activo, en un día
+calendario UTC. No puede ser menor que `cap`.
+
+- **Qué cuenta.** Los veredictos `allow` que este revisor firmó ese día. Cuenta lo que permitió,
+  no lo que se liquidó: un pago permitido que el agente nunca hizo igual ocupa su parte. Eso se
+  equivoca a favor del dueño.
+- **Pagos retenidos.** Un pago retenido no reserva nada. Un pago que ya no cabe en el día se
+  bloquea (`ABOVE_DAILY_BUDGET`) en vez de retenerse, y uno aprobado se revisa de nuevo cuando el
+  agente vuelve por él: la aprobación del dueño no levanta el presupuesto, y sigue disponible.
+- **Dónde vive la cuenta.** En memoria por defecto, así que parte de cero cuando el proceso se
+  reinicia. Con `KYP_SPENDING_FILE` se guarda en un archivo y sobrevive a los reinicios.
+- **Quién lo hace cumplir.** Este revisor, y nada en la cadena. El contrato de política de la
+  cuenta inteligente hace cumplir el tope de un pago; un agente que pudiera obtener veredictos de
+  otro revisor en el que la cuenta confía no quedaría atado a esta cuenta.
 
 ## Lo que no hace
 
 - Solo nivel 0. No verifica quién es el que cobra (nivel 1) ni juzga si el pago sirve a la tarea
   (nivel 2). De `context` solo se registra su hash.
-- No tiene límites por período ni de velocidad.
+- Un solo período, el día UTC, y sin límites de velocidad. El presupuesto diario no se hace cumplir en la cadena.
 - No le avisa al dueño que hay un pago esperando ni tiene una página para decidir: el dueño corre
   un comando. Las revisiones viven en un archivo JSON, lo que sirve para un solo proceso revisor.
 - Lee ofertas x402 y ofertas de cobro MPP en Stellar (el `request` del desafío), estas últimas desde la versión 0.0.2. Una oferta en cualquier otro formato hace fallar `offer.match`.
@@ -169,7 +186,7 @@ que ignora: una regla ignorada sería una regla que nadie hace cumplir.
 
 ## Pruebas
 
-`pnpm test`: 42 pruebas. La política sola, la herramienta llamada desde un cliente MCP con cada
+`pnpm test`: 71 pruebas, 20 de ellas sobre el presupuesto diario. La política sola, la herramienta llamada desde un cliente MCP con cada
 veredicto comprobado por `verifyVerdict`, el camino de la autorización (qué se firma, y cada forma
 en que una autorización se rechaza) y los pagos retenidos: aprobado, rechazado, usado dos veces,
 usado para otro pago, vencido, y dos preguntas que llegan juntas.

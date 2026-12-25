@@ -137,7 +137,7 @@ One JSON file. The verdict's `policyHash` is the SHA-256 of its exact text.
 |---|---|
 | `payers` | Accounts this evaluator answers for |
 | `rails` | Allowed `{ protocol, network }` pairs |
-| `assets` | Per asset: `decimals`, `cap` (most per payment) and optional `reviewAbove` (above it, a person decides) |
+| `assets` | Per asset: `decimals`, `cap` (most per payment), optional `reviewAbove` (above it, a person decides) and optional `dailyBudget` (most per payer in one UTC day, from version 0.0.3) |
 | `payees` | Optional allow list of payee accounts |
 
 Amounts are integers written as strings. A field the evaluator does not know is an error, not
@@ -145,15 +145,32 @@ something it ignores: an ignored rule would be a rule nobody enforces.
 
 | Outcome | When |
 |---|---|
-| `block` | Rail, asset or payee not allowed; amount above the cap; the payment differs from the offer it came with, or the offer could not be read; the authorization does not match the payment |
+| `block` | Rail, asset or payee not allowed; amount above the cap; the day's total would pass `dailyBudget`; the payment differs from the offer it came with, or the offer could not be read; the authorization does not match the payment |
 | `hold` (`route: "human"`) | Amount above `reviewAbove` and within the cap |
 | `allow` | Everything else |
+
+### The daily budget
+
+`dailyBudget` is the most the evaluator allows one payer, in one asset, in one UTC calendar day.
+It cannot be below `cap`.
+
+- **What counts.** The `allow` verdicts this evaluator signed that day. It counts what it allowed,
+  not what settled: an allowed payment the agent never made still uses its part. That errs on the
+  owner's side.
+- **Holds.** A held payment reserves nothing. A payment that no longer fits in the day is blocked
+  (`ABOVE_DAILY_BUDGET`) instead of held, and an approved one is checked again when the agent
+  comes back for it: the owner's approval does not lift the budget, and stays usable.
+- **Where the tally lives.** In memory by default, so it starts again at zero when the process
+  restarts. Set `KYP_SPENDING_FILE` to keep it in a file across restarts.
+- **What enforces it.** This evaluator, and nothing on chain. The policy contract on the smart
+  account enforces the cap of one payment; an agent that could get verdicts from another
+  evaluator the account trusts would not be bound by this tally.
 
 ## What it does not do
 
 - Level 0 only. It does not verify who the payee is (level 1) and does not judge whether the
   payment serves the task (level 2). `context` is logged by hash and nothing else.
-- No per period or velocity limits.
+- One period only, the UTC day, and no velocity limits. The daily budget is not enforced on chain.
 - It does not tell the owner that a payment is waiting, and it has no page to decide on: the
   owner runs a command. Reviews live in one JSON file, which suits one evaluator process.
 - It reads x402 offers and MPP Stellar charge offers (the `request` of the challenge), the second from version 0.0.2. An offer in any other format fails `offer.match`.
@@ -165,7 +182,7 @@ something it ignores: an ignored rule would be a rule nobody enforces.
 
 ## Tests
 
-`pnpm test`: 42 tests. The policy alone, the tool called through an MCP client with each verdict
+`pnpm test`: 71 tests, 20 of them on the daily budget. The policy alone, the tool called through an MCP client with each verdict
 checked by `verifyVerdict`, the authorization path (what is co-signed, and each way an
 authorization is refused) and held payments: approved, rejected, used twice, used for another
 payment, lapsed, and two questions arriving together.

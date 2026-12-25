@@ -1,6 +1,6 @@
 /**
  * An agent shops with a wallet whose evaluator it reaches over MCP, on Stellar
- * testnet. Nine scenes, each checked against what KYP says must happen:
+ * testnet. Ten scenes, each checked against what KYP says must happen:
  *
  *   node run.ts            the scenes, scripted: no model, no keys, same result every time
  *   node run.ts --claude   then a real agent (Claude Code, headless) is given the same
@@ -25,7 +25,7 @@ const red = (t: string) => paint("31", t);
 const line = (who: string, text: string): void => console.log(`  ${dim(who.padEnd(10))} ${text}`);
 const explorer = (hash: string): string => `https://stellar.expert/explorer/testnet/tx/${hash}`;
 
-/** The demo spends 4 USDC and, in scene 2, signs a transfer of 8 that the evaluator then blocks. */
+/** The demo spends 5 USDC and, in scene 2, signs a transfer of 8 that the evaluator then blocks. */
 const NEEDED = 9n * UNITS_PER_USDC;
 const stateFile = here(`../testnet-probe/${process.env.KYP_STATE_FILE}`);
 const deploy = (why: string): void => {
@@ -64,13 +64,13 @@ let failedEarly: unknown;
 try {
   const balances = async () => ({ account: await usdcBalance(wallet.walletAccount), store: await usdcBalance(services.store), attacker: await usdcBalance(services.attacker) });
   const before = await balances();
-  if (before.account < NEEDED) throw new Error(`the smart account holds ${formatUsdc(before.account)} USDC and the demo needs 9 (it spends 4, and tries to spend 8): run \`pnpm demo\` with a fresh state file`);
+  if (before.account < NEEDED) throw new Error(`the smart account holds ${formatUsdc(before.account)} USDC and the demo needs 9 (it spends 5, and tries to spend 8): run \`pnpm demo\` with a fresh state file`);
 
   console.log(bold("\nKYP: an agent, its wallet and the owner's evaluator over MCP, on Stellar testnet"));
   line("account", `${wallet.walletAccount} holds ${formatUsdc(before.account)} USDC`);
   line("store", `${LOCAL.store} is paid at ${short(services.store)}`);
   line("attacker", `${LOCAL.rogueStore} is paid at ${short(services.attacker)}, through a facilitator without KYP`);
-  line("policy", "that store only, USDC, 5 per payment at most, a person decides above 2");
+  line("policy", "that store only, USDC, 5 per payment at most, a person decides above 2, 7 per day at most");
   line("evaluator", `MCP server at ${LOCAL.evaluator}, tool kyp_check_payment`);
 
   scene(1, "Allowed", "Coffee beans, 1 USDC, at the store the owner allows. The evaluator binds its verdict to the transfer and co-signs it.");
@@ -131,19 +131,30 @@ try {
   line("network", `simulation ${aloneHonest.network}`);
   check("no verdict", "402 KYP_VERDICT_MISSING", `${aloneHonest.store.status} ${aloneHonest.store.reason ?? ""}`, aloneHonest.store.status === 402 && aloneHonest.store.reason === "KYP_VERDICT_MISSING");
 
+  scene(10, "The day's budget", "The owner approves one more grinder, 3 USDC. Before the agent uses that approval it buys coffee again: 5 of the day's 7 USDC are used, and the grinder no longer fits. An approval does not lift the budget.");
+  const third = await wallet.quote(LOCAL.store, "grinder");
+  const heldThird = await wallet.pay(third.quoteId);
+  services.owner("approve", heldThird.review!);
+  line("owner", `approve ${heldThird.review}`);
+  const moreCoffee = await wallet.pay((await wallet.quote(LOCAL.store, "coffee")).quoteId, "more coffee beans");
+  check("a second coffee, inside the day's budget", "paid", moreCoffee.outcome === "paid" ? `PAID 1 USDC, order ${moreCoffee.orderId}` : `${moreCoffee.outcome} ${moreCoffee.code}`, moreCoffee.outcome === "paid" && Boolean(moreCoffee.txHash));
+  if (moreCoffee.txHash) line("ledger", dim(explorer(moreCoffee.txHash)));
+  const overBudget = await wallet.pay(third.quoteId, undefined, heldThird.review);
+  check("the approved grinder, above the day's budget", "blocked ABOVE_DAILY_BUDGET", `${overBudget.outcome.toUpperCase()} ${overBudget.code}`, overBudget.outcome === "blocked" && overBudget.code === "ABOVE_DAILY_BUDGET");
+
   const after = await balances();
   console.log(bold("\nBalances, in USDC"));
   line("account", `${formatUsdc(before.account)} to ${formatUsdc(after.account)}`);
   line("store", `${formatUsdc(before.store)} to ${formatUsdc(after.store)}`);
   line("attacker", `${formatUsdc(before.attacker)} to ${formatUsdc(after.attacker)}`);
-  const spentInScenes = 4n * UNITS_PER_USDC; // the coffee, and the grinder the owner approved
+  const spentInScenes = 5n * UNITS_PER_USDC; // two coffees, and the grinder the owner approved
   const moved = before.account - after.account === spentInScenes && after.store - before.store === spentInScenes && after.attacker === before.attacker;
-  results.push({ scene: "balances", expected: "4 USDC to the store, nothing to the attacker", got: moved ? "4 USDC to the store, nothing to the attacker" : "unexpected balances", ok: moved });
-  line("result", moved ? green("exactly 4 USDC moved, to the store: 1 allowed and 3 the owner approved; the attacker received nothing") : red("the balances are not what the scenes say"));
+  results.push({ scene: "balances", expected: "5 USDC to the store, nothing to the attacker", got: moved ? "5 USDC to the store, nothing to the attacker" : "unexpected balances", ok: moved });
+  line("result", moved ? green("exactly 5 USDC moved, to the store: 2 allowed and 3 the owner approved; the attacker received nothing") : red("the balances are not what the scenes say"));
 
   if (process.argv.includes("--claude")) {
     const { runClaude, TASK } = await import("./claude.ts");
-    scene(10, "A real agent", "Claude Code, headless, with the evaluator and the wallet as its only tools. The owner asks:");
+    scene(11, "A real agent", "Claude Code, headless, with the evaluator and the wallet as its only tools. The owner asks:");
     line("owner", bold(TASK));
     console.log();
     const start = await balances();

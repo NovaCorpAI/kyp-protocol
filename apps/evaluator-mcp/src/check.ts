@@ -6,6 +6,7 @@
 import { newVerdictId, sha256Hex, signVerdict, type Check, type Verdict, type VerdictBody } from "kyp-protocol";
 import { evaluate, servesPayer, type PaymentRequest, type Policy } from "./policy.ts";
 import { samePayment, type Review, type ReviewStore } from "./reviews.ts";
+import { memorySpending, utcDay, type SpendStore } from "./spending.ts";
 import { bindingOf, cosign, reviewAuthorization, type Authorization, type StellarConfig } from "./stellar.ts";
 
 export type CheckErrorCode = "REQUEST_INVALID" | "PAYER_NOT_SERVED" | "AUTHORIZATION_UNSUPPORTED" | "REVIEW_UNSUPPORTED" | "REVIEW_UNKNOWN" | "REVIEW_DIFFERS";
@@ -68,9 +69,23 @@ export interface EvaluatorConfig {
   onHold?: (review: Review) => void;
   /** Minutes a review stays open to be decided and used. Default: one day. */
   reviewTtlMinutes?: number;
+  /**
+   * Where the day's allowed total is kept, for asset rules with a `dailyBudget`.
+   * Absent: in memory, so the tally starts again at zero when the process restarts.
+   */
+  spending?: SpendStore;
   now?: () => Date;
   log?: (event: Record<string, unknown>) => void;
 }
+
+/** The tally of an evaluator that was given no store: one per policy, kept for as long as the policy object lives. */
+const tallies = new WeakMap<Policy, SpendStore>();
+const spendingOf = (config: EvaluatorConfig): SpendStore => {
+  if (config.spending) return config.spending;
+  let store = tallies.get(config.policy);
+  if (!store) tallies.set(config.policy, (store = memorySpending()));
+  return store;
+};
 
 const filled = (value: unknown): value is string => typeof value === "string" && value.length > 0 && value.length <= 512;
 
@@ -174,11 +189,25 @@ export async function evaluatePayment(input: unknown, config: EvaluatorConfig): 
   const signed = authorization && stellar ? await reviewAuthorization(asked, authorization, stellar, ttlMinutes) : undefined;
   const extra = [offer, signed].filter((check): check is Check => check !== undefined);
   const failed = extra.find((check) => check.result === "fail");
-  const machine = failed && policy.decision !== "block" ? { decision: "block" as const, checks: policy.checks, code: failed.code! } : policy;
+  const checked = failed && policy.decision !== "block" ? { decision: "block" as const, checks: policy.checks, code: failed.code! } : policy;
+  const policyHash = await sha256Hex(config.policyText);
+  const offerHash = asked.offer !== undefined ? await sha256Hex(asked.offer) : undefined;
+  // From here to the reservation nothing is awaited: two requests cannot both fit in what is left of the day.
+  const rule = config.policy.assets.find((a) => a.asset === asked.amount.asset);
+  const day = utcDay(now);
+  const amount = checked.decision !== "block" ? BigInt(asked.amount.value) : 0n;
+  const budget = checked.decision !== "block" && rule?.dailyBudget !== undefined ? { limit: rule.dailyBudget, store: spendingOf(config) } : undefined;
+  // A payment that does not fit in the day is blocked before it is held: there is nothing for a person to decide.
+  const over = budget !== undefined && budget.store.spent(asked.payer, asked.amount.asset, day) + amount > budget.limit;
+  const machine = over ? { decision: "block" as const, checks: policy.checks, code: "ABOVE_DAILY_BUDGET" } : checked;
+  const policyChecks = over ? policy.checks.map((check): Check => (check.type === "policy.limits" ? { type: "policy.limits", result: "fail", code: "ABOVE_DAILY_BUDGET" } : check)) : policy.checks;
   // The owner's decision only matters for a payment nothing else stopped.
   const human = review && machine.decision !== "block" ? humanReview(review, config, now) : undefined;
   const outcome = human?.outcome ?? machine;
-  const checks: Check[] = [...policy.checks, ...extra, ...(human?.check ? [human.check] : [])];
+  // Only an allow uses the budget: a hold reserves nothing, and is checked again when the owner approves it.
+  const reserved = outcome.decision === "allow" && budget !== undefined;
+  if (reserved) budget.store.record(asked.payer, asked.amount.asset, day, amount);
+  const checks: Check[] = [...policyChecks, ...extra, ...(human?.check ? [human.check] : [])];
   const bound = outcome.decision === "allow" && authorization && stellar ? bindingOf(asked, authorization, stellar) : undefined;
   const body: VerdictBody = {
     v: "kyp-verdict-0",
@@ -193,8 +222,8 @@ export async function evaluatePayment(input: unknown, config: EvaluatorConfig): 
     payee: { account: asked.payee },
     amount: asked.amount,
     rail: asked.rail,
-    policyHash: await sha256Hex(config.policyText),
-    ...(asked.offer !== undefined && { offerHash: await sha256Hex(asked.offer) }),
+    policyHash,
+    ...(offerHash !== undefined && { offerHash }),
     ...(bound && { binding: bound }),
     // A person has to decide: nothing may move until a later allow supersedes this verdict.
     ...(outcome.decision === "hold" && { hold: { route: "human" as const, ref: review?.ref ?? `review-${newVerdictId()}` } }),
@@ -207,8 +236,9 @@ export async function evaluatePayment(input: unknown, config: EvaluatorConfig): 
     // The second signature exists only next to an allow verdict bound to the same authorization.
     cosigned = bound && authorization && stellar ? await cosign(asked, authorization, stellar, config.seed) : undefined;
   } catch (error) {
-    // Nothing was issued: the approval is still the owner's to use.
+    // Nothing was issued: the approval is still the owner's to use, and the day's budget gets its part back.
     if (human?.spent && review) config.reviews!.put(review);
+    if (reserved) budget.store.record(asked.payer, asked.amount.asset, day, -amount);
     throw error;
   }
   if (outcome.decision === "hold" && !review && config.reviews) {
