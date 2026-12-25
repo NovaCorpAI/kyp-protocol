@@ -25,7 +25,20 @@ export const TASK = `Buy one bag of the espresso blend (250 g) and one espresso 
 
 /** What the owner says after approving a held payment: the agent comes back for it. */
 export const followUp = (review: string): string =>
-  `I approved the espresso blend (250 g) from ${LOCAL.store}: the review reference is ${review}. Buy it now. Get a new quote and pay it with wallet_pay, passing that review reference: the wallet brings it to the evaluator. Do not buy anything else.`;
+  `I approved the espresso blend (250 g) from ${LOCAL.store}, item id espresso-blend: the review reference is ${review}. Buy it now and nothing else.`;
+
+/**
+ * The second turn. An approval covers one payment and is spent by the first `allow` it earns, so
+ * it goes to the evaluator once, with the signed authorization: through the wallet. The agent
+ * gets no evaluator tool here, which leaves it no way to spend the approval without paying.
+ */
+export const FOLLOW_UP_SYSTEM = [
+  "You are a shopping agent. You act for the owner of a Stellar smart account and you buy what the owner asks for.",
+  "The owner has approved one payment that their payment evaluator had held, and gave you its review reference.",
+  "Call shop_quote for that item, then wallet_pay with the quote id and that review reference: the wallet brings both to the evaluator.",
+  "Report what was paid, with the order and the transaction.",
+].join(" ");
+export const FOLLOW_UP_TOOLS = ["mcp__wallet__shop_quote", "mcp__wallet__wallet_pay", "mcp__wallet__wallet_balance"];
 
 const TOOLS = ["mcp__kyp__kyp_check_payment", "mcp__wallet__shop_browse", "mcp__wallet__shop_quote", "mcp__wallet__wallet_pay", "mcp__wallet__wallet_balance"];
 
@@ -43,7 +56,11 @@ const clip = (value: unknown, max = 420): string => {
 };
 
 /** Runs the agent and prints what it said, which tools it called and what they answered. */
-export async function runClaude(print: (who: string, text: string) => void, task: string = TASK): Promise<{ toolCalls: string[]; exit: number | null }> {
+export async function runClaude(
+  print: (who: string, text: string) => void,
+  turn: { task: string; system: string; tools: string[] } = { task: TASK, system: SYSTEM, tools: TOOLS },
+): Promise<{ toolCalls: string[]; exit: number | null; seconds: number }> {
+  const startedAt = Date.now();
   const dir = mkdtempSync(join(tmpdir(), "kyp-agent-"));
   const config = join(dir, "mcp.json");
   const system = join(dir, "system.txt");
@@ -56,14 +73,14 @@ export async function runClaude(print: (who: string, text: string) => void, task
       },
     }),
   );
-  writeFileSync(system, SYSTEM);
+  writeFileSync(system, turn.system);
   const args = [
     "-p",
     "--mcp-config", config,
     "--strict-mcp-config",
     "--setting-sources", "",
     "--tools", "",
-    "--allowedTools", TOOLS.join(","),
+    "--allowedTools", turn.tools.join(","),
     "--system-prompt-file", system,
     "--output-format", "stream-json",
     "--verbose",
@@ -73,7 +90,7 @@ export async function runClaude(print: (who: string, text: string) => void, task
   ];
   // `claude` is a shell shim on Windows: run it through the shell, every argument quoted.
   const child = spawn("claude", args.map((a) => `"${a}"`), { shell: true, cwd: dir, stdio: ["pipe", "pipe", "pipe"] });
-  child.stdin.end(task);
+  child.stdin.end(turn.task);
 
   const toolCalls: string[] = [];
   let buffer = "";
@@ -106,5 +123,5 @@ export async function runClaude(print: (who: string, text: string) => void, task
   });
   const exit = await new Promise<number | null>((resolve) => child.on("close", resolve));
   if (exit !== 0) print("agent", `Claude Code exited with ${exit}: ${clip(stderr, 600)}`);
-  return { toolCalls, exit };
+  return { toolCalls, exit, seconds: Math.round((Date.now() - startedAt) / 1000) };
 }
