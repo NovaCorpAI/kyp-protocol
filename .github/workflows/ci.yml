@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p kyp-policy
+      - run: cargo test -p kyp-policy -p kyp-daily-limit
 
   # What a user gets from the registries: the packed npm tarball and the Python
   # wheel, each installed in an empty folder and run.

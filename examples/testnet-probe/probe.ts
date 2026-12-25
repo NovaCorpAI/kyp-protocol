@@ -116,6 +116,19 @@ const NULL_ACCOUNT = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 const POLICY_WASM = fileURLToPath(
   new URL("../../target/wasm32v1-none/release/kyp_policy.wasm", import.meta.url),
 );
+/**
+ * The build of kyp-daily-limit installed on testnet: a ceiling per rolling day
+ * that the smart account enforces next to kyp-policy. It is not on mainnet,
+ * and nothing here installs it there.
+ */
+const DAILY_LIMIT_WASM_HASH = "ecbf676af3e27193a7d41a9c1943d80f43a8497b245cc398cbbd08160f34975e";
+const DAILY_LIMIT_WASM = fileURLToPath(
+  new URL("../../target/wasm32v1-none/release/kyp_daily_limit.wasm", import.meta.url),
+);
+/** The window of the ceiling: 17,280 ledgers, about one day. */
+const DAY_IN_LEDGERS = 17_280;
+/** What each rule may move in one window, in whole units of its asset, until the owner changes it. */
+const DAILY_CEILING: Record<"xlm" | "usdc", bigint> = { xlm: 500n, usdc: 20n };
 // KYP_STATE_FILE runs a second, independent deployment on testnet (a rehearsal) next to the main one.
 const STATE_PATH = fileURLToPath(
   new URL(!MAINNET && process.env.KYP_STATE_FILE ? process.env.KYP_STATE_FILE : NET.stateFile, import.meta.url),
@@ -140,6 +153,9 @@ interface State {
   account?: string;
   /** Payment rule id per asset. */
   rules?: Partial<Record<AssetKey, number>>;
+  /** Testnet: the kyp-daily-limit contract, and the rules that carry it. */
+  dailyLimit?: string;
+  ceilings?: Partial<Record<AssetKey, boolean>>;
   usdcFunded?: boolean;
   /** Human side of an escrow: deploys it, approves and releases. Never the agent. */
   approver?: string;
@@ -517,6 +533,105 @@ async function setup(): Promise<void> {
     save();
   }
   log("payment rules", state.rules);
+
+  // A second policy on each rule: a ceiling per rolling day, enforced by the network.
+  if (!MAINNET) {
+    if (!state.dailyLimit) {
+      let wasmHash = Buffer.from(DAILY_LIMIT_WASM_HASH, "hex");
+      if (existsSync(DAILY_LIMIT_WASM)) {
+        const wasm = readFileSync(DAILY_LIMIT_WASM);
+        await submit(Operation.uploadContractWasm({ wasm }), operator);
+        wasmHash = Buffer.from(hash(wasm));
+        log("kyp-daily-limit code", `local build ${wasmHash.toString("hex")}`);
+      } else {
+        log("kyp-daily-limit code", `no local build, using the one installed on the network ${DAILY_LIMIT_WASM_HASH}`);
+      }
+      const ret = await submit(
+        Operation.createCustomContract({ address: new Address(operator.publicKey()), wasmHash, salt: randomBytes(32) }),
+        operator,
+      );
+      state.dailyLimit = Address.fromScVal(ret!).toString();
+      save();
+    }
+    log("kyp-daily-limit", state.dailyLimit);
+    for (const key of ACTIVE_ASSETS) {
+      if (state.ceilings?.[key]) continue;
+      const params = xdr.ScVal.scvMap([
+        entry("period_ledgers", xdr.ScVal.scvU32(DAY_IN_LEDGERS)),
+        entry("spending_limit", nativeToScVal(DAILY_CEILING[key] * STROOPS, { type: "i128" })),
+      ]);
+      await ownerCall(operator, state.account!, "add_policy", [xdr.ScVal.scvU32(state.rules![key]!), addr(state.dailyLimit), params]);
+      state.ceilings = { ...state.ceilings, [key]: true };
+      save();
+    }
+    log("daily ceilings, per rolling day", Object.fromEntries(ACTIVE_ASSETS.map((key) => [key, `${DAILY_CEILING[key]} ${key.toUpperCase()}`])));
+  }
+}
+
+/** A call only the owner can authorize: the smart account signs it under its default rule, with the operator key. */
+async function ownerCall(operator: Keypair, contract: string, fn: string, args: xdr.ScVal[]): Promise<xdr.ScVal | undefined> {
+  const call = (auth?: xdr.SorobanAuthorizationEntry[]): xdr.Operation =>
+    Operation.invokeContractFunction({ contract, function: fn, args, ...(auth && { auth }) });
+  const sim = await simulate(call(), operator.publicKey());
+  const expiration = (await server.getLatestLedger()).sequence + 200;
+  const signed = (sim.result?.auth ?? []).map((e) => signAdminEntry(e, operator, expiration));
+  return submit(call(signed), operator);
+}
+
+interface Window {
+  limit: bigint;
+  /** What the transfers still inside the window add up to. */
+  spent: bigint;
+}
+
+/** Reads the ceiling of a rule and what its window holds, from the ledger. */
+async function ceilingWindow(key: AssetKey): Promise<Window> {
+  if (!state.dailyLimit || !state.ceilings?.[key]) throw new Error("this deployment has no daily ceiling: run setup");
+  const operator = Keypair.fromSecret(state.operator!).publicKey();
+  const sim = await simulate(
+    Operation.invokeContractFunction({
+      contract: state.dailyLimit,
+      function: "get_spending_limit_data",
+      args: [xdr.ScVal.scvU32(state.rules![key]!), addr(state.account!)],
+    }),
+    operator,
+  );
+  const data = scValToNative(sim.result!.retval) as {
+    spending_limit: bigint;
+    period_ledgers: number;
+    spending_history: { amount: bigint; ledger_sequence: number }[];
+  };
+  // The stored total is only tidied by the next transfer: count the entries the window still holds.
+  const cutoff = (await server.getLatestLedger()).sequence - data.period_ledgers;
+  const spent = data.spending_history.filter((e) => e.ledger_sequence > cutoff).reduce((sum, e) => sum + e.amount, 0n);
+  return { limit: data.spending_limit, spent };
+}
+
+const whole = (stroops: bigint): string => {
+  const fraction = (stroops % STROOPS).toString().padStart(7, "0").replace(/0+$/, "");
+  return `${stroops / STROOPS}${fraction ? `.${fraction}` : ""}`;
+};
+
+/**
+ * `ceiling` shows what a rule may still move in its window. With `--left N` the
+ * owner first sets the ceiling so that N whole units are left: a call the agent
+ * cannot make, because its rule only reaches the token.
+ */
+async function ceiling(key: AssetKey, left?: bigint): Promise<void> {
+  if (MAINNET) throw new Error("the daily ceiling is on testnet only");
+  if (left !== undefined) {
+    const operator = Keypair.fromSecret(state.operator!);
+    const before = await ceilingWindow(key);
+    const rule = await simulate(
+      Operation.invokeContractFunction({ contract: state.account!, function: "get_context_rule", args: [xdr.ScVal.scvU32(state.rules![key]!)] }),
+      operator.publicKey(),
+    );
+    const limit = before.spent + left * STROOPS;
+    await ownerCall(operator, state.dailyLimit!, "set_spending_limit", [nativeToScVal(limit, { type: "i128" }), rule.result!.retval, addr(state.account!)]);
+    log("the owner set the daily ceiling", explorer(lastHash));
+  }
+  const now = await ceilingWindow(key);
+  log(`daily ceiling ${key.toUpperCase()}`, `${whole(now.limit)} per rolling day, ${whole(now.spent)} moved in the last day, ${whole(now.limit - now.spent)} left`);
 }
 
 /**
@@ -900,7 +1015,8 @@ if (PASSKEY_OWNER) log("paying from the passkey account", state.account);
 if (command === "setup") await setup();
 else if (command === "pay") await pay(flags, units, assetKey);
 else if (command === "sweep") await sweep();
+else if (command === "ceiling") await ceiling(assetKey, rest.includes("--left") ? BigInt(rest[rest.indexOf("--left") + 1] ?? "0") : undefined);
 else if (command === "hold") await hold(flags, units);
 else if (command === "release") await release();
 else if (command === "refund") await refund();
-else console.log("usage: node probe.ts setup | sweep | hold [--amount N] [--own] | release | refund | pay [--asset xlm|usdc] [--amount N] [--no-evaluator] [--local] [--force] [--replay] [--own [--strip-verdict|--foreign-verdict|--untrusted]]");
+else console.log("usage: node probe.ts setup | sweep | ceiling [--asset xlm|usdc] [--left N] | hold [--amount N] [--own] | release | refund | pay [--asset xlm|usdc] [--amount N] [--no-evaluator] [--local] [--force] [--replay] [--own [--strip-verdict|--foreign-verdict|--untrusted]]");

@@ -62,31 +62,33 @@ describe("the policy file", () => {
 });
 
 describe("a daily budget", () => {
-  it("allows payments until the day's total would pass the budget, then blocks", async () => {
+  it("allows payments until the day's total would pass the budget, then leaves the next one to the owner", async () => {
     expect((await checkPayment(ask("20000000"), config)).body.decision).toBe("allow");
     expect((await checkPayment(ask("20000000"), config)).body.decision).toBe("allow");
     expect((await checkPayment(ask("20000000"), config)).body.decision).toBe("allow");
     const over = await checkPayment(ask("10000000"), config);
-    expect(over.body.decision).toBe("block");
-    expect(limits(over)).toEqual({ type: "policy.limits", result: "fail", code: "ABOVE_DAILY_BUDGET" });
+    expect(over.body.decision).toBe("hold");
+    expect(over.body.hold).toMatchObject({ route: "human" });
+    expect(limits(over)).toEqual({ type: "policy.limits", result: "flag", code: "ABOVE_DAILY_BUDGET" });
     expect(spending.spent(PAYER, USDC, "2026-12-25")).toBe(60000000n);
+    expect(reviews.list()).toMatchObject([{ status: "pending", reason: "ABOVE_DAILY_BUDGET" }]);
   });
 
-  it("signs a block that verifies and that names the payment it refused", async () => {
+  it("signs a hold that verifies and that no relying party takes for an allow", async () => {
     await checkPayment(ask("20000000"), config);
     await checkPayment(ask("20000000"), config);
     await checkPayment(ask("20000000"), config);
     const over = await checkPayment(ask("1"), config);
     const answer = await verifyVerdict(over, { trustedKeys: [config.key], payment: { payer: PAYER, payee: STORE, amount: { value: "1", asset: USDC, decimals: 7 }, rail }, now: clock });
-    expect(answer).toMatchObject({ ok: false, error: { code: "KYP_BLOCKED" } });
+    expect(answer).toMatchObject({ ok: false, error: { code: "KYP_HOLD_PENDING" } });
   });
 
-  it("lets a payment reach the budget exactly and refuses one unit more", async () => {
+  it("lets a payment reach the budget exactly and holds one unit more", async () => {
     await checkPayment(ask("20000000"), config);
     await checkPayment(ask("20000000"), config);
-    expect((await checkPayment(ask("20000001"), config)).body.decision).toBe("block");
+    expect((await checkPayment(ask("20000001"), config)).body.decision).toBe("hold");
     expect((await checkPayment(ask("20000000"), config)).body.decision).toBe("allow");
-    expect((await checkPayment(ask("1"), config)).body.decision).toBe("block");
+    expect((await checkPayment(ask("1"), config)).body.decision).toBe("hold");
   });
 
   it("does not count a blocked payment", async () => {
@@ -99,7 +101,7 @@ describe("a daily budget", () => {
   it("starts again at zero on the next UTC day", async () => {
     for (let i = 0; i < 3; i++) await checkPayment(ask("20000000"), config);
     clock = new Date("2026-12-25T23:59:59Z");
-    expect((await checkPayment(ask("10000000"), config)).body.decision).toBe("block");
+    expect((await checkPayment(ask("10000000"), config)).body.decision).toBe("hold");
     clock = new Date("2026-12-26T00:00:00Z");
     expect((await checkPayment(ask("10000000"), config)).body.decision).toBe("allow");
     expect(spending.spent(PAYER, USDC, "2026-12-26")).toBe(10000000n);
@@ -108,7 +110,7 @@ describe("a daily budget", () => {
   it("keeps one tally per payer and per asset", async () => {
     for (let i = 0; i < 3; i++) await checkPayment(ask("20000000"), config);
     expect((await checkPayment(ask("20000000", { payer: OTHER_PAYER }), config)).body.decision).toBe("allow");
-    expect((await checkPayment(ask("1"), config)).body.decision).toBe("block");
+    expect((await checkPayment(ask("1"), config)).body.decision).toBe("hold");
   });
 
   it("leaves an asset without a daily budget unlimited by day", async () => {
@@ -121,7 +123,7 @@ describe("a daily budget", () => {
     await checkPayment(ask("20000000"), config);
     await checkPayment(ask("20000000"), config);
     const [a, b] = await Promise.all([checkPayment(ask("20000000"), config), checkPayment(ask("20000000"), config)]);
-    expect([a.body.decision, b.body.decision].sort()).toEqual(["allow", "block"]);
+    expect([a.body.decision, b.body.decision].sort()).toEqual(["allow", "hold"]);
     expect(spending.spent(PAYER, USDC, "2026-12-25")).toBe(60000000n);
   });
 
@@ -134,7 +136,7 @@ describe("a daily budget", () => {
   it("keeps a tally of its own when it was given no store", async () => {
     const { spending: _, ...bare } = config;
     for (let i = 0; i < 3; i++) expect((await checkPayment(ask("20000000"), bare)).body.decision).toBe("allow");
-    expect((await checkPayment(ask("1"), bare)).body.decision).toBe("block");
+    expect((await checkPayment(ask("1"), bare)).body.decision).toBe("hold");
   });
 });
 
@@ -148,29 +150,66 @@ describe("a daily budget and a payment held for the owner", () => {
     expect(spending.spent(PAYER, USDC, "2026-12-25")).toBe(30000000n);
   });
 
-  it("blocks instead of holding a payment that no longer fits in the day", async () => {
-    await checkPayment(ask("20000000"), config);
-    await checkPayment(ask("20000000"), config);
-    const tooMuch = await checkPayment(ask("30000000"), config);
-    expect(tooMuch.body.decision).toBe("block");
-    expect(limits(tooMuch)?.code).toBe("ABOVE_DAILY_BUDGET");
-    expect(reviews.list()).toHaveLength(0);
+  it("holds a small payment that no longer fits in the day, and says why", async () => {
+    for (let i = 0; i < 3; i++) await checkPayment(ask("20000000"), config);
+    const small = await checkPayment(ask("5000000"), config);
+    expect(small.body.decision).toBe("hold");
+    expect(limits(small)?.code).toBe("ABOVE_DAILY_BUDGET");
+    expect(reviews.get(small.body.hold!.ref)).toMatchObject({ status: "pending", reason: "ABOVE_DAILY_BUDGET" });
   });
 
-  it("blocks an approved payment that stopped fitting, and leaves the approval unspent", async () => {
+  it("records the review threshold as the reason when that is what held the payment", async () => {
+    const hold = await checkPayment(ask("30000000"), config);
+    expect(reviews.get(hold.body.hold!.ref)!.reason).toBe("ABOVE_REVIEW_THRESHOLD");
+  });
+
+  it("lets the owner's approval carry a payment past the budget, once, and counts it", async () => {
+    for (let i = 0; i < 3; i++) await checkPayment(ask("20000000"), config);
+    const hold = await checkPayment(ask("10000000"), config);
+    const ref = hold.body.hold!.ref;
+    decide(reviews, ref, "approved", clock);
+    const allowed = await checkPayment(ask("10000000", { review: ref }), config);
+    expect(allowed.body.decision).toBe("allow");
+    expect(allowed.body.supersedes).toBe(hold.hash);
+    expect(limits(allowed)).toEqual({ type: "policy.limits", result: "flag", code: "ABOVE_DAILY_BUDGET" });
+    expect(allowed.body.checks.find((c) => c.type === "human.review")).toEqual({ type: "human.review", result: "pass" });
+    expect(spending.spent(PAYER, USDC, "2026-12-25")).toBe(70000000n);
+    expect((await checkPayment(ask("10000000", { review: ref }), config)).body.decision).toBe("block");
+    expect((await checkPayment(ask("1"), config)).body.decision).toBe("hold");
+  });
+
+  it("blocks a payment the owner rejected, and does not count it", async () => {
+    for (let i = 0; i < 3; i++) await checkPayment(ask("20000000"), config);
+    const hold = await checkPayment(ask("10000000"), config);
+    decide(reviews, hold.body.hold!.ref, "rejected", clock);
+    expect((await checkPayment(ask("10000000", { review: hold.body.hold!.ref }), config)).body.decision).toBe("block");
+    expect(spending.spent(PAYER, USDC, "2026-12-25")).toBe(60000000n);
+  });
+
+  it("uses an approval given earlier even if the day filled up in between", async () => {
     const hold = await checkPayment(ask("30000000"), config);
     const ref = hold.body.hold!.ref;
     decide(reviews, ref, "approved", clock);
     await checkPayment(ask("20000000"), config);
     await checkPayment(ask("20000000"), config);
-    const late = await checkPayment(ask("30000000", { review: ref }), config);
-    expect(late.body.decision).toBe("block");
-    expect(limits(late)?.code).toBe("ABOVE_DAILY_BUDGET");
-    expect(reviews.get(ref)!.status).toBe("approved");
-    // The next day it fits, and the same approval is used.
-    clock = new Date("2026-12-26T09:00:00Z");
     expect((await checkPayment(ask("30000000", { review: ref }), config)).body.decision).toBe("allow");
     expect(reviews.get(ref)!.status).toBe("used");
+    expect(spending.spent(PAYER, USDC, "2026-12-25")).toBe(70000000n);
+  });
+
+  it("still blocks what the policy blocks, whatever the budget says", async () => {
+    for (let i = 0; i < 3; i++) await checkPayment(ask("20000000"), config);
+    const tooBig = await checkPayment(ask("80000000"), config);
+    expect(tooBig.body.decision).toBe("block");
+    expect(limits(tooBig)?.code).toBe("ABOVE_PAYMENT_CAP");
+  });
+
+  it("makes a hold final when the evaluator keeps no reviews", async () => {
+    const { reviews: _, ...bare } = config;
+    for (let i = 0; i < 3; i++) await checkPayment(ask("20000000"), bare);
+    const hold = await checkPayment(ask("1"), bare);
+    expect(hold.body.decision).toBe("hold");
+    await expect(checkPayment(ask("1", { review: hold.body.hold!.ref }), bare)).rejects.toMatchObject({ code: "REVIEW_UNSUPPORTED" });
   });
 });
 
@@ -184,7 +223,7 @@ describe("the tally kept in a file", () => {
       await checkPayment(ask("20000000"), first);
       const second = { ...config, spending: fileSpending(file) };
       expect((await checkPayment(ask("20000000"), second)).body.decision).toBe("allow");
-      expect((await checkPayment(ask("1"), first)).body.decision).toBe("block");
+      expect((await checkPayment(ask("1"), first)).body.decision).toBe("hold");
       expect(fileSpending(file).spent(PAYER, USDC, "2026-12-25")).toBe(60000000n);
     } finally {
       rmSync(dir, { recursive: true, force: true });

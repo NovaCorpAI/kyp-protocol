@@ -1104,6 +1104,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "kyp-daily-limit"
+version = "0.0.1"
+dependencies = [
+ "soroban-sdk",
+ "stellar-accounts",
+]
+
+[[package]]
 name = "kyp-policy"
 version = "0.0.1"
 dependencies = [

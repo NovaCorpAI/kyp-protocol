@@ -95,7 +95,8 @@ Cada uno queda fijado por una prueba, para que un cambio de comportamiento se no
 1. **El tope es por pago, no por período** (`the_cap_does_not_add_up_across_payments`). Con la
    llave del evaluador robada y el agente comprometido, una cuenta se puede vaciar de a un pago
    con tope hasta que el dueño quite la regla. Deja en la cuenta del agente solo lo que puede
-   perder.
+   perder. En testnet una regla puede llevar una segunda política, `contracts/kyp-daily-limit`,
+   que acota lo que mueve en un día móvil; en mainnet este límite sigue como está escrito.
 2. **La segunda firma puede venir de cualquier otro firmante de la regla**
    (`evaluator_and_any_other_signer_of_the_rule_are_enough`). Mantén la regla de pagos con dos
    firmantes: el agente y el evaluador.
@@ -109,6 +110,32 @@ Cada uno queda fijado por una prueba, para que un cambio de comportamiento se no
    la versión exacta.
 6. **La regla por defecto del dueño queda fuera de la política.** Es por diseño: la llave del
    dueño mueve fondos sin veredicto.
+
+## El contrato del límite diario
+
+`contracts/kyp-daily-limit` (solo en testnet, desde el 2026-12-25) es la política de límite de
+gasto de OpenZeppelin, de `stellar-accounts` 0.8.0. Instalar, desinstalar, cambiar el límite y
+leer son las funciones de esa biblioteca, llamadas sin cambios. `enforce` se reescribió aquí por
+una sola razón: la de la biblioteca publica un evento, y los facilitadores x402 rechazan un pago
+cuya simulación muestra cualquier evento que no sea la transferencia del token. La reescritura
+conserva los mismos datos, el mismo orden de comprobaciones y los mismos códigos de error, y una
+prueba fija que no emite nada.
+
+Lo que recibió: 26 pruebas unitarias, y tres corridas en testnet en las que una transferencia
+con las firmas del agente y del evaluador fue rechazada con `#3221`. No se le corrió ningún
+analizador y nadie externo lo revisó.
+
+Sus límites:
+
+1. **Cuenta unidades del token, no USD.** El tope por pago se valora con un oráculo; este techo
+   no.
+2. **La ventana es móvil.** Son los últimos 17.280 ledgers, cerca de un día, no un día
+   calendario.
+3. **Guarda a lo más 815 transferencias por ventana** (la cota de la biblioteca, el historial
+   más grande que cabe en una entrada del ledger). Pasado eso, toda transferencia bajo la regla
+   se rechaza hasta que salgan entradas de la ventana: falla cerrado.
+4. **Solo la regla del dueño cambia el límite.** Una regla que pudiera llamar a este contrato
+   podría subirlo: deja la regla del agente acotada al contrato del token.
 
 ## Lo que falta
 

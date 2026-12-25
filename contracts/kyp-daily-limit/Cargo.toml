@@ -1,0 +1,19 @@
+[package]
+name = "kyp-daily-limit"
+description = "A ceiling on what an OpenZeppelin Stellar smart account rule may transfer in a rolling window of ledgers. OpenZeppelin's spending limit policy, without the event that x402 facilitators refuse."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+stellar-accounts = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

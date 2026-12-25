@@ -18,6 +18,7 @@ import { Receipt } from "mppx";
 import * as stellar from "@stellar/mpp/charge/client";
 import { createKypClient } from "kyp-agent";
 import { KYP_VERDICT_HEADER, KypPaymentRefused, encodeVerdictHeader, kypMppClient, mppPayment, type StellarChargeRequest } from "kyp-mpp";
+import { stellarSettlementProbe } from "../../apps/evaluator-mcp/src/settlement.ts";
 import { NETWORK, PORTS, PRICES, URLS, USDC_DECIMALS, USDC_SAC, here, setup, short, units, usdcBalance } from "./net.ts";
 
 const line = (who: string, text: string): void => console.log(`${who.padEnd(9)} ${text}`);
@@ -27,6 +28,8 @@ const check = (name: string, expected: string, got: string, ok: boolean): void =
   line(ok ? "  ok" : "  FAILED", `${name}: ${got}${ok ? "" : ` (expected ${expected})`}`);
 };
 
+const RPC_URL = "https://soroban-testnet.stellar.org";
+const startedAt = new Date();
 line("setup", "testnet accounts (created and funded on the first run)");
 const state = await setup();
 const payer = Keypair.fromSecret(state.payer);
@@ -55,7 +58,7 @@ writeFileSync(
     2,
   ),
 );
-line("owner", "policy: this seller only, USDC, 5 per payment at most, a person decides above 2, 6 per day at most");
+line("owner", "policy: this seller only, USDC, 5 per payment at most, a person decides above 2, and above 6 in one day");
 
 const evaluatorMain = here("../../apps/evaluator-mcp/src/main.ts");
 const children: ChildProcess[] = [];
@@ -186,13 +189,30 @@ try {
 
   console.log("\n5. The day's budget: the notes, 1.5 USDC");
   // The evaluator allowed 5 USDC today: purchases 1 and 2, and the 1 USDC verdict of scene 4, which counts although it never paid.
-  line("owner", "6 USDC per day, and the evaluator has allowed 5 today");
+  line("owner", "above 6 USDC in one day the owner decides, and the evaluator has allowed 5 today");
   const overBudget = await buy(agent, "notes");
-  check("1.5 more would pass the day's budget: blocked, nothing signed", "blocked", show(overBudget), overBudget.kind === "blocked" && overBudget.code === "ABOVE_DAILY_BUDGET");
+  check("1.5 more would pass the day's budget: held for the owner, nothing signed", "held", show(overBudget), overBudget.kind === "held" && overBudget.code === "ABOVE_DAILY_BUDGET" && Boolean(overBudget.review));
+  if (overBudget.kind === "held" && overBudget.review) {
+    owner("reject", overBudget.review);
+    line("owner", `reject ${overBudget.review}`);
+    reviews.set(units(PRICES.notes).toString(), overBudget.review);
+  }
+  const refusedByOwner = await buy(agent, "notes");
+  check("the owner says no: blocked", "blocked", show(refusedByOwner), refusedByOwner.kind === "blocked" && refusedByOwner.code === "REVIEW_REJECTED");
   const afterBudget = await moved();
   check("no money moved", "0", String(afterBudget), afterBudget === 0n);
 
-  console.log("\n6. The evaluator is down");
+  console.log("\n6. What was allowed and never paid");
+  // The evaluator can give back to the day's budget what it allowed and nobody paid: once a verdict has expired, it asks the ledger.
+  const probe = stellarSettlementProbe({ rpcUrl: RPC_URL });
+  const allowance = { payer: `${NETWORK}:${payer.publicKey()}`, payee: `${NETWORK}:${seller}`, asset: `${NETWORK}/sep41:${USDC_SAC}`, amount: units(PRICES.report).toString(), day: startedAt.toISOString().slice(0, 10), issuedAt: startedAt.toISOString(), expiresAt: new Date().toISOString() };
+  const paidFor = await probe({ ...allowance, verdict: "purchase 1" }, new Set());
+  check("the ledger shows the transfer that paid purchase 1", "a transfer", paidFor ? `transfer ${paidFor}` : "none", paidFor !== undefined);
+  // The 1 USDC verdict of scene 4 never paid: the only 1 USDC transfer is the one purchase 1 already claimed.
+  const neverPaid = await probe({ ...allowance, verdict: "scene 4" }, new Set(paidFor ? [paidFor] : []));
+  check("it shows none for the 1 USDC verdict of scene 4: that amount goes back to the day once the verdict expires", "none", neverPaid ?? "none", neverPaid === undefined);
+
+  console.log("\n7. The evaluator is down");
   evaluator.kill();
   await new Promise((r) => setTimeout(r, 500));
   const down = await buy(agent, "report");

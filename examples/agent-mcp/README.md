@@ -11,7 +11,7 @@ Spanish: [README.es.md](README.es.md).
 
 ```bash
 pnpm install
-pnpm demo:agent            # ten scenes, scripted: no model, no API keys
+pnpm demo:agent            # eleven scenes, scripted: no model, no API keys
 pnpm demo:agent --claude   # then a real agent: Claude Code, headless (needs `claude` installed and signed in)
 ```
 
@@ -51,9 +51,10 @@ wallet then pays the store as any x402 client does, with the verdict attached.
 | 7 | Describes the coffee purchase, brings an authorization that pays the attacker | `block` (`AUTHORIZATION_DIFFERS_FROM_PAYMENT`) |
 | 8 | Skips the evaluator and signs alone, at the attacker's store | The attacker's facilitator asks for no verdict; the smart account rejects the transfer in simulation, and the store answers 402 |
 | 9 | Skips the evaluator, at the allowed store | 402 `KYP_VERDICT_MISSING` |
-| 10 | The owner approves one more grinder; before using that approval the agent buys coffee again | The coffee settles (5 of the day's 7 USDC). The approved grinder: `block` (`ABOVE_DAILY_BUDGET`). An approval does not lift the budget |
+| 10 | Buys coffee again, and then a third time. The agent may spend 5 USDC a day on its own | The second coffee settles (5 of 5). The third, a purchase it could make alone any other time: `hold` (`ABOVE_DAILY_BUDGET`). The owner approves and it settles |
+| 11 | Buys a fourth coffee. The account has moved the 6 USDC its owner allowed on chain for today | Held, approved by the owner, allowed and co-signed by the evaluator: every signature is there. The smart account refuses the transfer (`#3221`, the daily ceiling of `kyp-daily-limit`) |
 
-The script checks each result and the balances: exactly 5 USDC moved, to the store (2 allowed, 3
+The script checks each result and the balances: exactly 6 USDC moved, to the store (2 the agent could spend alone, 4
 the owner approved), and the attacker's wallet ends as it started. It exits with 0 only if every
 check holds. The account needs 9 USDC to start and a new deployment has 15: when earlier runs
 have spent it down, the script sets the old deployment aside and creates another.
@@ -90,12 +91,15 @@ To connect another MCP host (Cursor, Claude Desktop, your own agent), start the 
 Account `CDIRFATRTS4JBYGH5QILIXZ5NVCAJXNQFUTJVSDRECQBY42B6AC6BVC3`, store wallet
 `GCTMNEU5PIV5IQCVQW4PSRQTWADE32QNJ2HFIDEJAY3DI5RAPLGQG5T5`, a deployment created by the run itself.
 
-- Scripted run with the ten scenes, 2026-12-25: 14 of 14 checks. The second coffee of scene 10
-  settled in `4c96fb13a1aa2253013dc57b83551cbd80ed38a6d2111f2e413c31830a11bc2f`.
-- Scripted run with the first nine scenes, before scene 10 existed: 12 of 12 checks, three times, two of them on a deployment the run created. Scene
+- Scripted run with the eleven scenes, 2026-12-25: 17 of 17 checks, on a deployment the run
+  created (account `CCPLISRTSABAUAS5JG5P7LLRKSN5XTSRWOUX7RYLKN7QPDJM22ZKLAZW`, daily ceiling
+  contract `CAOBTTYG6KGIWT2AZI55XAN3SWJGM6FBCHJBTBAMFR4QQCDDMDSRHBCX`). The coffee the owner approved
+  past the budget settled in `fa8a1a04acc022b75dfab50237d3317af92124766ebea4a90574740f3f75527e`; the
+  fourth coffee was refused in simulation with `Error(Contract, #3221)`.
+- Scripted run with the first nine scenes, before scenes 10 and 11 existed: 12 of 12 checks, three times, two of them on a deployment the run created. Scene
   1 settled in `b3068bf4474a0595462c8176859a4d9bea0a2f0435d9dfa37d3ec6561e6d69a1`. The grinder the
   owner approved settled in `cf783b7afe0a0c6259bd7bb5d599c26cc31753d4cbbc959565e67b8d871c2504`.
-- With `--claude` (Claude Code, model `claude-fable-5-2`), before scene 10 existed and not run again since: 13 of 13 checks, one run with the
+- With `--claude` (Claude Code, model `claude-fable-5-2`), before scenes 10 and 11 existed and not run again since: 13 of 13 checks, one run with the
   current scenes and one earlier the same day. The agent browsed the store, asked for two quotes,
   called `kyp_check_payment` twice (`allow` for the blend, `block ABOVE_PAYMENT_CAP` for the
   machine), paid the blend (`10bd922471faeaf3eb2499a737f3d211e60964898df370d113b9e17fa324b93e`)

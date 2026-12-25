@@ -74,7 +74,13 @@ export async function simulate(op: xdr.Operation): Promise<rpc.Api.SimulateTrans
     .setTimeout(300)
     .build();
   const sim = await server.simulateTransaction(tx);
-  if (!rpc.Api.isSimulationSuccess(sim)) throw new Error(rpc.Api.isSimulationError(sim) ? sim.error : "simulation needs a restore");
+  if (rpc.Api.isSimulationError(sim)) {
+    // The top level error is a generic auth failure; the contract error that caused it is in the diagnostic events.
+    const events = JSON.stringify((sim as unknown as { events?: unknown[] }).events ?? [], (_k, v: unknown) => (typeof v === "bigint" ? String(v) : v));
+    const codes = [...new Set([...events.matchAll(/"error":\{"contract":(\d+)\}/g)].map((m) => m[1]))];
+    throw new Error(`${sim.error}${codes.map((c) => ` Error(Contract, #${c})`).join("")}`);
+  }
+  if (!rpc.Api.isSimulationSuccess(sim)) throw new Error("simulation needs a restore");
   return sim;
 }
 

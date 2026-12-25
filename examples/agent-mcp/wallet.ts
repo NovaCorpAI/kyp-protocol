@@ -203,7 +203,14 @@ async function settle(q: Quote, destination: string, claim: CheckArguments, cont
   if (!answer.authorization) return { ...base, outcome: "refused", code: "NOT_COSIGNED", verdict: verdict.hash };
 
   const op = transfer(destination, q.accepted.amount, [xdr.SorobanAuthorizationEntry.fromXDR(answer.authorization, "base64")]);
-  const enforced = await simulate(op); // runs the account's check, the KYP policy contract and the price oracle
+  let enforced: rpc.Api.SimulateTransactionSuccessResponse;
+  try {
+    enforced = await simulate(op); // runs the account's check, both policy contracts and the price oracle
+  } catch (error) {
+    // Every signature is there and the account still said no: a limit only the network keeps, such as the day's ceiling.
+    const codes = [...new Set((error as Error).message.match(/Error\(\w+, #?\w+\)/g) ?? [])];
+    return { ...base, outcome: "refused", code: `REJECTED_BY_THE_ACCOUNT ${codes.join(" ")}`.trim(), verdict: verdict.hash };
+  }
   const result = await present(q, envelope(op, enforced), verdict);
   if (result.status !== 200) return { ...base, outcome: "refused", code: result.reason ?? `HTTP_${result.status}`, verdict: verdict.hash };
   return { ...base, outcome: "paid", verdict: verdict.hash, ...(result.orderId && { orderId: result.orderId }), ...(result.txHash && { txHash: result.txHash }) };

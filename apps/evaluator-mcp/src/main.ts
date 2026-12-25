@@ -19,6 +19,8 @@
  * commands share. The commands are the owner's door: there is no MCP tool that approves.
  * KYP_SPENDING_FILE keeps the day's allowed total, for a policy with a dailyBudget, across
  * restarts; without it the total is kept in memory and starts again at zero on restart.
+ * KYP_SETTLEMENT_RPC_URL (a Stellar RPC server, read only) lets the evaluator give back to the
+ * day what it allowed and nobody paid: once a verdict expired, it looks for the transfer.
  * KYP_OWNER_PORT adds a page for the same decisions, on 127.0.0.1 only and behind a token
  * printed at start. KYP_HOLD_WEBHOOK_URL (and optionally KYP_HOLD_WEBHOOK_SECRET) makes the
  * evaluator call that address when it holds a payment.
@@ -38,6 +40,7 @@ import type { EvaluatorConfig } from "./check.ts";
 import { parsePolicy } from "./policy.ts";
 import { holdWebhook, newOwnerToken, ownerConsole } from "./owner.ts";
 import { decide, fileReviews, ReviewError, type ReviewStore } from "./reviews.ts";
+import { fileAllowances, memoryAllowances, stellarSettlementProbe } from "./settlement.ts";
 import { fileSpending } from "./spending.ts";
 import { createEvaluatorServer } from "./server.ts";
 
@@ -128,6 +131,7 @@ async function config(): Promise<EvaluatorConfig> {
   if ((verifier === undefined) !== (rpcUrl === undefined)) {
     return fail("CONFIG_MISSING", "co-signing needs both KYP_STELLAR_ED25519_VERIFIER and KYP_STELLAR_RPC_URL", "set both, or neither to issue verdicts only");
   }
+  const settlementRpc = process.env.KYP_SETTLEMENT_RPC_URL;
   const log = (event: Record<string, unknown>): void => console.error(JSON.stringify(event));
   const webhook = process.env.KYP_HOLD_WEBHOOK_URL;
   if (webhook !== undefined) {
@@ -139,6 +143,12 @@ async function config(): Promise<EvaluatorConfig> {
     return {
       ...(process.env.KYP_REVIEWS_FILE && { reviews: fileReviews(process.env.KYP_REVIEWS_FILE) }),
       ...(process.env.KYP_SPENDING_FILE && { spending: fileSpending(process.env.KYP_SPENDING_FILE) }),
+      ...(settlementRpc && {
+        settlement: {
+          probe: stellarSettlementProbe({ rpcUrl: settlementRpc }),
+          allowances: process.env.KYP_SPENDING_FILE ? fileAllowances(`${process.env.KYP_SPENDING_FILE}.allowances.json`) : memoryAllowances(),
+        },
+      }),
       ...(webhook && { onHold: holdWebhook(webhook, { ...(process.env.KYP_HOLD_WEBHOOK_SECRET && { secret: process.env.KYP_HOLD_WEBHOOK_SECRET }), log }) }),
       ...(verifier && ledgers && { stellar: { ed25519Verifier: verifier, latestLedger: async () => (await ledgers.getLatestLedger()).sequence } }),
       policy: parsePolicy(policyText),

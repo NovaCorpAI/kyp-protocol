@@ -454,7 +454,8 @@ What v0 does not answer, stated so that nobody relies on it:
   and it has no reference implementation yet.
 - **Many payments, each under the cap.** The cap of the Stellar profile is per payment. With a
   stolen evaluator key and a compromised agent, an account can be drained one capped payment at a
-  time until the operator removes the rule. A cap per period is not in the reference contract.
+  time until the operator removes the rule. A cap per period is not in the reference policy
+  contract; on testnet the reference deployment adds one with a second policy on the same rule.
 - **The oracle.** The cap is as good as the price feed the operator chose. A feed that reports a
   lower price raises the cap in practice; a feed that stops reporting stops payments.
 - **An agent that can read the evaluator's key, files or output.** Nothing in this protocol

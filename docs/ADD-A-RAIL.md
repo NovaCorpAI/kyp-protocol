@@ -80,7 +80,7 @@ verdict pays once.
 | Payee side: refuse without a matching verdict | `createChargeGate`, `requireVerdict` | about 75 lines |
 | Offer reader in the evaluator, if you want offer checks | `offerMatch` | about 15 lines |
 | Tests, including every way of paying around it | `packages/mpp/test` | 116 tests |
-| A run that settles real test money | `pnpm demo:mpp` | 15 checks on Stellar testnet |
+| A run that settles real test money | `pnpm demo:mpp` | 18 checks on Stellar testnet |
 
 Typed errors for every refusal (`{ code, message, hint }`), so an agent can reason about why it
 was refused. Add your own codes for the failures only your rail has: MPP added

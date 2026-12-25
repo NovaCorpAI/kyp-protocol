@@ -48,6 +48,12 @@ const STEPS: Step[] = [
     outcome: "refused by the policy (#4211, over the cap priced by Reflector)",
   },
   {
+    title: "The owner sets the day's ceiling on chain: 3 USDC more today. The agent's rule cannot make this call",
+    args: ["ceiling", "--asset", "usdc", "--left", "3"],
+    expect: /the owner set the daily ceiling[\s\S]*, 3 left/,
+    outcome: "set on chain",
+  },
+  {
     title: "Agent pays 1 USDC (first payment under the USDC rule)",
     args: ["pay", "--asset", "usdc", "--local"],
     expect: /SETTLED locally/,
@@ -70,6 +76,12 @@ const STEPS: Step[] = [
     args: ["pay", "--asset", "usdc", "--own", "--untrusted"],
     expect: /facilitator verify[\s\S]*isValid: false/,
     outcome: "refused by the facilitator",
+  },
+  {
+    title: "Agent pays 2 USDC with a valid verdict, under the cap, when 1 USDC is left of the day's ceiling",
+    args: ["pay", "--asset", "usdc", "--local", "--amount", "2"],
+    expect: /REJECTED in simulation.*#3221/,
+    outcome: "refused by the network (#3221, over the day's ceiling)",
   },
 ];
 

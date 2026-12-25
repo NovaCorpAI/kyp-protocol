@@ -22,6 +22,8 @@ export interface Review extends PaymentRequest {
   status: ReviewStatus;
   openedAt: string;
   decidedAt?: string;
+  /** Why the policy left it to a person: `ABOVE_REVIEW_THRESHOLD` or `ABOVE_DAILY_BUDGET`. */
+  reason?: string;
 }
 
 /** Where reviews are kept. Calls are synchronous so that spending an approval cannot interleave. */

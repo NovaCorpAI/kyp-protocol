@@ -6,6 +6,7 @@
 import { newVerdictId, sha256Hex, signVerdict, type Check, type Verdict, type VerdictBody } from "kyp-protocol";
 import { evaluate, servesPayer, type PaymentRequest, type Policy } from "./policy.ts";
 import { samePayment, type Review, type ReviewStore } from "./reviews.ts";
+import { reconcile, type SettlementConfig } from "./settlement.ts";
 import { memorySpending, utcDay, type SpendStore } from "./spending.ts";
 import { bindingOf, cosign, reviewAuthorization, type Authorization, type StellarConfig } from "./stellar.ts";
 
@@ -74,6 +75,12 @@ export interface EvaluatorConfig {
    * Absent: in memory, so the tally starts again at zero when the process restarts.
    */
   spending?: SpendStore;
+  /**
+   * Set to give back to the day's budget what was allowed and never paid: once a
+   * verdict has expired, its payment is looked for on the ledger. Absent: an
+   * allowed payment uses its part of the day whether or not it was made.
+   */
+  settlement?: SettlementConfig;
   now?: () => Date;
   log?: (event: Record<string, unknown>) => void;
 }
@@ -192,19 +199,26 @@ export async function evaluatePayment(input: unknown, config: EvaluatorConfig): 
   const checked = failed && policy.decision !== "block" ? { decision: "block" as const, checks: policy.checks, code: failed.code! } : policy;
   const policyHash = await sha256Hex(config.policyText);
   const offerHash = asked.offer !== undefined ? await sha256Hex(asked.offer) : undefined;
-  // From here to the reservation nothing is awaited: two requests cannot both fit in what is left of the day.
   const rule = config.policy.assets.find((a) => a.asset === asked.amount.asset);
   const day = utcDay(now);
+  // Before counting the day: what was allowed, expired and never paid goes back to the budget.
+  if (config.settlement && rule?.dailyBudget !== undefined && checked.decision !== "block") {
+    const done = await reconcile(config.settlement, spendingOf(config), asked.payer, asked.amount.asset, day, now);
+    for (const [event, list] of [["allowance.settled", done.settled], ["allowance.released", done.released], ["allowance.unknown", done.unknown]] as const) {
+      for (const a of list) config.log?.({ process: "evaluator-mcp", event, verdict: a.verdict, amount: a.amount });
+    }
+  }
+  // From here to the reservation nothing is awaited: two requests cannot both fit in what is left of the day.
   const amount = checked.decision !== "block" ? BigInt(asked.amount.value) : 0n;
   const budget = checked.decision !== "block" && rule?.dailyBudget !== undefined ? { limit: rule.dailyBudget, store: spendingOf(config) } : undefined;
-  // A payment that does not fit in the day is blocked before it is held: there is nothing for a person to decide.
+  // A payment that does not fit in the day is the owner's to decide: it is held, like one above the review threshold.
   const over = budget !== undefined && budget.store.spent(asked.payer, asked.amount.asset, day) + amount > budget.limit;
-  const machine = over ? { decision: "block" as const, checks: policy.checks, code: "ABOVE_DAILY_BUDGET" } : checked;
-  const policyChecks = over ? policy.checks.map((check): Check => (check.type === "policy.limits" ? { type: "policy.limits", result: "fail", code: "ABOVE_DAILY_BUDGET" } : check)) : policy.checks;
+  const machine = over ? { decision: "hold" as const, checks: policy.checks } : checked;
+  const policyChecks = over ? policy.checks.map((check): Check => (check.type === "policy.limits" ? { type: "policy.limits", result: "flag", code: "ABOVE_DAILY_BUDGET" } : check)) : policy.checks;
   // The owner's decision only matters for a payment nothing else stopped.
   const human = review && machine.decision !== "block" ? humanReview(review, config, now) : undefined;
   const outcome = human?.outcome ?? machine;
-  // Only an allow uses the budget: a hold reserves nothing, and is checked again when the owner approves it.
+  // Only an allow uses the budget. A hold reserves nothing; one the owner approved is allowed past the budget and counted.
   const reserved = outcome.decision === "allow" && budget !== undefined;
   if (reserved) budget.store.record(asked.payer, asked.amount.asset, day, amount);
   const checks: Check[] = [...policyChecks, ...extra, ...(human?.check ? [human.check] : [])];
@@ -241,9 +255,13 @@ export async function evaluatePayment(input: unknown, config: EvaluatorConfig): 
     if (reserved) budget.store.record(asked.payer, asked.amount.asset, day, -amount);
     throw error;
   }
+  if (reserved && config.settlement) {
+    config.settlement.allowances.put({ verdict: verdict.hash, payer: asked.payer, payee: asked.payee, asset: asked.amount.asset, amount: asked.amount.value, day, issuedAt: body.issuedAt, expiresAt: body.expiresAt });
+  }
   if (outcome.decision === "hold" && !review && config.reviews) {
     const { payer, payee, amount, rail } = asked;
-    const opened: Review = { ref: body.hold!.ref, hold: verdict.hash, status: "pending", openedAt: body.issuedAt, payer, payee, amount, rail };
+    const reason = policyChecks.find((check) => check.type === "policy.limits")?.code;
+    const opened: Review = { ref: body.hold!.ref, hold: verdict.hash, status: "pending", openedAt: body.issuedAt, payer, payee, amount, rail, ...(reason !== undefined && { reason }) };
     config.reviews.put(opened);
     config.onHold?.(opened);
     config.log?.({ process: "evaluator-mcp", event: "review.opened", ref: body.hold!.ref, verdict: verdict.hash });

@@ -11,18 +11,18 @@ pnpm demo
 
 Needs Node 22.18 or newer, pnpm and a network connection. No environment variables, no keys, no
 accounts and no Rust toolchain. It deploys on Stellar testnet with throwaway keys funded by
-friendbot, makes eight payments and refusals, checks each one and exits 0 when all eight did what
-they should. Expect about a minute and a half. If friendbot or testnet is slow, run it again: it
+friendbot, makes ten payments and refusals, checks each one and exits 0 when all ten did what
+they should. Expect about two minutes. If friendbot or testnet is slow, run it again: it
 continues from `examples/testnet-probe/.state.demo.json`.
 
 ## Run the checks
 
 ```bash
 pnpm typecheck
-pnpm test                  # 218 tests, no network
+pnpm test                  # 483 tests, no network
 pnpm conformance           # the vectors against the reference verifier; --cmd "<command>" for another one
 pnpm conformance:python    # the same vectors against implementations/python (Python 3 + cryptography)
-cargo test -p kyp-policy   # needs Rust; on Windows: cargo +stable-x86_64-pc-windows-msvc
+cargo test -p kyp-policy -p kyp-daily-limit   # needs Rust; on Windows: cargo +stable-x86_64-pc-windows-msvc
 ```
 
 ## Where things are

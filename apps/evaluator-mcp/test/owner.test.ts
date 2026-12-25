@@ -132,7 +132,7 @@ describe("the hold webhook", () => {
     expect(sent).toHaveLength(1);
     const { url, headers, body } = sent[0]!;
     expect(url).toBe("https://hooks.test/kyp");
-    expect(JSON.parse(body)).toEqual({ event: "payment.held", ref: verdict.body.hold!.ref, hold: verdict.hash, payer: PAYER, payee: STORE, amount: { value: "30000000", asset: USDC, decimals: 7 }, rail, openedAt: verdict.body.issuedAt });
+    expect(JSON.parse(body)).toEqual({ event: "payment.held", ref: verdict.body.hold!.ref, hold: verdict.hash, payer: PAYER, payee: STORE, amount: { value: "30000000", asset: USDC, decimals: 7 }, rail, openedAt: verdict.body.issuedAt, reason: "ABOVE_REVIEW_THRESHOLD" });
     expect(headers["x-kyp-signature"]).toBe(`sha256=${createHmac("sha256", "s3").update(body).digest("hex")}`);
   });
 

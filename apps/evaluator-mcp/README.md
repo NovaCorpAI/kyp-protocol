@@ -137,7 +137,7 @@ One JSON file. The verdict's `policyHash` is the SHA-256 of its exact text.
 |---|---|
 | `payers` | Accounts this evaluator answers for |
 | `rails` | Allowed `{ protocol, network }` pairs |
-| `assets` | Per asset: `decimals`, `cap` (most per payment), optional `reviewAbove` (above it, a person decides) and optional `dailyBudget` (most per payer in one UTC day, from version 0.0.3) |
+| `assets` | Per asset: `decimals`, `cap` (most per payment), optional `reviewAbove` (above it, a person decides) and optional `dailyBudget` (most per payer in one UTC day before the owner is asked, from version 0.0.3) |
 | `payees` | Optional allow list of payee accounts |
 
 Amounts are integers written as strings. A field the evaluator does not know is an error, not
@@ -145,32 +145,45 @@ something it ignores: an ignored rule would be a rule nobody enforces.
 
 | Outcome | When |
 |---|---|
-| `block` | Rail, asset or payee not allowed; amount above the cap; the day's total would pass `dailyBudget`; the payment differs from the offer it came with, or the offer could not be read; the authorization does not match the payment |
-| `hold` (`route: "human"`) | Amount above `reviewAbove` and within the cap |
+| `block` | Rail, asset or payee not allowed; amount above the cap; the payment differs from the offer it came with, or the offer could not be read; the authorization does not match the payment |
+| `hold` (`route: "human"`) | Amount above `reviewAbove` and within the cap; or the day's total would pass `dailyBudget` |
 | `allow` | Everything else |
 
 ### The daily budget
 
-`dailyBudget` is the most the evaluator allows one payer, in one asset, in one UTC calendar day.
-It cannot be below `cap`.
+`dailyBudget` is the most the evaluator allows one payer, in one asset, in one UTC calendar day
+without asking anyone. It cannot be below `cap`.
 
-- **What counts.** The `allow` verdicts this evaluator signed that day. It counts what it allowed,
-  not what settled: an allowed payment the agent never made still uses its part. That errs on the
-  owner's side.
-- **Holds.** A held payment reserves nothing. A payment that no longer fits in the day is blocked
-  (`ABOVE_DAILY_BUDGET`) instead of held, and an approved one is checked again when the agent
-  comes back for it: the owner's approval does not lift the budget, and stays usable.
+- **Above it, the owner decides.** A payment that no longer fits in the day gets a `hold`
+  (`ABOVE_DAILY_BUDGET`), like one above `reviewAbove`. If the owner approves, that one payment is
+  allowed past the budget and counted; if they reject, it is blocked. The review records why it
+  was held, and the owner's page and the webhook show it.
+- **What counts.** The `allow` verdicts this evaluator signed that day. A held payment reserves
+  nothing.
+- **What was allowed and never paid goes back.** Set `KYP_SETTLEMENT_RPC_URL` to a Stellar RPC
+  server and, once a verdict has expired and can no longer be used, the evaluator looks on the
+  ledger for the transfer that paid it: from that payer to that payee, for that amount, inside
+  the verdict's lifetime. Found, the amount stays counted, and that transfer cannot pay for a
+  second allowance. Not found, the amount returns to the day's budget. While the verdict is
+  valid, and whenever the ledger cannot be asked, the amount counts: every doubt is resolved on
+  the owner's side. Without the setting, an allowed payment uses its part of the day, paid or
+  not. The lookup reads Stellar token contracts (`stellar:<network>/sep41:<contract>`) and
+  nothing else.
 - **Where the tally lives.** In memory by default, so it starts again at zero when the process
-  restarts. Set `KYP_SPENDING_FILE` to keep it in a file across restarts.
-- **What enforces it.** This evaluator, and nothing on chain. The policy contract on the smart
-  account enforces the cap of one payment; an agent that could get verdicts from another
-  evaluator the account trusts would not be bound by this tally.
+  restarts. Set `KYP_SPENDING_FILE` to keep it in a file across restarts; the allowances waiting
+  to be looked up go next to it, in `<that file>.allowances.json`.
+- **What enforces it.** This evaluator. The network can keep a ceiling of its own: a smart
+  account rule that carries [`kyp-daily-limit`](../../contracts/kyp-daily-limit/src/lib.rs) next
+  to the KYP policy refuses any transfer that would pass what the owner set for a rolling day,
+  whatever the verdict says, and only the owner's key changes it. That contract is on testnet
+  only. Set the budget here at or below the ceiling there: the budget is where the owner is
+  asked, the ceiling is where nobody is.
 
 ## What it does not do
 
 - Level 0 only. It does not verify who the payee is (level 1) and does not judge whether the
   payment serves the task (level 2). `context` is logged by hash and nothing else.
-- One period only, the UTC day, and no velocity limits. The daily budget is not enforced on chain.
+- One period only, the UTC day, and no velocity limits. The budget is this evaluator's; the ceiling the network keeps is a separate contract, on testnet only.
 - It does not tell the owner that a payment is waiting, and it has no page to decide on: the
   owner runs a command. Reviews live in one JSON file, which suits one evaluator process.
 - It reads x402 offers and MPP Stellar charge offers (the `request` of the challenge), the second from version 0.0.2. An offer in any other format fails `offer.match`.
@@ -182,7 +195,7 @@ It cannot be below `cap`.
 
 ## Tests
 
-`pnpm test`: 71 tests, 20 of them on the daily budget. The policy alone, the tool called through an MCP client with each verdict
+`pnpm test`: 94 tests, 25 of them on the daily budget and 18 on giving back what was never paid. The policy alone, the tool called through an MCP client with each verdict
 checked by `verifyVerdict`, the authorization path (what is co-signed, and each way an
 authorization is refused) and held payments: approved, rejected, used twice, used for another
 payment, lapsed, and two questions arriving together.

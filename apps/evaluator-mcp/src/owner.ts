@@ -109,8 +109,8 @@ export interface HoldWebhookOptions {
 export function holdWebhook(url: string, options: HoldWebhookOptions = {}): (review: Review) => void {
   const send = options.fetch ?? fetch;
   return (review) => {
-    const { ref, hold, payer, payee, amount, rail, openedAt } = review;
-    const body = JSON.stringify({ event: "payment.held", ref, hold, payer, payee, amount, rail, openedAt });
+    const { ref, hold, payer, payee, amount, rail, openedAt, reason } = review;
+    const body = JSON.stringify({ event: "payment.held", ref, hold, payer, payee, amount, rail, openedAt, ...(reason !== undefined && { reason }) });
     const headers: Record<string, string> = { "content-type": "application/json" };
     if (options.secret) headers["x-kyp-signature"] = `sha256=${createHmac("sha256", options.secret).update(body).digest("hex")}`;
     const failed = (reason: string): void => options.log?.({ process: "evaluator-mcp", event: "review.webhook_failed", ref, reason });
@@ -178,7 +178,8 @@ footer { margin-top: 32px; color: var(--soft); font-size: 14.5px; }
     noToken: "Falta el token. Abre la dirección completa que imprimió el evaluador al iniciar.",
     badToken: "El token no sirve. El evaluador imprime uno nuevo cada vez que inicia.",
     offline: "No se pudo hablar con el evaluador. ¿Sigue corriendo?",
-    to: "Para", asset: "Activo", network: "Red", from: "Desde", opened: "Retenido", ref: "Referencia",
+    to: "Para", asset: "Activo", network: "Red", from: "Desde", opened: "Retenido", ref: "Referencia", why: "Motivo",
+    ABOVE_REVIEW_THRESHOLD: "Supera el monto que decides tú", ABOVE_DAILY_BUDGET: "Supera el presupuesto del día",
     approve: "Aprobar pago", reject: "Rechazar pago", approved: "Aprobado. El agente recibirá un allow cuando vuelva a preguntar.",
     rejected: "Rechazado. El agente recibirá un block cuando vuelva a preguntar.", gone: "Este pago ya fue decidido por otra vía.",
   } : {
@@ -189,7 +190,8 @@ footer { margin-top: 32px; color: var(--soft); font-size: 14.5px; }
     noToken: "The token is missing. Open the full address the evaluator printed when it started.",
     badToken: "That token does not work. The evaluator prints a new one every time it starts.",
     offline: "Could not reach the evaluator. Is it still running?",
-    to: "To", asset: "Asset", network: "Network", from: "From", opened: "Held", ref: "Reference",
+    to: "To", asset: "Asset", network: "Network", from: "From", opened: "Held", ref: "Reference", why: "Why",
+    ABOVE_REVIEW_THRESHOLD: "Above the amount you decide on", ABOVE_DAILY_BUDGET: "Above the day's budget",
     approve: "Approve payment", reject: "Reject payment", approved: "Approved. The agent gets an allow the next time it asks.",
     rejected: "Rejected. The agent gets a block the next time it asks.", gone: "This payment was already decided through another door.",
   };
@@ -220,7 +222,7 @@ footer { margin-top: 32px; color: var(--soft); font-size: 14.5px; }
     const li = el("li");
     li.append(el("p", units(review.amount.value, review.amount.decimals) + " " + T.to.toLowerCase() + " " + short(tail(review.payee)), "sum"));
     const dl = el("dl");
-    for (const [k, v] of [[T.to, review.payee], [T.asset, review.amount.asset], [T.network, review.rail.protocol + " / " + review.rail.network], [T.from, review.payer], [T.opened, new Date(review.openedAt).toLocaleString()], [T.ref, review.ref]]) {
+    for (const [k, v] of [...(review.reason ? [[T.why, T[review.reason] || review.reason]] : []), [T.to, review.payee], [T.asset, review.amount.asset], [T.network, review.rail.protocol + " / " + review.rail.network], [T.from, review.payer], [T.opened, new Date(review.openedAt).toLocaleString()], [T.ref, review.ref]]) {
       const row = el("div"); row.append(el("dt", k), el("dd", v)); dl.append(row);
     }
     const acts = el("div", undefined, "acts");

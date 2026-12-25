@@ -10,7 +10,8 @@ Inglés: [WRITE-AN-EVALUATOR.md](WRITE-AN-EVALUATOR.md).
 ## Primero corre el ejemplo
 
 [`examples/custom-evaluator`](../examples/custom-evaluator) es un revisor en un solo archivo, de
-unas cien líneas, con una regla que el revisor de referencia no tiene: un presupuesto diario.
+unas cien líneas, con una regla escrita a mano: un presupuesto diario. (El revisor de referencia
+tiene el suyo desde el 2026-12-25, con la decisión del dueño por sobre él.)
 
 ```bash
 pnpm install

@@ -5,6 +5,7 @@
 export { checkPayment, evaluatePayment, CheckError, type CheckErrorCode, type CheckInput, type CheckResult, type EvaluatorConfig } from "./check.ts";
 export { decide, fileReviews, memoryReviews, ReviewError, type Review, type ReviewErrorCode, type ReviewStatus, type ReviewStore } from "./reviews.ts";
 export { fileSpending, memorySpending, utcDay, type SpendStore } from "./spending.ts";
+export { fileAllowances, memoryAllowances, reconcile, stellarSettlementProbe, type Allowance, type AllowanceStore, type Reconciled, type SettlementConfig, type SettlementProbe } from "./settlement.ts";
 export { holdWebhook, newOwnerToken, ownerConsole, type HoldWebhookOptions, type OwnerConsoleOptions } from "./owner.ts";
 export { type Authorization, type StellarConfig } from "./stellar.ts";
 export { evaluate, parsePolicy, PolicyError, servesPayer, type AssetRule, type Outcome, type PaymentRequest, type Policy } from "./policy.ts";

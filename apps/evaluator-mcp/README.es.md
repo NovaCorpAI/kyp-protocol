@@ -141,7 +141,7 @@ Un archivo JSON. El `policyHash` del veredicto es el SHA-256 de su texto exacto.
 |---|---|
 | `payers` | Cuentas por las que responde este revisor |
 | `rails` | Pares `{ protocol, network }` permitidos |
-| `assets` | Por activo: `decimals`, `cap` (máximo por pago), `reviewAbove` opcional (sobre ese monto decide una persona) y `dailyBudget` opcional (máximo por pagador en un día UTC, desde la versión 0.0.3) |
+| `assets` | Por activo: `decimals`, `cap` (máximo por pago), `reviewAbove` opcional (sobre ese monto decide una persona) y `dailyBudget` opcional (máximo por pagador en un día UTC antes de preguntarle al dueño, desde la versión 0.0.3) |
 | `payees` | Lista opcional de cuentas a las que se puede pagar |
 
 Los montos son enteros escritos como texto. Un campo que el revisor no conoce es un error, no algo
@@ -149,32 +149,45 @@ que ignora: una regla ignorada sería una regla que nadie hace cumplir.
 
 | Resultado | Cuándo |
 |---|---|
-| `block` | Riel, activo o destinatario no permitido; monto sobre el tope; el total del día pasaría `dailyBudget`; el pago difiere de la oferta con que llegó, o la oferta no se pudo leer; la autorización no coincide con el pago |
-| `hold` (`route: "human"`) | Monto sobre `reviewAbove` y dentro del tope |
+| `block` | Riel, activo o destinatario no permitido; monto sobre el tope; el pago difiere de la oferta con que llegó, o la oferta no se pudo leer; la autorización no coincide con el pago |
+| `hold` (`route: "human"`) | Monto sobre `reviewAbove` y dentro del tope; o el total del día pasaría `dailyBudget` |
 | `allow` | Todo lo demás |
 
 ### El presupuesto diario
 
 `dailyBudget` es lo máximo que el revisor le permite a un pagador, en un activo, en un día
-calendario UTC. No puede ser menor que `cap`.
+calendario UTC sin preguntarle a nadie. No puede ser menor que `cap`.
 
-- **Qué cuenta.** Los veredictos `allow` que este revisor firmó ese día. Cuenta lo que permitió,
-  no lo que se liquidó: un pago permitido que el agente nunca hizo igual ocupa su parte. Eso se
-  equivoca a favor del dueño.
-- **Pagos retenidos.** Un pago retenido no reserva nada. Un pago que ya no cabe en el día se
-  bloquea (`ABOVE_DAILY_BUDGET`) en vez de retenerse, y uno aprobado se revisa de nuevo cuando el
-  agente vuelve por él: la aprobación del dueño no levanta el presupuesto, y sigue disponible.
+- **Sobre ese monto decide el dueño.** Un pago que ya no cabe en el día recibe un `hold`
+  (`ABOVE_DAILY_BUDGET`), igual que uno sobre `reviewAbove`. Si el dueño aprueba, ese pago pasa
+  por sobre el presupuesto y se cuenta; si rechaza, queda bloqueado. La revisión guarda por qué
+  se retuvo, y la página del dueño y el webhook lo muestran.
+- **Qué cuenta.** Los veredictos `allow` que este revisor firmó ese día. Un pago retenido no
+  reserva nada.
+- **Lo que se permitió y nunca se pagó vuelve.** Con `KYP_SETTLEMENT_RPC_URL` apuntando a un
+  servidor RPC de Stellar, cuando un veredicto venció y ya no se puede usar, el revisor busca en
+  el libro contable la transferencia que lo pagó: de ese pagador a ese destinatario, por ese
+  monto, dentro de la vida del veredicto. Si la encuentra, el monto sigue contado, y esa
+  transferencia no puede pagar un segundo permiso. Si no, el monto vuelve al presupuesto del día.
+  Mientras el veredicto es válido, y siempre que no se pueda consultar el libro contable, el
+  monto cuenta: toda duda se resuelve a favor del dueño. Sin esa variable, un pago permitido
+  ocupa su parte del día, se haya pagado o no. La consulta lee contratos de tokens de Stellar
+  (`stellar:<red>/sep41:<contrato>`) y nada más.
 - **Dónde vive la cuenta.** En memoria por defecto, así que parte de cero cuando el proceso se
-  reinicia. Con `KYP_SPENDING_FILE` se guarda en un archivo y sobrevive a los reinicios.
-- **Quién lo hace cumplir.** Este revisor, y nada en la cadena. El contrato de política de la
-  cuenta inteligente hace cumplir el tope de un pago; un agente que pudiera obtener veredictos de
-  otro revisor en el que la cuenta confía no quedaría atado a esta cuenta.
+  reinicia. Con `KYP_SPENDING_FILE` se guarda en un archivo y sobrevive a los reinicios; los
+  permisos que esperan ser consultados quedan al lado, en `<ese archivo>.allowances.json`.
+- **Quién lo hace cumplir.** Este revisor. La red puede guardar un techo propio: una regla de la
+  cuenta inteligente que lleva [`kyp-daily-limit`](../../contracts/kyp-daily-limit/src/lib.rs)
+  junto a la política de KYP rechaza cualquier transferencia que pase lo que el dueño fijó para
+  un día móvil, diga lo que diga el veredicto, y solo la llave del dueño lo cambia. Ese contrato
+  está solo en testnet. Fija aquí un presupuesto igual o menor que ese techo: en el presupuesto
+  se le pregunta al dueño, en el techo no se le pregunta a nadie.
 
 ## Lo que no hace
 
 - Solo nivel 0. No verifica quién es el que cobra (nivel 1) ni juzga si el pago sirve a la tarea
   (nivel 2). De `context` solo se registra su hash.
-- Un solo período, el día UTC, y sin límites de velocidad. El presupuesto diario no se hace cumplir en la cadena.
+- Un solo período, el día UTC, y sin límites de velocidad. El presupuesto es de este revisor; el techo que guarda la red es un contrato aparte, solo en testnet.
 - No le avisa al dueño que hay un pago esperando ni tiene una página para decidir: el dueño corre
   un comando. Las revisiones viven en un archivo JSON, lo que sirve para un solo proceso revisor.
 - Lee ofertas x402 y ofertas de cobro MPP en Stellar (el `request` del desafío), estas últimas desde la versión 0.0.2. Una oferta en cualquier otro formato hace fallar `offer.match`.
@@ -186,7 +199,7 @@ calendario UTC. No puede ser menor que `cap`.
 
 ## Pruebas
 
-`pnpm test`: 71 pruebas, 20 de ellas sobre el presupuesto diario. La política sola, la herramienta llamada desde un cliente MCP con cada
+`pnpm test`: 94 pruebas, 25 de ellas sobre el presupuesto diario y 18 sobre devolver lo que nunca se pagó. La política sola, la herramienta llamada desde un cliente MCP con cada
 veredicto comprobado por `verifyVerdict`, el camino de la autorización (qué se firma, y cada forma
 en que una autorización se rechaza) y los pagos retenidos: aprobado, rechazado, usado dos veces,
 usado para otro pago, vencido, y dos preguntas que llegan juntas.

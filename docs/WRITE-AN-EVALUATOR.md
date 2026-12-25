@@ -10,7 +10,8 @@ Spanish: [WRITE-AN-EVALUATOR.es.md](WRITE-AN-EVALUATOR.es.md).
 ## Run the example first
 
 [`examples/custom-evaluator`](../examples/custom-evaluator) is an evaluator in one file, about a
-hundred lines, with a rule the reference evaluator does not have: a daily budget.
+hundred lines, with one rule written by hand: a daily budget. (The reference evaluator has
+its own since 2026-12-25, with the owner's decision above it.)
 
 ```bash
 pnpm install
