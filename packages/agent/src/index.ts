@@ -292,3 +292,5 @@ export function x402Payment(input: {
 export function withVerdict<P extends object>(payload: P & { extensions?: Record<string, unknown> }, verdict: Verdict): P & { extensions: Record<string, unknown> } {
   return { ...payload, extensions: { ...payload.extensions, kyp: kypVerdictExtension(verdict) } };
 }
+
+export { kypX402Fetch, KypPaymentRefused, type KypX402FetchOptions, type X402RefusalCode } from "./x402-fetch.ts";

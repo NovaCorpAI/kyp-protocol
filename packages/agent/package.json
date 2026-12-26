@@ -1,6 +1,6 @@
 {
   "name": "kyp-agent",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "KYP for the paying side: ask the owner's evaluator before a payment, verify the verdict, and pay only when it allows.",
   "license": "Apache-2.0",
   "author": "NovaCorpAI SpA",

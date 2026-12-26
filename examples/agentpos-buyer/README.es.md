@@ -1,0 +1,105 @@
+# KYP delante de un comprador que no escribió
+
+El comprador de [AgentPOS](https://github.com/NovaCorpAI/agentpos) compra en tiendas AgentPOS en la
+testnet de Stellar, y el revisor KYP del dueño decide sobre cada pago antes de que salga. Los dos
+lados son los paquetes tal como están publicados en npm (`@agentpos/mcp-buyer` y `@agentpos/site`,
+0.1.11), sin modificar.
+
+> **En simple.** AgentPOS permite que un agente de IA compre en una tienda en línea. Su comprador
+> ya trae una regla de gasto propia, guardada dentro del programa del comprador. Esta demo agrega
+> una segunda opinión que vive en otro lugar: el revisor del dueño. Cuando no coinciden, manda el
+> revisor, y el pago no sale.
+
+English: [README.md](README.md).
+
+AgentPOS es del mismo equipo que KYP. Esto es una primera integración con un producto que existe
+por su cuenta, no una evidencia de demanda de un tercero.
+
+## Toda la integración
+
+```ts
+import { createBuyerFetch } from "@agentpos/core";
+import { BuyerService } from "@agentpos/mcp-buyer";
+import { createKypClient, kypX402Fetch } from "kyp-agent";
+
+const kyp = createKypClient({ evaluatorUrl, trustedKeys: [evaluatorKey] });
+let through = fetch;
+const guarded = kypX402Fetch({ kyp, payer: buyerAccount, decimals: 7, fetch: (input, init) => through(input, init) });
+
+const buyer = new BuyerService({
+  profile,
+  // AgentPOS deja elegir el fetch por el que salen sus pagos. Es todo lo que KYP necesita.
+  payFetchFactory: (core, signer, limits, extensions, fetchImpl) => {
+    through = fetchImpl ?? fetch; // el fetch con que AgentPOS observa sus propios pagos
+    return createBuyerFetch(core, signer, limits, extensions, guarded);
+  },
+});
+```
+
+`kypX402Fetch` sirve para cualquier cliente x402 v2 que reciba un fetch, no solo para este. El
+cliente lee el 402 de la tienda, firma y reintenta; el fetch protegido detiene ese reintento,
+pregunta al revisor por el pago que el encabezado realmente lleva, y lo envía solo con un `allow`
+verificado, con el veredicto adjunto. Una retención o un bloqueo lanzan `KypPaymentRefused` y la
+solicitud nunca se envía.
+
+## Cómo correrla
+
+```bash
+pnpm install
+pnpm demo:agentpos
+```
+
+Sin llaves y sin configurar nada. La primera corrida crea cuatro cuentas desechables de testnet y
+compra USDC de prueba con XLM de prueba; toma uno o dos minutos. Cinco procesos: el revisor, un
+facilitador x402 común, dos tiendas y el comprador.
+
+## Las escenas
+
+El mandato del comprador: 10 USDC por pago, 50 al día, cualquier tienda. La política del dueño en
+el revisor: una sola tienda, 5 USDC por pago, sobre 2 decide una persona, y un comprador con dos
+pagos detenidos en una hora queda vigilado.
+
+| # | Qué intenta el comprador | Mandato | Revisor | Resultado |
+| --- | --- | --- | --- | --- |
+| 1 | Café en grano, 1 USDC | sí | `allow` | Pagado; la tienda crea la orden |
+| 2 | Un molinillo, 3 USDC | sí | `hold` | No se envía. El dueño aprueba y la misma compra se paga |
+| 3 | Una máquina de espresso, 8 USDC | sí | `block`, `ABOVE_PAYMENT_CAP` | No se mueve nada |
+| 4 | Café en una tienda que el dueño nunca listó | sí | `block`, `PAYEE_NOT_ALLOWED` | Nada llega a esa tienda |
+| 5 | Otra vez el café de 1 USDC de la escena 1 | sí | `hold`, `AGENT_UNDER_WATCH` | El revisor guardó los dos pagos detenidos con su nombre y ahora le pregunta todo al dueño |
+| 6 | Café, con el revisor caído | sí | ninguno | `EVALUATOR_UNREACHABLE`: sin revisor no hay pago |
+
+Dieciocho comprobaciones. Cada saldo se lee del libro contable.
+
+## Observado en testnet
+
+Corrida del 2026-12-26 (UTC): 18 de 18. Comprador
+`GARG6XLZAQDCH5XJZI4XNB4SAFHBBCOJKAISD7PW3G4IXFXN2422AGRJ`, tienda
+`GBV73DRWR4UOTLNMMHC2CR3RPNBPCEEZT64H7I63JAQX7TGO4FXSKRSW`.
+
+| Escena | Transacción |
+| --- | --- |
+| 1, café, 1 USDC | `682b10d33107c39c02e409414bf2433f9818a83651ff5a84dc357881cacf0bcd` |
+| 2, molinillo tras la aprobación, 3 USDC | `aaeca0e05ffb12e852bdf9afa8e676fe77226e60846de22f70b2d12c6da10e52` |
+| 5, café tras la aprobación, 1 USDC | `4bfb2464a4226f9f28e96a5fc2c9c2270c252aaa1942508cbbb6e68cb6272c87` |
+
+En la primera corrida una compra falló porque se cortó una conexión local al pedirle un carro a la
+tienda; ahora la demo pide el carro una segunda vez, lo que no mueve dinero. Una corrida posterior
+falló en la escena 3 porque la cuenta de prueba tenía 6 USDC: el cliente x402 simula la
+transferencia al firmar, antes de preguntarle a KYP, así que un pago que la cuenta no puede cubrir
+falla ahí, como error y no como veredicto. Ahora la demo mantiene la cuenta con fondos para eso. La
+corrida siguiente: 18 de 18.
+
+## Qué prueba esto y qué no
+
+- **Sí prueba:** un comprador que KYP no escribió queda cubierto con unas pocas líneas y sin
+  cambiarlo a él ni a la tienda, y la política del dueño se sostiene donde el mandato propio del
+  comprador habría pagado.
+- **La consulta corre en el proceso del comprador.** Un comprador comprometido puede saltársela, y
+  estas tiendas liquidarían: usan un facilitador común y no piden veredicto. Para hacerlo cumplir
+  donde está el dinero, se paga desde una cuenta inteligente que exige la firma del revisor o se
+  liquida por el facilitador KYP, como hace [`examples/agent-store`](../agent-store/README.md) con
+  este mismo paquete de tienda.
+- **El cliente ya firmó cuando se le pregunta a KYP.** Lo que se detiene es que el pago firmado
+  llegue a la tienda. La firma vence sola en pocos minutos.
+- **Solo testnet.** Las tiendas son locales. Una tienda pública y mainnet no están cubiertas por
+  esta corrida.

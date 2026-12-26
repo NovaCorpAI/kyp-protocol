@@ -43,6 +43,33 @@ if (result.outcome === "blocked") report(result.code); // nothing was paid
 `pay` is never called on a hold or a block. If `pay` throws, the outcome is `blocked` with code
 `PAY_FAILED`: nothing is reported as paid that did not return.
 
+## One line in a client you did not write
+
+Most x402 clients take the fetch they send through. Give them this one and no payment leaves
+without the evaluator's `allow`:
+
+```ts
+import { wrapFetchWithPayment } from "@x402/fetch";
+import { createKypClient, kypX402Fetch, KypPaymentRefused } from "kyp-agent";
+
+const kyp = createKypClient({ evaluatorUrl, trustedKeys: [evaluatorKey] });
+const pay = wrapFetchWithPayment(kypX402Fetch({ kyp, payer: myAccount, decimals: 7 }), x402client);
+
+try {
+  await pay("https://store.example/checkout", { method: "POST" });
+} catch (error) {
+  if (error instanceof KypPaymentRefused) report(error.decision, error.code); // "hold" or "block": the payment was not sent
+}
+```
+
+The client reads the 402, signs and retries. `kypX402Fetch` stops that retry, asks the evaluator
+about the payment the `PAYMENT-SIGNATURE` header really carries, and sends it only with a verified
+`allow`, with the verdict attached. After a hold, paying the same thing again asks what the owner
+decided; the fetch remembers the reference, or takes it from `reviewFor`. It fails closed: a
+header it cannot read, an x402 v1 payment, or no evaluator, and nothing is sent.
+[`examples/agentpos-buyer`](../../examples/agentpos-buyer) puts it in front of the AgentPOS buyer,
+unmodified, on testnet.
+
 ## Five minute start
 
 You need an evaluator. One terminal:
@@ -73,12 +100,13 @@ node quickstart.ts http://127.0.0.1:4810/mcp <public key> <payer> <payee>
 | `client.check(payment)` | Calls `kyp_check_payment`, then runs the verification of the specification (section 6) against the payment you described. Returns `allow`, `hold` or `block`; never throws for a refusal |
 | `payWithKyp(client, payment, pay)` | `check`, then your `pay` only on `allow` |
 | `x402Payment({ payer, accepted, decimals })` | Describes an x402 requirement with CAIP ids and binds the verdict to the store's exact offer. Decimals are never guessed |
+| `kypX402Fetch({ kyp, payer, decimals, fetch? })` | A fetch for any x402 v2 client: requests with no payment pass through, a signed payment leaves only with a verified `allow`. Throws `KypPaymentRefused` (`decision`, `code`, `review`, `hint`) otherwise |
 | `withVerdict(payload, verdict)` | Puts the verdict under `extensions.kyp` of an x402 payload, where a KYP facilitator reads it |
 
 A block carries one of: the evaluator's failed check (`ABOVE_PAYMENT_CAP`, `PAYEE_NOT_ALLOWED`…), a
 verification error (`KYP_UNTRUSTED_EVALUATOR`, `KYP_PAYMENT_MISMATCH`, `KYP_EXPIRED`…), or
 `EVALUATOR_UNREACHABLE`, `EVALUATOR_TIMEOUT`, `EVALUATOR_ANSWER_UNREADABLE`, `NO_VERDICT`,
-`PAY_FAILED`.
+`PAY_FAILED`. `kypX402Fetch` adds `X402_PAYMENT_UNREADABLE` and `X402_VERSION_UNSUPPORTED`.
 
 ## Stellar smart accounts
 
@@ -94,6 +122,8 @@ does this on testnet; its wallet is built on this package.
 - **It protects an honest wallet from a fooled model.** The check runs in the wallet's process. A
   process that is itself compromised can skip it; that case is covered where the money is, by an
   account or a facilitator that refuses a payment with no verdict. Use both.
+- **`kypX402Fetch` is asked after the client signed.** What it stops is the signed payment reaching
+  the store. The signature expires on its own; until then it exists in the client's memory.
 - **Run the evaluator where the agent cannot reach its key**, over HTTP. Over stdio the agent's
   host starts the evaluator and can read the key.
 - **Availability.** If the evaluator is down, payments stop. That is the intended failure.
@@ -102,7 +132,7 @@ does this on testnet; its wallet is built on this package.
 
 ## Tests
 
-`pnpm --filter kyp-agent test`: 75 tests against the real evaluator and against evaluators that
+`pnpm --filter kyp-agent test`: 108 tests (33 on `kypX402Fetch`) against the real evaluator and against evaluators that
 are absent, broken or lying (wrong key, verdict for another amount, payee or offer, edited body,
 forged signature, expired, a hold labelled as allow), over memory and over HTTP.
 

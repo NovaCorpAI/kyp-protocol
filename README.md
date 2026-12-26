@@ -36,6 +36,7 @@ pnpm install       # about a minute
 pnpm demo          # the protocol on Stellar testnet: 10 of 10 steps
 pnpm demo:agent    # an agent shops, is fooled, is watched and is stopped: 21 of 21 checks
 pnpm demo:mpp      # the same verdict over a second rail, MPP: 18 of 18 checks
+pnpm demo:agentpos # KYP in front of a buyer it did not write, AgentPOS: 18 of 18 checks
 ```
 
 Node 22.18 or newer and pnpm. No keys, no accounts and nothing to configure: the demos create
@@ -118,7 +119,7 @@ at v0 and will change.
 | Specification v0 (`spec/kyp-v0.md`) | Draft |
 | Conformance vectors (`vectors/`) | 35 cases, passed by two implementations, which CI also compares on 5,000 random verdicts |
 | TypeScript verifier and issuer (`packages/kyp`) | 96 tests, including every vector |
-| The paying side (`packages/agent`) | `kyp-agent`: asks, verifies and pays only on a verified allow; 75 tests |
+| The paying side (`packages/agent`) | `kyp-agent`: asks, verifies and pays only on a verified allow, and a fetch that guards any x402 client; 108 tests |
 | Soroban policy contract (`contracts/kyp-policy`) | 28 unit tests; deployed on testnet and mainnet |
 | Daily ceiling contract (`contracts/kyp-daily-limit`) | OpenZeppelin's spending limit policy without the event x402 facilitators refuse; 26 unit tests; on testnet only |
 | KYP facilitator (`apps/facilitator`) | x402 service (`/verify`, `/settle`, `/supported`); 37 tests; settled on testnet and mainnet |
@@ -186,6 +187,7 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | 12-24 | `kyp-verify` 0.0.1 on PyPI | `implementations/python` |
 | 12-25 | A daily budget in the evaluator: above it the owner decides, and what was allowed and never paid goes back to it. A ceiling per day the network enforces, as a second policy contract, on testnet. The demos say so when the network makes them wait. `kyp-evaluator` 0.0.3 on npm | `apps/evaluator-mcp`, `contracts/kyp-daily-limit`, `examples/` |
 | 12-25 | The evaluator remembers: ten named incidents with their evidence, a posture rule in the policy (watched, then stopped, resumed by the owner), labels and policy changes the owner applies. Rules, not a model. `kyp-evaluator` 0.0.4 on npm | `apps/evaluator-mcp`, `examples/agent-mcp` |
+| 12-26 | A fetch that guards any x402 client (`kypX402Fetch`): no signed payment leaves without a verified allow. With it, the published AgentPOS buyer shops at AgentPOS stores on testnet, unmodified, under the owner's policy: 18 of 18 checks | `packages/agent`, `examples/agentpos-buyer` |
 
 ## What comes next
 
@@ -298,6 +300,17 @@ charge method) and an agent that pays it. Seven scenes, eighteen checks: allowed
 approved by the owner, blocked, three ways of paying around KYP, the day's budget, what was
 allowed and never paid, read from the ledger, and the evaluator down. See
 [`examples/mpp-charge`](examples/mpp-charge/README.md).
+
+A fourth one puts KYP in front of a buyer it did not write:
+
+```bash
+pnpm demo:agentpos         # no model and no keys
+```
+
+The AgentPOS buyer and two AgentPOS stores, as published on npm and unmodified. The buyer has a
+mandate of its own that allows more than the owner's policy; the evaluator holds, blocks and
+watches where that mandate would have paid. Six scenes, eighteen checks. AgentPOS is built by the
+same team. See [`examples/agentpos-buyer`](examples/agentpos-buyer/README.md).
 
 A note on testnet fees. On 2026-12-22 Stellar testnet's contract state passed its target size
 (7.26 GB against 7.0 GB), and from that point the network multiplies the rent of every new entry.

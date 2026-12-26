@@ -1,0 +1,26 @@
+{
+  "name": "kyp-agentpos-buyer-demo",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "demo": "node run.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@agentpos/core": "0.1.11",
+    "@agentpos/mcp-buyer": "0.1.11",
+    "@agentpos/site": "0.1.11",
+    "@kyp/facilitator": "workspace:*",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "@x402/core": "^2.33.0",
+    "@x402/stellar": "^2.33.0",
+    "kyp-agent": "workspace:*",
+    "kyp-evaluator": "workspace:*",
+    "kyp-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3"
+  }
+}

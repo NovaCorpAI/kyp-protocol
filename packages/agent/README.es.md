@@ -43,6 +43,33 @@ if (result.outcome === "blocked") report(result.code); // no se pagó nada
 `pay` nunca se llama ante una retención o un bloqueo. Si `pay` falla, el resultado es `blocked` con
 código `PAY_FAILED`: no se informa como pagado nada que no haya vuelto.
 
+## Una línea en un cliente que no escribiste
+
+La mayoría de los clientes x402 reciben el fetch por el que envían. Con este, ningún pago sale sin
+el `allow` del revisor:
+
+```ts
+import { wrapFetchWithPayment } from "@x402/fetch";
+import { createKypClient, kypX402Fetch, KypPaymentRefused } from "kyp-agent";
+
+const kyp = createKypClient({ evaluatorUrl, trustedKeys: [evaluatorKey] });
+const pay = wrapFetchWithPayment(kypX402Fetch({ kyp, payer: myAccount, decimals: 7 }), x402client);
+
+try {
+  await pay("https://store.example/checkout", { method: "POST" });
+} catch (error) {
+  if (error instanceof KypPaymentRefused) report(error.decision, error.code); // "hold" o "block": el pago no se envió
+}
+```
+
+El cliente lee el 402, firma y reintenta. `kypX402Fetch` detiene ese reintento, pregunta al revisor
+por el pago que el encabezado `PAYMENT-SIGNATURE` realmente lleva, y lo envía solo con un `allow`
+verificado, con el veredicto adjunto. Tras una retención, pagar lo mismo otra vez pregunta qué
+decidió el dueño; el fetch recuerda la referencia, o la toma de `reviewFor`. Falla cerrado: un
+encabezado que no puede leer, un pago x402 v1 o un revisor ausente, y no se envía nada.
+[`examples/agentpos-buyer`](../../examples/agentpos-buyer/README.es.md) lo pone delante del
+comprador de AgentPOS, sin modificarlo, en testnet.
+
 ## Partir en cinco minutos
 
 Hace falta un revisor. En una terminal:
@@ -76,7 +103,7 @@ para 8.
 
 ## Pruebas
 
-`pnpm --filter kyp-agent test`: 75 pruebas contra el revisor real y contra revisores ausentes,
+`pnpm --filter kyp-agent test`: 108 pruebas (33 sobre `kypX402Fetch`) contra el revisor real y contra revisores ausentes,
 rotos o que mienten, en memoria y por HTTP.
 
 Licencia: Apache-2.0.

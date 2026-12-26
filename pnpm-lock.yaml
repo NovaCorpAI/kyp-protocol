@@ -201,6 +201,46 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  examples/agentpos-buyer:
+    dependencies:
+      '@agentpos/core':
+        specifier: 0.1.11
+        version: 0.1.11(debug@4.4.3)
+      '@agentpos/mcp-buyer':
+        specifier: 0.1.11
+        version: 0.1.11(@cfworker/json-schema@4.1.9)(debug@4.4.3)
+      '@agentpos/site':
+        specifier: 0.1.11
+        version: 0.1.11(@cfworker/json-schema@4.1.9)(debug@4.4.3)(typescript@5.9.3)
+      '@kyp/facilitator':
+        specifier: workspace:*
+        version: link:../../apps/facilitator
+      '@stellar/stellar-sdk':
+        specifier: ^17.5.0
+        version: 17.5.0(debug@4.4.3)
+      '@x402/core':
+        specifier: ^2.33.0
+        version: 2.33.0
+      '@x402/stellar':
+        specifier: ^2.33.0
+        version: 2.33.0(debug@4.4.3)
+      kyp-agent:
+        specifier: workspace:*
+        version: link:../../packages/agent
+      kyp-evaluator:
+        specifier: workspace:*
+        version: link:../../apps/evaluator-mcp
+      kyp-protocol:
+        specifier: workspace:*
+        version: link:../../packages/kyp
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   examples/custom-evaluator:
     dependencies:
       '@modelcontextprotocol/sdk':
@@ -414,6 +454,11 @@ packages:
   '@agentpos/identity@0.1.11':
     resolution: {integrity: sha512-cGYN3X9F2d+UBLNDDU51YQrRBxGOa6nVl6JftdoC2YVJs3/aX+hd+EmbqKjoAHsopxW/GC1F5jgs0JSVfelHCQ==}
     engines: {node: '>=22.5'}
+
+  '@agentpos/mcp-buyer@0.1.11':
+    resolution: {integrity: sha512-suAmU5Hb0OToVice0gJP7neM00z+Au+Bo/sMkyk0KCZy5oDM2XP06lcvh531cnMd1IuekBJrkijJV893miproA==}
+    engines: {node: '>=22.5'}
+    hasBin: true
 
   '@agentpos/measure@0.1.11':
     resolution: {integrity: sha512-jo/AJjfJvXNMG8Jjfrsgp73ckG6lkt3eHOgtxJt2f9IbdNph9f2vuXyOzXVgNyHxgPOenBOyG3WThFXdtETvgg==}
@@ -1990,6 +2035,22 @@ snapshots:
       '@stellar/stellar-sdk': 16.4.1(debug@4.4.3)
       zod: 4.6.7
     transitivePeerDependencies:
+      - debug
+      - supports-color
+
+  '@agentpos/mcp-buyer@0.1.11(@cfworker/json-schema@4.1.9)(debug@4.4.3)':
+    dependencies:
+      '@agentpos/core': 0.1.11(debug@4.4.3)
+      '@agentpos/identity': 0.1.11(debug@4.4.3)
+      '@agentpos/stellar8004': 0.1.11(debug@4.4.3)
+      '@clack/prompts': 1.9.0
+      '@modelcontextprotocol/sdk': 1.32.2(@cfworker/json-schema@4.1.9)(zod@4.6.7)
+      '@stellar/stellar-sdk': 16.4.1(debug@4.4.3)
+      commander: 15.1.0
+      picocolors: 1.1.1
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@cfworker/json-schema'
       - debug
       - supports-color
 

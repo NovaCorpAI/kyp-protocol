@@ -19,7 +19,7 @@ continues from `examples/testnet-probe/.state.demo.json`.
 
 ```bash
 pnpm typecheck
-pnpm test                  # 569 tests, no network
+pnpm test                  # 602 tests, no network
 pnpm conformance           # the vectors against the reference verifier; --cmd "<command>" for another one
 pnpm conformance:python    # the same vectors against implementations/python (Python 3 + cryptography)
 cargo test -p kyp-policy -p kyp-daily-limit   # needs Rust; on Windows: cargo +stable-x86_64-pc-windows-msvc
@@ -37,6 +37,7 @@ cargo test -p kyp-policy -p kyp-daily-limit   # needs Rust; on Windows: cargo +s
 | `apps/facilitator` | x402 facilitator that settles only payments carrying a valid verdict |
 | `apps/evaluator-mcp` | Evaluator as an MCP server, tool `kyp_check_payment`; co-signs smart account transfers; holds the owner resolves with `approve` and `reject`, or from a page on 127.0.0.1 |
 | `examples/agent-mcp` | An agent's wallet, two stores and that evaluator: `pnpm demo:agent` |
+| `examples/agentpos-buyer` | The published AgentPOS buyer behind `kypX402Fetch`: `pnpm demo:agentpos` |
 | `apps/fystack-gate`, `apps/fystack-approver` | KYP in front of a Fystack custody wallet |
 | `apps/site` | Public site, owner console with a passkey, live test bench |
 | `examples/` | Testnet probe, multi-process store demo, passkey owner, Fystack agent |

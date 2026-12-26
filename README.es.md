@@ -37,6 +37,7 @@ pnpm install       # cerca de un minuto
 pnpm demo          # el protocolo en la testnet de Stellar: 10 de 10 pasos
 pnpm demo:agent    # un agente compra, lo engañan, lo vigilan y lo detienen: 21 de 21 comprobaciones
 pnpm demo:mpp      # el mismo veredicto por un segundo riel, MPP: 18 de 18 comprobaciones
+pnpm demo:agentpos # KYP delante de un comprador que no escribió, AgentPOS: 18 de 18 comprobaciones
 ```
 
 Node 22.18 o posterior y pnpm. Sin llaves, sin cuentas y sin configurar nada: las demos crean
@@ -120,7 +121,7 @@ especificación está en v0 y va a cambiar.
 | Especificación v0 (`spec/kyp-v0.md`) | Borrador |
 | Vectores de conformidad (`vectors/`) | 35 casos, que pasan dos implementaciones, comparadas además por CI con 5.000 veredictos al azar |
 | Verificador y emisor en TypeScript (`packages/kyp`) | 96 pruebas, incluidos todos los vectores |
-| El lado que paga (`packages/agent`) | `kyp-agent`: pregunta, verifica y paga solo con un allow verificado; 75 pruebas |
+| El lado que paga (`packages/agent`) | `kyp-agent`: pregunta, verifica y paga solo con un allow verificado, y un fetch que protege cualquier cliente x402; 108 pruebas |
 | Contrato de política Soroban (`contracts/kyp-policy`) | 28 pruebas unitarias; desplegado en testnet y mainnet |
 | Contrato del techo diario (`contracts/kyp-daily-limit`) | La política de límite de gasto de OpenZeppelin sin el evento que los facilitadores x402 rechazan; 26 pruebas unitarias; solo en testnet |
 | Facilitador KYP (`apps/facilitator`) | Servicio x402 (`/verify`, `/settle`, `/supported`); 37 pruebas; liquidó en testnet y mainnet |
@@ -192,6 +193,7 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-24 | `kyp-verify` 0.0.1 en PyPI | `implementations/python` |
 | 12-25 | Presupuesto diario en el revisor: sobre él decide el dueño, y lo que se permitió y nunca se pagó vuelve a él. Un techo por día que hace cumplir la red, como segundo contrato de política, en testnet. Las demos avisan cuando la red las hace esperar. `kyp-evaluator` 0.0.3 en npm | `apps/evaluator-mcp`, `contracts/kyp-daily-limit`, `examples/` |
 | 12-25 | El revisor recuerda: diez incidencias con nombre y evidencia, una regla de postura en la política (vigilado, luego detenido, reanudado por el dueño), etiquetas y cambios de política que aplica el dueño. Reglas, no un modelo. `kyp-evaluator` 0.0.4 en npm | `apps/evaluator-mcp`, `examples/agent-mcp` |
+| 12-26 | Un fetch que protege cualquier cliente x402 (`kypX402Fetch`): ningún pago firmado sale sin un allow verificado. Con él, el comprador publicado de AgentPOS compra en tiendas AgentPOS en testnet, sin modificarlo, bajo la política del dueño: 18 de 18 comprobaciones | `packages/agent`, `examples/agentpos-buyer` |
 
 ## Lo que viene
 
@@ -306,6 +308,17 @@ Stellar) y un agente que le paga. Siete escenas, dieciocho comprobaciones: permi
 luego aprobado por el dueño, bloqueado, tres formas de pagar esquivando a KYP, el presupuesto
 del día, lo que se permitió y nunca se pagó, leído del libro contable, y el revisor caído. Ver [`examples/mpp-charge`](examples/mpp-charge/README.es.md). `kyp-mpp` y el revisor
 que lee ofertas MPP (`kyp-evaluator` 0.0.2) están en npm desde el 2026-12-24.
+
+Un cuarto pone a KYP delante de un comprador que no escribió:
+
+```bash
+pnpm demo:agentpos         # sin modelo y sin llaves
+```
+
+El comprador de AgentPOS y dos tiendas AgentPOS, tal como están en npm y sin modificar. El
+comprador trae un mandato propio que permite más que la política del dueño; el revisor retiene,
+bloquea y vigila donde ese mandato habría pagado. Seis escenas, dieciocho comprobaciones. AgentPOS
+es del mismo equipo. Ver [`examples/agentpos-buyer`](examples/agentpos-buyer/README.es.md).
 
 Una nota sobre las comisiones de testnet. El 2026-12-22 el estado de contratos de la testnet de
 Stellar pasó su tamaño objetivo (7,26 GB contra 7,0 GB), y desde ese punto la red multiplica el
