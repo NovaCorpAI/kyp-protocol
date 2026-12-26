@@ -89,6 +89,64 @@ transferencia al firmar, antes de preguntarle a KYP, así que un pago que la cue
 falla ahí, como error y no como veredicto. Ahora la demo mantiene la cuenta con fondos para eso. La
 corrida siguiente: 18 de 18.
 
+## Contra una tienda pública
+
+`public.ts` corre la misma integración contra una tienda AgentPOS en internet, en la red en que
+esa tienda liquida. Levanta un revisor con una política para esa sola corrida: la cuenta que paga,
+la billetera de la tienda, 5 USDC por pago como máximo y una persona sobre 1,5.
+
+```bash
+cd examples/agentpos-buyer
+node public.ts --store https://demo.agentposhq.com --payer <dirección G...> --dry-run
+```
+
+La corrida de prueba le pregunta a la tienda cuánto cobra y al revisor qué decidiría. No firma
+nada, no necesita llave y no mueve dinero. Contra la tienda demo de AgentPOS, que liquida en
+**mainnet**, el 2026-12-26:
+
+```
+store     AgentPOS Demo Store, https://demo.agentposhq.com, settles on stellar:pubnet
+allow     1 USDC, Apoya AgentPOS
+hold      2 USDC, Guia de campo AgentPOS (digital): ABOVE_REVIEW_THRESHOLD
+allow     1 USDC, Pack de stickers AgentPOS (digital)
+```
+
+Para comprar un artículo de verdad, el dueño de la cuenta lo corre en su propia terminal:
+
+```bash
+export KYP_BUYER_SECRET=...                       # la llave secreta de la cuenta que paga; no se pega en ningún otro lugar
+export KYP_RPC_URL=https://mainnet.sorobanrpc.com # cualquier RPC de Soroban para mainnet
+node public.ts --store https://demo.agentposhq.com --item apoya-agentpos-ap-support --mainnet
+```
+
+Antes de hacerlo, en mainnet:
+
+- **Gasta USDC reales.** Sin `--mainnet` se niega a partir, y nunca paga más de 5 USDC, pida lo
+  que pida la tienda. El artículo más barato de la tienda demo cuesta 1 USDC.
+- **La cuenta que paga** necesita una línea de confianza de USDC y el precio en USDC. La comisión
+  de red la paga el facilitador de la tienda. No puede ser la billetera de la propia tienda.
+- **La llave se queda en tu terminal.** El programa la lee del entorno, se la entrega al firmante
+  de AgentPOS y no la pasa al proceso del revisor.
+- **Nada de esto está auditado.** El protocolo es un borrador v0; trata el monto como dinero que
+  puedes perder.
+- **¿Tu billetera no exporta la llave?** `node wallet.ts new` crea una cuenta pagadora en tu
+  computador y guarda su llave en un archivo que git ignora; le envías 3 XLM, corres
+  `node wallet.ts trust --mainnet`, le envías los USDC, y `public.ts` la usa sin configurar nada.
+
+### Observado en mainnet, 2026-12-26
+
+Lo corrió el dueño de la cuenta. El revisor permitió el artículo de 1 USDC, el comprador publicado
+de AgentPOS pagó y la tienda creó la orden `ord_K79tmdV50AH8`.
+
+| | |
+| --- | --- |
+| Transacción | [`ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303`](https://stellar.expert/explorer/public/tx/ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303), ledger 66201010 |
+| Transferencia en el libro contable | 1,0000000 USDC desde `GCEHW5XKQECQ6G5UBPK6W6B3N3HXT7MG5LSZRLJH7RYBBN7VQ7ENZLW6` a la billetera de la tienda `GDTD355XEM6S5DAZGZUO46I3X6YYB4EBHP2UPKA6F7NVGTRCQ7SZNG5P` |
+| Saldo de USDC de la tienda | 0,0404505 antes, 1,0404505 después |
+
+Una compra, un permiso. La retención y el bloqueo no se ejercitaron con dinero en mainnet: en
+mainnet son las respuestas del revisor en la corrida de prueba de más arriba.
+
 ## Qué prueba esto y qué no
 
 - **Sí prueba:** un comprador que KYP no escribió queda cubierto con unas pocas líneas y sin
@@ -101,5 +159,5 @@ corrida siguiente: 18 de 18.
   este mismo paquete de tienda.
 - **El cliente ya firmó cuando se le pregunta a KYP.** Lo que se detiene es que el pago firmado
   llegue a la tienda. La firma vence sola en pocos minutos.
-- **Solo testnet.** Las tiendas son locales. Una tienda pública y mainnet no están cubiertas por
-  esta corrida.
+- **Las seis escenas se liquidaron en testnet,** contra tiendas locales. En mainnet se liquidó una
+  compra permitida de 1 USDC contra la tienda demo pública de AgentPOS; no se intentó nada más ahí.

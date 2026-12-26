@@ -85,6 +85,63 @@ scene 3 because the test account held 6 USDC: the x402 client simulates the tran
 signs, before KYP is asked, so a payment the account cannot cover fails there, as an error and not
 as a verdict. The demo now keeps the account funded for it. The run after that: 18 of 18.
 
+## Against a public store
+
+`public.ts` runs the same integration against an AgentPOS store on the internet, on the network
+that store settles on. It starts an evaluator with a policy for that one run: the paying account,
+the store's wallet, 5 USDC per payment at most, a person above 1.5.
+
+```bash
+cd examples/agentpos-buyer
+node public.ts --store https://demo.agentposhq.com --payer <G... address> --dry-run
+```
+
+A dry run asks the store what it charges and the evaluator what it would decide. It signs nothing,
+needs no key and moves no money. Against the AgentPOS demo store, which settles on **mainnet**, on
+2026-12-26:
+
+```
+store     AgentPOS Demo Store, https://demo.agentposhq.com, settles on stellar:pubnet
+allow     1 USDC, Apoya AgentPOS
+hold      2 USDC, Guia de campo AgentPOS (digital): ABOVE_REVIEW_THRESHOLD
+allow     1 USDC, Pack de stickers AgentPOS (digital)
+```
+
+To buy one item for real, the account's owner runs it in their own shell:
+
+```bash
+export KYP_BUYER_SECRET=...                       # the paying account's secret key; never paste it anywhere else
+export KYP_RPC_URL=https://mainnet.sorobanrpc.com # any Soroban RPC for mainnet
+node public.ts --store https://demo.agentposhq.com --item apoya-agentpos-ap-support --mainnet
+```
+
+Before you do, on mainnet:
+
+- **It spends real USDC.** Without `--mainnet` it refuses to start, and it never pays more than
+  5 USDC whatever the store asks. The cheapest item of the demo store is 1 USDC.
+- **The paying account** needs a USDC trustline and the price in USDC. The store's facilitator pays
+  the network fee. It cannot be the store's own wallet.
+- **The key stays in your shell.** The script reads it from the environment, hands it to the
+  AgentPOS signer and does not pass it to the evaluator's process.
+- **Nothing here is audited.** The protocol is a v0 draft; treat the amount as money you can lose.
+- **No key to export?** `node wallet.ts new` makes a paying account on your computer and keeps its
+  key in a git-ignored file; send it 3 XLM, run `node wallet.ts trust --mainnet`, send it the USDC,
+  and `public.ts` uses it with no variable to set.
+
+### Observed on mainnet, 2026-12-26
+
+The account's owner ran it. The evaluator allowed the 1 USDC item, the published AgentPOS buyer
+paid, and the store created order `ord_K79tmdV50AH8`.
+
+| | |
+| --- | --- |
+| Transaction | [`ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303`](https://stellar.expert/explorer/public/tx/ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303), ledger 66201010 |
+| Transfer on the ledger | 1.0000000 USDC from `GCEHW5XKQECQ6G5UBPK6W6B3N3HXT7MG5LSZRLJH7RYBBN7VQ7ENZLW6` to the store's wallet `GDTD355XEM6S5DAZGZUO46I3X6YYB4EBHP2UPKA6F7NVGTRCQ7SZNG5P` |
+| Store's USDC balance | 0.0404505 before, 1.0404505 after |
+
+One purchase, one allow. The hold and the block were not exercised with money on mainnet: on
+mainnet they are the evaluator's answers in the dry run above.
+
 ## What this does and does not prove
 
 - **It does:** a buyer KYP did not write is covered with a few lines and no change to it or to the
@@ -96,5 +153,5 @@ as a verdict. The demo now keeps the account funded for it. The run after that: 
   this same store package.
 - **The client has signed when KYP is asked.** What is stopped is the signed payment reaching the
   store. The signature expires on its own in a few minutes.
-- **Testnet only.** The stores here are local. A public store and mainnet are not covered by this
-  run.
+- **The six scenes settled on testnet,** against local stores. On mainnet one allowed purchase of
+  1 USDC settled against the public AgentPOS demo store; nothing else was tried there.

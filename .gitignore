@@ -27,3 +27,5 @@ test_snapshots/
 build/
 *.egg-info/
 __pycache__/
+# local files of the public-store run of examples/agentpos-buyer
+.agentpos-public/

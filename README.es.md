@@ -193,7 +193,7 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-24 | `kyp-verify` 0.0.1 en PyPI | `implementations/python` |
 | 12-25 | Presupuesto diario en el revisor: sobre él decide el dueño, y lo que se permitió y nunca se pagó vuelve a él. Un techo por día que hace cumplir la red, como segundo contrato de política, en testnet. Las demos avisan cuando la red las hace esperar. `kyp-evaluator` 0.0.3 en npm | `apps/evaluator-mcp`, `contracts/kyp-daily-limit`, `examples/` |
 | 12-25 | El revisor recuerda: diez incidencias con nombre y evidencia, una regla de postura en la política (vigilado, luego detenido, reanudado por el dueño), etiquetas y cambios de política que aplica el dueño. Reglas, no un modelo. `kyp-evaluator` 0.0.4 en npm | `apps/evaluator-mcp`, `examples/agent-mcp` |
-| 12-26 | Un fetch que protege cualquier cliente x402 (`kypX402Fetch`): ningún pago firmado sale sin un allow verificado. Con él, el comprador publicado de AgentPOS compra en tiendas AgentPOS en testnet, sin modificarlo, bajo la política del dueño: 18 de 18 comprobaciones | `packages/agent`, `examples/agentpos-buyer` |
+| 12-26 | Un fetch que protege cualquier cliente x402 (`kypX402Fetch`): ningún pago firmado sale sin un allow verificado. Con él, el comprador publicado de AgentPOS compra en tiendas AgentPOS en testnet, sin modificarlo, bajo la política del dueño: 18 de 18 comprobaciones; y una compra de 1 USDC en mainnet en la tienda demo pública de AgentPOS, tx `ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303`. `kyp-agent` 0.0.2 en npm | `packages/agent`, `examples/agentpos-buyer` |
 
 ## Lo que viene
 
