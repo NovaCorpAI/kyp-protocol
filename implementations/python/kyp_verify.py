@@ -11,6 +11,13 @@ With --lines: one request per line, one answer per line, in the same order.
   {"kind": "verify", "verdict": <json>, "context": {...}}
       -> {"ok": true, "decision": "allow"|"hold", "destination": "<account>"}
       or {"ok": false, "code": "KYP_..."}
+  {"kind": "verify-report", "report": <json>, "context": {"now", "trustedKeys", "payer"?, "maxAgeSeconds"?}}
+      -> {"ok": true}
+      or {"ok": false, "code": "KYP_..."}
+
+The incident report (kyp-incidents-0, section 8.1) was added on 2026-12-26 by the
+author of the reference, so for reports this file is a second implementation,
+not an independent one.
 """
 import base64
 import binascii
@@ -292,11 +299,11 @@ def is_trusted(key_text: str, trusted) -> bool:
     return False
 
 
-def signature_ok(key_text: str, signature_text: str, digest_hex: str) -> bool:
+def signature_ok(key_text: str, signature_text: str, digest_hex: str, tag: str = VERSION) -> bool:
     key, sig = b64_strict(key_text), b64_strict(signature_text)
     if key is None or sig is None or len(key) != 32:
         return False
-    message = (VERSION + "\n" + digest_hex).encode("utf-8")
+    message = (tag + "\n" + digest_hex).encode("utf-8")
     try:
         Ed25519PublicKey.from_public_bytes(key).verify(sig, message)
         return True
@@ -416,6 +423,120 @@ def verify(verdict, context):
     return {"ok": True, "decision": b["decision"], "destination": destination}
 
 
+# Section 8.1: incident report
+
+REPORT_VERSION = "kyp-incidents-0"
+CODE_RE = re.compile(r"[A-Z][A-Z0-9_]*")
+
+
+def is_count(x) -> bool:
+    """A non negative integer a JSON number can carry exactly (2.0 is 2, as in JSON)."""
+    return is_int(x) and 0 <= x <= 9007199254740991
+
+
+def _incident_ok(i) -> bool:
+    return (
+        has_only(i, ("id", "at", "code", "kind", "counts"), ("payee", "asset", "amount", "verdict", "label"))
+        and is_text(i["id"])
+        and parse_time_ns(i["at"], True) is not None
+        and isinstance(i["code"], str) and CODE_RE.fullmatch(i["code"]) is not None
+        and i["kind"] in ("stopped", "deviation")
+        and isinstance(i["counts"], bool)
+        and is_text(i.get("payee", "-"))
+        and is_text(i.get("asset", "-"))
+        and ("amount" not in i or (isinstance(i["amount"], str) and VALUE_RE.fullmatch(i["amount"]) is not None))
+        and ("verdict" not in i or is_sha(i["verdict"]))
+        and i.get("label", "confirmed") in ("confirmed", "dismissed")
+    )
+
+
+def report_is_malformed(report) -> bool:
+    if not has_only(report, ("body", "hash", "signature")):
+        return True
+    if not is_sha(report["hash"]) or not is_text(report["signature"]):
+        return True
+    b = report["body"]
+    if not has_only(b, ("v", "evaluator", "issuedAt", "payer", "posture", "incidents"), ("rule",)):
+        return True
+    e, p = b["evaluator"], b["posture"]
+    if not (is_text(b["v"]) and is_text(b["payer"]) and parse_time_ns(b["issuedAt"], True) is not None):
+        return True
+    if not (has_only(e, ("id", "alg", "key")) and is_text(e["id"]) and is_text(e["key"]) and e["alg"] == "ed25519"):
+        return True
+    if not (has_only(p, ("state", "count"), ("stoppedAt",)) and p["state"] in ("normal", "watch", "stopped") and is_count(p["count"])):
+        return True
+    if "stoppedAt" in p and parse_time_ns(p["stoppedAt"], True) is None:
+        return True
+    if "rule" in b:
+        r = b["rule"]
+        if not has_only(r, ("watchAfter", "stopAfter", "windowMinutes")):
+            return True
+        if not all(is_count(r[k]) and r[k] > 0 for k in ("watchAfter", "stopAfter", "windowMinutes")):
+            return True
+    return not isinstance(b["incidents"], list) or not all(_incident_ok(i) for i in b["incidents"])
+
+
+def report_is_inconsistent(b) -> bool:
+    issued = parse_time_ns(b["issuedAt"], True)
+    times = [parse_time_ns(i["at"], True) for i in b["incidents"]]
+    ids = [i["id"] for i in b["incidents"]]
+    posture, rule = b["posture"], b.get("rule")
+    counted = sum(1 for i in b["incidents"] if i["counts"])
+    stopped_at = parse_time_ns(posture["stoppedAt"], True) if "stoppedAt" in posture else None
+    return (
+        len(set(ids)) != len(ids)
+        or times != sorted(times)
+        or any(t > issued for t in times)
+        or any(i["counts"] and i.get("label") == "dismissed" for i in b["incidents"])
+        or posture["count"] > counted
+        or (posture["state"] == "stopped") != (stopped_at is not None)
+        or (stopped_at is not None and stopped_at > issued)
+        or (posture["state"] != "normal" and rule is None)
+        or (rule is not None and rule["stopAfter"] < rule["watchAfter"])
+        or (rule is not None and posture["state"] == "watch" and posture["count"] < rule["watchAfter"])
+        or (rule is not None and posture["state"] == "normal" and posture["count"] >= rule["watchAfter"])
+    )
+
+
+def verify_report(report, context):
+    """The nine steps of section 8.1, in order."""
+    if not isinstance(context, dict):
+        context = {}
+    if report_is_malformed(report):
+        return fail("KYP_MALFORMED")
+    b = report["body"]
+    if b["v"] != REPORT_VERSION:
+        return fail("KYP_UNSUPPORTED_VERSION")
+    if report_is_inconsistent(b):
+        return fail("KYP_INCONSISTENT")
+    try:
+        digest = sha256_hex(canonicalize(b).encode("utf-8"))
+    except (CanonError, UnicodeEncodeError, RecursionError):
+        return fail("KYP_MALFORMED")
+    if digest != report["hash"]:
+        return fail("KYP_HASH_MISMATCH")
+    if not is_trusted(b["evaluator"]["key"], context.get("trustedKeys")):
+        return fail("KYP_UNTRUSTED_EVALUATOR")
+    if not signature_ok(b["evaluator"]["key"], report["signature"], digest, REPORT_VERSION):
+        return fail("KYP_BAD_SIGNATURE")
+    now = parse_time_ns(context.get("now"), False)
+    if now is None:
+        return fail("KYP_MALFORMED")  # no usable clock: fail closed
+    issued = parse_time_ns(b["issuedAt"], True)
+    if issued > now + SKEW_NS:
+        return fail("KYP_NOT_YET_VALID")
+    max_age = context.get("maxAgeSeconds")
+    if max_age is not None:
+        if not is_count(max_age):
+            return fail("KYP_MALFORMED")
+        if issued < now - max_age * 1_000_000_000:
+            return fail("KYP_EXPIRED")
+    payer = context.get("payer")
+    if payer is not None and payer != b["payer"]:
+        return fail("KYP_PAYMENT_MISMATCH")
+    return {"ok": True}
+
+
 # Command
 
 def _reject_constant(name):
@@ -435,6 +556,8 @@ def handle(raw: bytes):
             return {"canonical": text, "sha256": sha256_hex(text.encode("utf-8"))}
         if request.get("kind") == "verify":
             return verify(request.get("verdict"), request.get("context"))
+        if request.get("kind") == "verify-report":
+            return verify_report(request.get("report"), request.get("context"))
     except Exception:  # noqa: BLE001 - never a traceback, always a code
         pass
     return fail("KYP_MALFORMED")

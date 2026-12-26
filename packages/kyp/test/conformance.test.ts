@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
-import { command, reference, runConformance, VECTORS_PATH } from "../scripts/conformance.ts";
+import { command, INCIDENT_VECTORS_PATH, reference, runConformance, runReportConformance, VECTORS_PATH } from "../scripts/conformance.ts";
 import { kypRequirementExtension, kypVerdictExtension, type Verdict } from "../src/index.ts";
 
 const file = (name: string): Record<string, unknown> => JSON.parse(readFileSync(fileURLToPath(new URL(`../../../spec/schema/${name}`, import.meta.url)), "utf8")) as Record<string, unknown>;
@@ -31,6 +31,46 @@ describe("conformance runner", () => {
     expect(await run({ kind: "verify", verdict: first.verdict, context: (first as unknown as { context: never }).context })).toMatchObject({ ok: true });
     expect(await command("exit 3")({ kind: "canonicalize", input: 1 })).toMatchObject({ error: expect.stringContaining("exit 3") });
   }, 30_000);
+});
+
+describe("conformance runner, incident reports", () => {
+  const reports = JSON.parse(readFileSync(INCIDENT_VECTORS_PATH, "utf8")) as { cases: { name: string; report: unknown; context: never; expect: { ok: boolean; code?: string } }[] };
+
+  it("the reference verifier passes every report vector", async () => {
+    const results = await runReportConformance(reference);
+    expect(results.filter((r) => !r.pass)).toEqual([]);
+    expect(results).toHaveLength(reports.cases.length);
+  });
+
+  it("an implementation that accepts every report fails, and the report names the vectors", async () => {
+    const failed = (await runReportConformance(async () => ({ ok: true }))).filter((r) => !r.pass).map((r) => r.name);
+    expect(failed).toContain("report-signed-as-a-verdict");
+    expect(failed).toContain("report-body-changed");
+    expect(failed).not.toContain("report-under-watch");
+  });
+
+  it("drives an implementation behind a command", async () => {
+    const adapter = fileURLToPath(new URL("../scripts/conformance-adapter.ts", import.meta.url));
+    const run = command(`"${process.execPath}" "${adapter}"`);
+    const first = reports.cases[0]!;
+    expect(await run({ kind: "verify-report", report: first.report, context: first.context })).toEqual({ ok: true });
+  }, 30_000);
+
+  describe("published JSON Schema of the report", () => {
+    const valid = new Ajv2020({ allErrors: true }).compile(file("kyp-incidents-0.schema.json"));
+    // Rules of section 8.1 that compare values: a schema cannot state them.
+    const BEYOND_SCHEMA = new Set(["report-count-above-incidents", "report-normal-above-the-rule", "report-newest-first"]);
+    const SHAPE = new Set(["KYP_MALFORMED", "KYP_INCONSISTENT", "KYP_UNSUPPORTED_VERSION"]);
+
+    it.each(reports.cases.filter((c) => !BEYOND_SCHEMA.has(c.name)))("agrees with the verifier on the shape of $name", (c) => {
+      expect(valid(c.report)).toBe(!SHAPE.has(c.expect.code ?? ""));
+    });
+
+    it.each(reports.cases.filter((c) => BEYOND_SCHEMA.has(c.name)))("passes $name, which only a verifier can refuse", (c) => {
+      expect(valid(c.report)).toBe(true);
+      expect(c.expect.code).toBe("KYP_INCONSISTENT");
+    });
+  });
 });
 
 describe("published JSON Schema", () => {

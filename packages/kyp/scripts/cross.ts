@@ -23,7 +23,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { hashBody, sha256Hex } from "../src/index.ts";
 import { signHash } from "../src/crypto.ts";
-import { reference, VECTORS_PATH, type ConformanceRequest, type VerifyContext } from "./conformance.ts";
+import { INCIDENT_VECTORS_PATH, reference, VECTORS_PATH, type ConformanceRequest, type ReportContext, type VerifyContext } from "./conformance.ts";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type Obj = { [key: string]: Json };
@@ -204,8 +204,48 @@ export async function buildCases(seed: number, count: number, path: string = VEC
   const rand = prng(seed);
   const vectors = JSON.parse(readFileSync(path, "utf8")) as { cases: { name: string; verdict: Json; context: VerifyContext }[] };
   const seeds = [hexToBytes(await sha256Hex("kyp-verdict-0 test evaluator 1")), hexToBytes(await sha256Hex("kyp-verdict-0 test evaluator 2"))];
+  const reports = JSON.parse(readFileSync(INCIDENT_VECTORS_PATH, "utf8")) as { cases: { name: string; report: Json; context: ReportContext }[] };
   const cases: CrossCase[] = [];
   for (let n = 0; n < count; n++) {
+    // One case in five is an incident report (spec 8.1), changed and signed again the same way.
+    if (rand() < 0.2) {
+      const origin = reports.cases[Math.floor(rand() * reports.cases.length)]!;
+      let report = clone(origin.report);
+      const context = clone(origin.context) as unknown as Obj;
+      const changes: string[] = [];
+      const body = isObj(report) ? report.body : undefined;
+      const bodyChanges = body === undefined ? 0 : Math.floor(rand() * 3);
+      for (let i = 0; i < bodyChanges; i++) changes.push(`body: ${mutate(body!, rand)}`);
+      if (isObj(report) && body !== undefined && rand() < 0.8) {
+        try {
+          const hash = await hashBody(body);
+          report.hash = hash;
+          changes.push("hash recomputed");
+          if (rand() < 0.85) {
+            const which = rand() < 0.85 ? 0 : 1;
+            // Now and then under the verdict's prefix: it must not verify as a report.
+            const tag = rand() < 0.9 ? "kyp-incidents-0" : "kyp-verdict-0";
+            report.signature = await signHash(hash, seeds[which]!, tag);
+            changes.push(`signed again with test key ${which + 1} as ${tag}`);
+          }
+        } catch {
+          changes.push("body cannot be hashed");
+        }
+      }
+      if (rand() < 0.12) changes.push(`envelope: ${mutate(report, rand)}`);
+      if (rand() < 0.03) (report = scalar(rand)), changes.push("report replaced");
+      if (rand() < 0.45) {
+        const r = rand();
+        const keys = context.trustedKeys as Json[];
+        if (r < 0.35) (context.now = shiftTime(String(context.now), pick(rand, SHIFTS))), changes.push("context: now shifted");
+        else if (r < 0.55) (context.payer = pick(rand, ACCOUNTS)), changes.push("context: a payer named");
+        else if (r < 0.8) (context.maxAgeSeconds = pick(rand, [0, 1, 59, 60, 61, 299, 300, 301, 3600, 86400])), changes.push("context: a maximum age set");
+        else if (rand() < 0.5 && keys.length > 0) keys.splice(Math.floor(rand() * keys.length), 1), changes.push("context: a trusted key removed");
+        else keys.push(pick(rand, ["mZH9xkfjvKMInrn0uDZ9wJPBBdi1RQTqh8yKl1d4um8=", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", "not base64!"])), changes.push("context: a trusted key added");
+      }
+      cases.push({ from: origin.name, changes, request: { kind: "verify-report", report, context: context as unknown as ReportContext } });
+      continue;
+    }
     if (rand() < 0.15) {
       cases.push({ from: "canonicalization", changes: [], request: { kind: "canonicalize", input: anyJson(rand) } });
       continue;
@@ -301,7 +341,8 @@ export async function cross(line: string, seed: number, count: number): Promise<
     const a = essence(mine);
     const b = essence(others[index]);
     const m = mine as Record<string, unknown>;
-    const label = c.request.kind === "canonicalize" ? "canonicalized" : m.ok === true ? `ok ${String(m.decision)}` : String(m.code ?? "threw");
+    const kind = c.request.kind === "verify-report" ? "report " : "";
+    const label = c.request.kind === "canonicalize" ? "canonicalized" : m.ok === true ? `${kind}ok${m.decision === undefined ? "" : ` ${String(m.decision)}`}` : `${kind}${String(m.code ?? "threw")}`;
     report.spread[label] = (report.spread[label] ?? 0) + 1;
     if (a !== b) report.disagreements.push({ index, from: c.from, changes: c.changes, reference: a, other: b, request: c.request });
   }

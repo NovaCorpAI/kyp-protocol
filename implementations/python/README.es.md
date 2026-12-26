@@ -64,3 +64,24 @@ if not answer["ok"]:
 llamada es el comando `kyp-verify`, que lee la solicitud por la entrada estándar. Solo verifica:
 emitir veredictos está en el paquete de TypeScript. La API puede cambiar mientras la
 especificación sea un borrador v0.
+
+### Reportes de incidencias
+
+Desde la 0.0.3 también lee el reporte de incidencias de la sección 8.1 (`kyp-incidents-0`): lo
+que un revisor registró de un pagador y cómo lo trata.
+
+```python
+answer = kyp_verify.verify_report(report, {
+    "trustedKeys": [EVALUATOR_PUBLIC_KEY],
+    "now": datetime.now(timezone.utc).isoformat(),
+    "payer": payer,             # opcional: la cuenta de la que debe hablar el reporte
+    "maxAgeSeconds": 3600,      # opcional: rechaza un reporte más viejo
+})
+if answer["ok"] and report["body"]["posture"]["state"] == "normal":
+    ...                         # atender al agente
+```
+
+Pasa los 18 vectores de reporte y se compara con el verificador de TypeScript sobre reportes al
+azar en la misma prueba cruzada. A diferencia del verificador de veredictos, esta parte la
+escribió el autor de la referencia cuando la sección ya existía: es una segunda implementación,
+no una lectura independiente de la especificación.

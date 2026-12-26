@@ -480,8 +480,11 @@ What a report proves and what it does not:
   model is involved.
 
 Conformance vectors are in `vectors/kyp-incidents-0.json`. The reference implementation is
-`signIncidentReport` and `verifyIncidentReport` in the TypeScript package. The Python verifier
-does not read reports yet, and there is no JSON Schema for them yet.
+`signIncidentReport` and `verifyIncidentReport` in the TypeScript package, and the Python
+verifier reads reports too (`verify-report`). The shape is published as a JSON Schema,
+`spec/schema/kyp-incidents-0.schema.json`. Both verifiers pass the vectors and are compared on
+random reports on every push. For reports the Python verifier was written by the author of the
+reference, after this section: it is a second implementation, not an independent reading.
 
 ## 9. Security considerations
 

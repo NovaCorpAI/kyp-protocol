@@ -534,9 +534,9 @@
         "end": "Rejected on chain. Nothing moved."
       },
       "note": "The right-hand column ran on Stellar testnet on 2026-12-18, with Claude Code as the agent in one of the runs. The left-hand column is what any wallet does with a valid signature.",
-      "f1": "661",
+      "f1": "682",
       "f1l": "automated tests, and 54 more on the two contracts",
-      "f2": "39",
+      "f2": "57",
       "f2l": "conformance vectors any implementation can run",
       "f3": "21 of 21",
       "f3l": "purchase and attack scenes on testnet",
@@ -1205,9 +1205,9 @@
         "end": "Rechazado en cadena. Nada se movió."
       },
       "note": "La columna derecha corrió en Stellar testnet el 2026-12-18, con Claude Code como agente en una de las corridas. La columna izquierda es lo que hace cualquier billetera con una firma válida.",
-      "f1": "661",
+      "f1": "682",
       "f1l": "pruebas automáticas, y 54 más sobre los dos contratos",
-      "f2": "39",
+      "f2": "57",
       "f2l": "vectores de conformidad que cualquier implementación puede correr",
       "f3": "21 de 21",
       "f3l": "escenas de compra y de ataque en testnet",

@@ -15,6 +15,11 @@
  *     -> { "ok": true, "decision": "allow" | "hold", "destination": "<account>" }
  *     or { "ok": false, "code": "KYP_…" }
  *
+ *   { "kind": "verify-report", "report": <any JSON>, "context": { "now", "trustedKeys", "payer"?,
+ *     "maxAgeSeconds"? } }      the incident report of section 8.1, from /vectors/kyp-incidents-0.json
+ *     -> { "ok": true }
+ *     or { "ok": false, "code": "KYP_…" }
+ *
  * `context.now` is the time to verify at, and `settledIds` the verdict ids that
  * have already settled. `scripts/conformance-adapter.ts` is that command for
  * this package, and a template for others.
@@ -24,9 +29,17 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { canonicalize, sha256Hex, verifyVerdict, type PresentedPayment } from "../src/index.ts";
+import { canonicalize, sha256Hex, verifyIncidentReport, verifyVerdict, type PresentedPayment } from "../src/index.ts";
 
 export const VECTORS_PATH = fileURLToPath(new URL("../../../vectors/kyp-verdict-0.json", import.meta.url));
+export const INCIDENT_VECTORS_PATH = fileURLToPath(new URL("../../../vectors/kyp-incidents-0.json", import.meta.url));
+
+export interface ReportContext {
+  now: string;
+  trustedKeys: string[];
+  payer?: string;
+  maxAgeSeconds?: number;
+}
 
 export interface VerifyContext {
   now: string;
@@ -37,7 +50,10 @@ export interface VerifyContext {
   settledIds?: string[];
 }
 export type VerifyAnswer = { ok: true; decision: string; destination: string } | { ok: false; code: string };
-export type ConformanceRequest = { kind: "canonicalize"; input: unknown } | { kind: "verify"; verdict: unknown; context: VerifyContext };
+export type ConformanceRequest =
+  | { kind: "canonicalize"; input: unknown }
+  | { kind: "verify"; verdict: unknown; context: VerifyContext }
+  | { kind: "verify-report"; report: unknown; context: ReportContext };
 
 /** The implementation under test: one request in, one answer out. */
 export type Implementation = (request: ConformanceRequest) => Promise<unknown>;
@@ -59,6 +75,16 @@ export const reference: Implementation = async (request) => {
   if (request.kind === "canonicalize") {
     const canonical = canonicalize(request.input);
     return { canonical, sha256: await sha256Hex(canonical) };
+  }
+  if (request.kind === "verify-report") {
+    const { context } = request;
+    const result = await verifyIncidentReport(request.report, {
+      now: new Date(context.now),
+      trustedKeys: context.trustedKeys,
+      ...(context.payer !== undefined && { payer: context.payer }),
+      ...(context.maxAgeSeconds !== undefined && { maxAgeSeconds: context.maxAgeSeconds }),
+    });
+    return result.ok ? { ok: true } : { ok: false, code: result.error.code };
   }
   const { context } = request;
   const result = await verifyVerdict(request.verdict, {
@@ -110,6 +136,18 @@ export async function runConformance(implementation: Implementation, path: strin
   return results;
 }
 
+/** The same for the incident report vectors (spec 8.1). */
+export async function runReportConformance(implementation: Implementation, path: string = INCIDENT_VECTORS_PATH): Promise<ConformanceResult[]> {
+  const vectors = JSON.parse(readFileSync(path, "utf8")) as { cases: { name: string; report: unknown; context: ReportContext; expect: { ok: boolean; code?: string } }[] };
+  const results: ConformanceResult[] = [];
+  for (const c of vectors.cases) {
+    const got = (await implementation({ kind: "verify-report", report: c.report, context: c.context })) as Record<string, unknown> | null;
+    const pass = c.expect.ok ? got?.ok === true : got?.ok === false && got.code === c.expect.code;
+    results.push({ name: c.name, pass, expected: show(c.expect), got: show(got) });
+  }
+  return results;
+}
+
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--cmd");
@@ -118,7 +156,8 @@ if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.
     console.error(JSON.stringify({ code: "USAGE", message: "--cmd needs the command to run", hint: 'node scripts/conformance.ts --cmd "python verify.py"' }));
     process.exit(2);
   }
-  const results = await runConformance(line ? command(line) : reference);
+  const implementation = line ? command(line) : reference;
+  const results = [...(await runConformance(implementation)), ...(await runReportConformance(implementation))];
   for (const r of results) {
     console.log(`${r.pass ? "pass" : "FAIL"}  ${r.name}`);
     if (!r.pass) console.log(`      expected ${r.expected}\n      got      ${r.got}`);

@@ -61,3 +61,24 @@ if not answer["ok"]:
 `{"ok": False, "code": "KYP_..."}` and never raises on a bad verdict. The same call is the
 `kyp-verify` command, which reads the request on stdin. It verifies only: issuing verdicts is in
 the TypeScript package. The API can change while the specification is a v0 draft.
+
+### Incident reports
+
+From 0.0.3 it also reads the incident report of section 8.1 (`kyp-incidents-0`): what an
+evaluator recorded about one payer, and how it treats that payer.
+
+```python
+answer = kyp_verify.verify_report(report, {
+    "trustedKeys": [EVALUATOR_PUBLIC_KEY],
+    "now": datetime.now(timezone.utc).isoformat(),
+    "payer": payer,             # optional: the account the report must be about
+    "maxAgeSeconds": 3600,      # optional: refuse an older report
+})
+if answer["ok"] and report["body"]["posture"]["state"] == "normal":
+    ...                         # serve the agent
+```
+
+It passes the 18 report vectors and is compared with the TypeScript verifier on random reports
+in the same cross test. Unlike the verdict verifier, this part was written by the author of the
+reference after the section existed: it is a second implementation, not an independent reading
+of the specification.
