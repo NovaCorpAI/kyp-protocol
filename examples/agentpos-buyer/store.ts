@@ -5,6 +5,7 @@
  */
 import { resolveConfig, usdc, type CatalogItem, type OrderConnector } from "@agentpos/core";
 import { createAgentPOS, SiteStorage } from "@agentpos/site";
+import { readFileSync } from "node:fs";
 
 const { STORE_URL, STORE_NAME, STORE_PAY_TO, FACILITATOR_URL, PORT } = process.env;
 if (!STORE_URL || !STORE_NAME || !STORE_PAY_TO || !FACILITATOR_URL || !PORT) throw new Error("set STORE_URL, STORE_NAME, STORE_PAY_TO, FACILITATOR_URL and PORT");
@@ -25,9 +26,15 @@ const item = (id: string, title: string, description: string, price: string): Ca
 });
 
 const storage = new SiteStorage(":memory:");
-storage.upsertItem(item("coffee", "Coffee beans, 250 g", "Single origin coffee beans, medium roast.", "1"));
-storage.upsertItem(item("grinder", "Hand grinder", "Steel burr hand grinder for filter coffee.", "3"));
-storage.upsertItem(item("machine", "Espresso machine", "Lever espresso machine.", "8"));
+if (process.env.STORE_CATALOG_FILE) {
+  // Stock the shelves from a catalog another AgentPOS store publishes at /agentpos/catalog.
+  const published = JSON.parse(readFileSync(process.env.STORE_CATALOG_FILE, "utf8")) as { items: { id: string; title: string; description?: string; price: { amount: string } }[] };
+  for (const i of published.items) storage.upsertItem(item(i.id, i.title, i.description ?? i.title, i.price.amount));
+} else {
+  storage.upsertItem(item("coffee", "Coffee beans, 250 g", "Single origin coffee beans, medium roast.", "1"));
+  storage.upsertItem(item("grinder", "Hand grinder", "Steel burr hand grinder for filter coffee.", "3"));
+  storage.upsertItem(item("machine", "Espresso machine", "Lever espresso machine.", "8"));
+}
 
 const event = (name: string, detail: Record<string, unknown>): void => console.log(JSON.stringify({ process: "store", store: STORE_NAME, event: name, ...detail }));
 

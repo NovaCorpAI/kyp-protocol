@@ -161,3 +161,29 @@ mainnet son las respuestas del revisor en la corrida de prueba de más arriba.
   llegue a la tienda. La firma vence sola en pocos minutos.
 - **Las seis escenas se liquidaron en testnet,** contra tiendas locales. En mainnet se liquidó una
   compra permitida de 1 USDC contra la tienda demo pública de AgentPOS; no se intentó nada más ahí.
+
+## El dueño decide en el teclado
+
+Cuando el revisor retiene un pago, `public.ts` se detiene y le pregunta al dueño. Solo la
+palabra `approve` deja pasar el pago; cualquier otra lo rechaza y no se envía nada. La pregunta
+se hace en la terminal de quien corrió el programa, donde el proceso del agente no puede
+responder.
+
+## Dos catálogos de Impulsa, en testnet
+
+```bash
+pnpm demo:impulsa
+```
+
+Impulsa es una plataforma de tiendas chilenas pequeñas **hecha por el mismo equipo de KYP**. Dos
+de sus tiendas, TecNova y DulceNova, publican un catálogo de AgentPOS. Esta corrida lee esos dos
+catálogos en vivo (solo lectura), arma con ellos dos tiendas AgentPOS locales en Stellar testnet
+con billeteras de prueba, y manda al comprador de AgentPOS a cada una con KYP por delante. El
+artículo que ambas venden cuesta 5 USDC, más de lo que el dueño deja gastar al agente por su
+cuenta, así que el revisor lo retiene. En la primera tienda el dueño aprueba y el pago se
+liquida; en la segunda el dueño rechaza y nada se mueve. 4 de 4 comprobaciones, cada una leída
+del registro de la red.
+
+Lo que esto no es: a las tiendas de Impulsa en vivo no se les pagó ni se las modificó, no se
+movió dinero real, y no es demanda de un tercero. Muestra que KYP lee un catálogo que no
+escribió y que un pago retenido espera a su dueño.

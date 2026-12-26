@@ -10,13 +10,16 @@
  *     Buys one item with the published AgentPOS buyer behind `kypX402Fetch`.
  *     On mainnet this spends real USDC: it needs `--mainnet`, refuses any item
  *     above 5 USDC, and is run by the account's owner, never by an agent.
+ *     When the evaluator holds the payment, the script stops and asks the
+ *     owner at the keyboard; only the word `approve` lets it through.
  *
  * The evaluator is started here with a fresh key and a policy written for this
  * one run: this payer, this store's wallet, 5 USDC per payment at most, a
  * person above 1.5.
  */
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { Horizon, Keypair } from "@stellar/stellar-sdk";
 import { createBuyerFetch, createLocalKeypairSigner, resolveConfig } from "@agentpos/core";
@@ -149,6 +152,9 @@ try {
       return found ? found.balance : "0";
     };
     const before = await usdcOf(probe.payTo);
+    // The x402 client simulates the transfer when it signs, before KYP is asked: without the funds that fails as an error, not as a verdict.
+    const held = BigInt((await usdcOf(payer)).replace(".", ""));
+    if (held < BigInt(item!.price.minor)) fail("INSUFFICIENT_FUNDS", `the paying account holds less than ${item!.price.amount} USDC`, `send it the USDC first: ${payer}`);
 
     let through: typeof globalThis.fetch = globalThis.fetch;
     const guarded = kypX402Fetch({ kyp, payer, decimals: USDC_DECIMALS, context: `one ${item!.title} from ${catalog.site.name}`, fetch: (input, init) => through(input, init) });
@@ -163,7 +169,7 @@ try {
         network: profileNetwork,
         keyFile: "kyp-public",
         address: payer,
-        mandate: { maxPerTx: MAINNET_CAP_USDC, maxTotal: MAINNET_CAP_USDC, period: "day", allowedSellers: [new URL(storeUrl).hostname] },
+        mandate: { maxPerTx: MAINNET_CAP_USDC, maxTotal: MAINNET_CAP_USDC, period: "day", allowedSellers: [new URL(storeUrl).host] },
         sites: [storeUrl],
         createdAt: new Date().toISOString(),
       }),
@@ -174,20 +180,43 @@ try {
     });
 
     console.log(`\nBuying ${item!.title}, ${item!.price.amount} USDC`);
+    /** One attempt: a cart, then the purchase. Says how it ended. */
+    const attempt = async (): Promise<KypPaymentRefused | undefined> => {
+      try {
+        const cart = await buyer.createCart(storeUrl, [{ itemId: item!.id, quantity: 1 }]);
+        const bought = await buyer.buy(storeUrl, cart.cartId);
+        line("paid", `order ${bought.orderId}`);
+        line("paid", `${EXPLORER[network]}${bought.receipt.txHash}`);
+        return undefined;
+      } catch (error) {
+        for (let e: unknown = error; e instanceof Error; e = e.cause) if (e instanceof KypPaymentRefused) return e;
+        throw error;
+      }
+    };
     try {
-      const cart = await buyer.createCart(storeUrl, [{ itemId: item!.id, quantity: 1 }]);
-      const bought = await buyer.buy(storeUrl, cart.cartId);
-      line("paid", `order ${bought.orderId}`);
-      line("paid", `${EXPLORER[network]}${bought.receipt.txHash}`);
-      line("ledger", `the store's USDC balance: ${before} before, ${await usdcOf(probe.payTo)} after`);
+      let refused = await attempt();
+      if (refused?.decision === "hold" && refused.review) {
+        line("hold", `${refused.code}: the payment was not sent`);
+        line("ledger", `the store's USDC balance while held: ${await usdcOf(probe.payTo)}`);
+        // The owner, at the keyboard. The agent's process has no way to answer this.
+        const ask = createInterface({ input: process.stdin, output: process.stdout });
+        const answer = (await ask.question(`owner     ${item!.price.amount} USDC to ${short(probe.payTo)} is held as ${refused.review}. Type approve to let it through, anything else to reject: `)).trim();
+        ask.close();
+        const word = answer === "approve" ? "approve" : "reject";
+        const done = spawnSync(process.execPath, [here("../../apps/evaluator-mcp/src/main.ts"), word, refused.review], { env: { ...process.env, NODE_NO_WARNINGS: "1", KYP_BUYER_SECRET: "", KYP_REVIEWS_FILE: reviewsFile }, encoding: "utf8" });
+        if (done.status !== 0) throw new Error(`the owner's ${word} did not go through: ${done.stderr.trim().slice(0, 200)}`);
+        line("owner", `${word} ${refused.review}`);
+        refused = await attempt();
+      }
+      if (refused) {
+        code = 1;
+        line(refused.decision, `${refused.code}: the payment was not sent`);
+      }
     } catch (error) {
       code = 1;
-      let refused: KypPaymentRefused | undefined;
-      for (let e: unknown = error; e instanceof Error && !refused; e = e.cause) if (e instanceof KypPaymentRefused) refused = e;
-      if (refused) line(refused.decision, `${refused.code}: the payment was not sent${refused.review ? `; the owner decides on ${refused.review}` : ""}`);
-      else line("error", String((error as Error).message).replace(/S[A-Z2-7]{55}/g, "[secret]"));
-      line("ledger", `the store's USDC balance: ${before} before, ${await usdcOf(probe.payTo)} after`);
+      line("error", String((error as Error).message).replace(/S[A-Z2-7]{55}/g, "[secret]"));
     }
+    line("ledger", `the store's USDC balance: ${before} before, ${await usdcOf(probe.payTo)} after`);
   }
 } catch (error) {
   code = 1;

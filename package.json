@@ -18,6 +18,7 @@
     "cross:python": "pnpm --filter kyp-protocol cross --cmd \"python ../../implementations/python/kyp_verify.py --lines\"",
     "conformance:python": "pnpm --filter kyp-protocol conformance --cmd \"python ../../implementations/python/kyp_verify.py\"",
     "demo:mpp": "node examples/mpp-charge/run.ts",
-    "demo:agentpos": "node --disable-warning=ExperimentalWarning examples/agentpos-buyer/run.ts"
+    "demo:agentpos": "node --disable-warning=ExperimentalWarning examples/agentpos-buyer/run.ts",
+    "demo:impulsa": "node --disable-warning=ExperimentalWarning examples/agentpos-buyer/impulsa.ts"
   }
 }

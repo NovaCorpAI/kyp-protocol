@@ -155,3 +155,28 @@ mainnet they are the evaluator's answers in the dry run above.
   store. The signature expires on its own in a few minutes.
 - **The six scenes settled on testnet,** against local stores. On mainnet one allowed purchase of
   1 USDC settled against the public AgentPOS demo store; nothing else was tried there.
+
+## The owner decides at the keyboard
+
+When the evaluator holds a payment, `public.ts` stops and asks the owner. Only the word
+`approve` lets the payment through; anything else rejects it and nothing is sent. The question
+is asked in the terminal of the person who ran the script, where the agent's process cannot
+answer.
+
+## Two catalogs of Impulsa, on testnet
+
+```bash
+pnpm demo:impulsa
+```
+
+Impulsa is a platform of small Chilean stores **built by the same team as KYP**. Two of its
+stores, TecNova and DulceNova, publish an AgentPOS catalog. This run reads those two live
+catalogs (read only), stocks two local AgentPOS stores with them on Stellar testnet with test
+wallets, and sends the AgentPOS buyer to each with KYP in front. The item both sell costs
+5 USDC, above what the owner lets the agent spend alone, so the evaluator holds it. At the
+first store the owner approves and the payment settles; at the second the owner rejects and
+nothing moves. 4 of 4 checks, each read from the ledger.
+
+What this is not: the live Impulsa stores were not paid and were not changed, no real money
+moved, and it is not demand from a third party. It shows that KYP reads a catalog it did not
+write and that a held payment waits for its owner.
