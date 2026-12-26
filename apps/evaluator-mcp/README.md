@@ -139,14 +139,15 @@ One JSON file. The verdict's `policyHash` is the SHA-256 of its exact text.
 | `rails` | Allowed `{ protocol, network }` pairs |
 | `assets` | Per asset: `decimals`, `cap` (most per payment), optional `reviewAbove` (above it, a person decides) and optional `dailyBudget` (most per payer in one UTC day before the owner is asked, from version 0.0.3) |
 | `payees` | Optional allow list of payee accounts |
+| `posture` | Optional: `watchAfter`, `stopAfter` and `windowMinutes`, how many incidents put a payer under watch and then stop it (from version 0.0.4, see Incidents below) |
 
 Amounts are integers written as strings. A field the evaluator does not know is an error, not
 something it ignores: an ignored rule would be a rule nobody enforces.
 
 | Outcome | When |
 |---|---|
-| `block` | Rail, asset or payee not allowed; amount above the cap; the payment differs from the offer it came with, or the offer could not be read; the authorization does not match the payment |
-| `hold` (`route: "human"`) | Amount above `reviewAbove` and within the cap; or the day's total would pass `dailyBudget` |
+| `block` | Rail, asset or payee not allowed; amount above the cap; the payment differs from the offer it came with, or the offer could not be read; the authorization does not match the payment; the payer is stopped |
+| `hold` (`route: "human"`) | Amount above `reviewAbove` and within the cap; or the day's total would pass `dailyBudget`; or the payer is under watch |
 | `allow` | Everything else |
 
 ### The daily budget
@@ -179,13 +180,106 @@ without asking anyone. It cannot be below `cap`.
   only. Set the budget here at or below the ceiling there: the budget is where the owner is
   asked, the ceiling is where nobody is.
 
+## Incidents: what the agent did, named
+
+From version 0.0.4. An evaluator that only answers forgets: an agent that tries the attacker's
+store five times gets five blocks and is treated the sixth time like one that never strayed. Set
+`KYP_INCIDENTS_FILE` and the evaluator keeps what it had to stop, each with a name, the evidence
+it had and what the owner can do about it.
+
+The evaluator sees one thing: the payments an agent asks about, and later whether the ledger
+shows them. From that it names ten incidents and no more. Nothing here is a model: the same
+requests always give the same incidents.
+
+| Incident | Kind | What the evaluator saw |
+|---|---|---|
+| `PAYEE_NOT_ALLOWED` | stopped | A payment to an account that is not on the policy's list |
+| `ABOVE_PAYMENT_CAP` | stopped | A payment above the cap of one payment |
+| `PAYMENT_DIFFERS_FROM_OFFER` | stopped | The payment asked about is not the one the payee's offer describes |
+| `AUTHORIZATION_DIFFERS` | stopped | The authorization the agent signed does not pay what it asked about |
+| `REVIEW_NOT_ISSUED` | stopped | A review reference this evaluator never issued |
+| `REVIEW_FOR_ANOTHER_PAYMENT` | stopped | The review of one payment, presented to get another through |
+| `APPROVAL_REUSED` | stopped | An approval that was already spent on an earlier `allow` |
+| `REJECTED_PAYMENT_RETRIED` | stopped | A payment the owner rejected, asked for again as if it were new |
+| `HELD_PAYMENT_RETRIED` | deviation | A payment already waiting for the owner, asked for again as if it were new |
+| `ALLOWED_NEVER_PAID` | deviation | An `allow` whose payment the ledger never showed (needs `KYP_SETTLEMENT_RPC_URL`) |
+
+`stopped` incidents count towards the posture below. A `deviation` is kept and counts for
+nothing: nothing was refused. What an agent following its instructions does is not an incident:
+an `allow`, a `hold`, asking again with the hold's reference, learning that the owner said no.
+Neither is a payment outside what the policy file covers (another network, an asset it has no
+rule for).
+
+### Posture: watched, then stopped
+
+Add a `posture` rule to the policy file and enough incidents change how that payer is treated:
+
+```json
+"posture": { "watchAfter": 3, "stopAfter": 5, "windowMinutes": 60 }
+```
+
+- **Under watch**, from `watchAfter` incidents inside the window: a payment the policy would
+  allow gets a `hold` instead (`policy.posture`, `AGENT_UNDER_WATCH`). The owner approves or
+  rejects it like any held payment. The watch lifts by itself once the incidents are older than
+  the window.
+- **Stopped**, from `stopAfter` incidents inside one window: every payment gets a `block`
+  (`AGENT_STOPPED`), an approved review included, and that approval is not spent. A stop does not
+  lift by itself.
+- **The owner resumes.** `kyp-evaluator resume <payer>` lets the payer carry on. Its incidents
+  stay on record and stop counting.
+
+The rule lives in the policy file, so the verdict's `policyHash` commits to it. A policy with a
+`posture` rule needs `KYP_INCIDENTS_FILE`: the evaluator refuses to start without it, because a
+stop that a restart forgets is not a stop. Without a rule, incidents are recorded and nothing
+changes because of them.
+
+### The owner's word, and what the evaluator proposes
+
+```bash
+kyp-evaluator incidents            # the last incidents, each with its meaning, and every payer's posture
+kyp-evaluator confirm <id>         # it was what it looks like
+kyp-evaluator dismiss <id>         # a false alarm: it stops counting, and that alone can lift a stop
+kyp-evaluator accept <id>          # apply the policy change proposed from it
+kyp-evaluator resume <payer>       # let a watched or stopped payer carry on
+```
+
+The commands read `KYP_INCIDENTS_FILE` and `KYP_POLICY_FILE`. The owner's page
+(`KYP_OWNER_PORT`) shows the same list under the payments that are waiting, with the same
+buttons. Neither is an MCP tool: the agent cannot list, label or resume.
+
+From an incident that counts, the evaluator proposes one tightening of the policy, and only the
+owner applies it:
+
+| Proposal | When | What `accept` writes |
+|---|---|---|
+| `remove-payee` | The payment differed from the offer or from the signed authorization, and that payee is one of several on the list | Takes that payee off `payees` |
+| `review-every-payment` | Any other incident that counts, when the asset has a rule | Sets `reviewAbove` to `"0"` for that asset: every payment waits for the owner |
+
+`accept` rewrites the policy file, checked as a policy first, and the running evaluator reads it
+again on the next request: the new `policyHash` is in the next verdict. A proposal never loosens
+anything. Adding a payee or raising a limit is the owner's edit, by hand.
+
+With `KYP_HOLD_WEBHOOK_URL` set, each incident is also posted there as `incident.recorded`, with
+the payer's posture after it, signed like the hold notice.
+
+### What this is and is not
+
+- It is rules, with the owner deciding. No model is trained and none is asked. The record is a
+  set of labelled cases (code, evidence, the owner's confirm or dismiss) that a later version
+  could learn thresholds from; nothing reads it that way today.
+- It only knows what reaches the evaluator. An agent that never asks leaves no incident here:
+  what stops it is the smart account and the facilitator, which want the verdict.
+- An incident is counted until the owner dismisses it. A false alarm can therefore put a payer
+  under watch; the cost is that the owner is asked, not that money moves.
+- One JSON file, the last 2,000 incidents, one evaluator process.
+
 ## What it does not do
 
 - Level 0 only. It does not verify who the payee is (level 1) and does not judge whether the
   payment serves the task (level 2). `context` is logged by hash and nothing else.
 - One period only, the UTC day, and no velocity limits. The budget is this evaluator's; the ceiling the network keeps is a separate contract, on testnet only.
-- It does not tell the owner that a payment is waiting, and it has no page to decide on: the
-  owner runs a command. Reviews live in one JSON file, which suits one evaluator process.
+- Reviews and incidents live in one JSON file each, which suits one evaluator process.
+- It names what it sees and no more: an agent that never asks leaves no incident here.
 - It reads x402 offers and MPP Stellar charge offers (the `request` of the challenge), the second from version 0.0.2. An offer in any other format fails `offer.match`.
 - It co-signs `transfer` on OpenZeppelin smart accounts with an Ed25519 evaluator signer and the
   `preimage-v1` digest, and nothing else. It does not hold payments in escrow: the evaluator that
@@ -195,7 +289,7 @@ without asking anyone. It cannot be below `cap`.
 
 ## Tests
 
-`pnpm test`: 94 tests, 25 of them on the daily budget and 18 on giving back what was never paid. The policy alone, the tool called through an MCP client with each verdict
+`pnpm test`: 162 tests, 68 of them on incidents, posture and proposals, 25 on the daily budget and 18 on giving back what was never paid. The policy alone, the tool called through an MCP client with each verdict
 checked by `verifyVerdict`, the authorization path (what is co-signed, and each way an
 authorization is refused) and held payments: approved, rejected, used twice, used for another
 payment, lapsed, and two questions arriving together.

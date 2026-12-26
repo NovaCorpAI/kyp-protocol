@@ -23,6 +23,18 @@ export interface AssetRule {
   dailyBudget?: bigint;
 }
 
+/**
+ * How many incidents change the way a payer is treated (see incidents.ts).
+ * Inside one window of `windowMinutes`: from `watchAfter` incidents every
+ * payment waits for the owner; from `stopAfter` every payment is blocked until
+ * the owner resumes the payer.
+ */
+export interface PostureRule {
+  watchAfter: number;
+  stopAfter: number;
+  windowMinutes: number;
+}
+
 export interface Policy {
   /** Accounts this evaluator answers for. */
   payers: string[];
@@ -30,6 +42,8 @@ export interface Policy {
   assets: AssetRule[];
   /** Allow list of payee accounts. Absent: any payee. */
   payees?: string[];
+  /** Absent: incidents are recorded and change nothing. `evaluate` alone does not apply it, because it has no memory. */
+  posture?: PostureRule;
 }
 
 export class PolicyError extends Error {
@@ -58,6 +72,20 @@ const units = (value: unknown, name: string): bigint => {
   return BigInt(value);
 };
 
+function postureRule(raw: unknown): PostureRule {
+  if (!isObject(raw)) throw new PolicyError("posture must be an object with watchAfter, stopAfter and windowMinutes");
+  const unknown = Object.keys(raw).find((key) => !["watchAfter", "stopAfter", "windowMinutes"].includes(key));
+  if (unknown) throw new PolicyError(`unknown field ${unknown} in posture`, "a field this evaluator ignores would be a rule it does not enforce");
+  const count = (name: "watchAfter" | "stopAfter" | "windowMinutes", most: number): number => {
+    const value = raw[name];
+    if (!Number.isInteger(value) || (value as number) < 1 || (value as number) > most) throw new PolicyError(`posture.${name} must be a whole number from 1 to ${most}`);
+    return value as number;
+  };
+  const rule = { watchAfter: count("watchAfter", 1000), stopAfter: count("stopAfter", 1000), windowMinutes: count("windowMinutes", 525_600) };
+  if (rule.stopAfter <= rule.watchAfter) throw new PolicyError("posture.stopAfter must be above posture.watchAfter", "an agent is watched first and stopped later");
+  return rule;
+}
+
 /** Parses and checks the policy file. Throws `PolicyError` on anything it does not understand. */
 export function parsePolicy(text: string): Policy {
   let raw: unknown;
@@ -67,7 +95,7 @@ export function parsePolicy(text: string): Policy {
     throw new PolicyError("the policy is not JSON");
   }
   if (!isObject(raw)) throw new PolicyError("the policy must be a JSON object");
-  const unknown = Object.keys(raw).find((key) => !["payers", "rails", "assets", "payees"].includes(key));
+  const unknown = Object.keys(raw).find((key) => !["payers", "rails", "assets", "payees", "posture"].includes(key));
   if (unknown) throw new PolicyError(`unknown policy field ${unknown}`, "a field this evaluator ignores would be a rule it does not enforce");
 
   if (!Array.isArray(raw.rails) || raw.rails.length === 0) throw new PolicyError("rails must list one or more { protocol, network }");
@@ -98,7 +126,8 @@ export function parsePolicy(text: string): Policy {
   if (new Set(assets.map((a) => a.asset)).size !== assets.length) throw new PolicyError("an asset appears twice");
 
   const payees = strings(raw.payees, "payees", false);
-  return { payers: strings(raw.payers, "payers", true)!, rails, assets, ...(payees && { payees }) };
+  const posture = raw.posture === undefined ? undefined : postureRule(raw.posture);
+  return { payers: strings(raw.payers, "payers", true)!, rails, assets, ...(payees && { payees }), ...(posture && { posture }) };
 }
 
 export interface PaymentRequest {

@@ -124,6 +124,7 @@ Registered types in v0:
 | `policy.category`| 0     | Category or purpose restrictions                                   |
 | `offer.match`    | 0     | Amount, asset and payee equal the payee's signed offer             |
 | `human.review`   | 0     | The operator approved (`pass`), rejected (`fail`) or has not yet decided (`flag`) a held payment |
+| `policy.posture` | 0     | The payer's standing after what the evaluator had to stop earlier: under watch (`flag`) or stopped (`fail`) |
 | `payee.verify`   | 1     | The payee is who it claims to be (domain, registry, reputation)    |
 | `intent.match`   | 2     | The payment serves the task the operator delegated                 |
 

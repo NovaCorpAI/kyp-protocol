@@ -10,5 +10,6 @@
       "dailyBudget": "100000000"
     }
   ],
-  "payees": ["stellar:testnet:GDQ6OAYCKEAFLFKGWI45PC4Q6HPNFCZBZLIZYTELC3BHQ3WSB6RQEMJT"]
+  "payees": ["stellar:testnet:GDQ6OAYCKEAFLFKGWI45PC4Q6HPNFCZBZLIZYTELC3BHQ3WSB6RQEMJT"],
+  "posture": { "watchAfter": 3, "stopAfter": 5, "windowMinutes": 60 }
 }

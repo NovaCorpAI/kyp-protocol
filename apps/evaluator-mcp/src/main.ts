@@ -10,6 +10,11 @@
  *   kyp-evaluator reviews              lists the payments held for the owner
  *   kyp-evaluator approve <ref>        the owner approves one: the agent's next question gets an allow
  *   kyp-evaluator reject <ref>         the owner rejects one: the agent's next question gets a block
+ *   kyp-evaluator incidents            what the agent did that had to be stopped, and each payer's posture
+ *   kyp-evaluator confirm <id>         the owner confirms an incident
+ *   kyp-evaluator dismiss <id>         the owner calls one a false alarm: it stops counting
+ *   kyp-evaluator accept <id>          the owner applies the policy change proposed from one: it rewrites the policy file
+ *   kyp-evaluator resume <payer>       the owner lets a watched or stopped payer carry on
  *
  * Environment: KYP_EVALUATOR_SEED_FILE (the file keygen wrote), KYP_POLICY_FILE,
  * KYP_EVALUATOR_ID (how relying parties name this evaluator), KYP_MCP_HOST, KYP_MCP_PORT.
@@ -21,6 +26,9 @@
  * restarts; without it the total is kept in memory and starts again at zero on restart.
  * KYP_SETTLEMENT_RPC_URL (a Stellar RPC server, read only) lets the evaluator give back to the
  * day what it allowed and nobody paid: once a verdict expired, it looks for the transfer.
+ * KYP_INCIDENTS_FILE keeps what the agent did that had to be stopped. With a `posture` rule in
+ * the policy, enough incidents put a payer under watch and then stop it. The running evaluator
+ * reads the policy file again when it changes, so an accepted proposal applies at once.
  * KYP_OWNER_PORT adds a page for the same decisions, on 127.0.0.1 only and behind a token
  * printed at start. KYP_HOLD_WEBHOOK_URL (and optionally KYP_HOLD_WEBHOOK_SECRET) makes the
  * evaluator call that address when it holds a payment.
@@ -29,7 +37,7 @@
  * agent's host starts this process and can read its key, which makes every
  * verdict meaningless (spec 9): stdio is for trying the tool, nothing else.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createServer } from "node:http";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -38,7 +46,8 @@ import { rpc } from "@stellar/stellar-sdk";
 import { publicKeyFromSeed } from "kyp-protocol";
 import type { EvaluatorConfig } from "./check.ts";
 import { parsePolicy } from "./policy.ts";
-import { holdWebhook, newOwnerToken, ownerConsole } from "./owner.ts";
+import { accept, fileIncidents, IncidentError, label, resume, type IncidentStore } from "./incidents.ts";
+import { holdWebhook, incidentReport, incidentWebhook, newOwnerToken, ownerConsole } from "./owner.ts";
 import { decide, fileReviews, ReviewError, type ReviewStore } from "./reviews.ts";
 import { fileAllowances, memoryAllowances, stellarSettlementProbe } from "./settlement.ts";
 import { fileSpending } from "./spending.ts";
@@ -113,6 +122,65 @@ function resolve(status: "approved" | "rejected", ref: string | undefined): void
   }
 }
 
+function incidents(): IncidentStore {
+  const file = process.env.KYP_INCIDENTS_FILE;
+  if (!file) return fail("CONFIG_MISSING", "set KYP_INCIDENTS_FILE", "the file the running evaluator records its incidents in");
+  return fileIncidents(file);
+}
+
+function policyFile(): string {
+  const file = process.env.KYP_POLICY_FILE;
+  if (!file) return fail("CONFIG_MISSING", "set KYP_POLICY_FILE", "the policy file of the running evaluator");
+  return file;
+}
+
+/** Replaces the policy file in one step: a reader sees the old text or the new, never half of either. */
+function writePolicy(text: string): void {
+  const file = policyFile();
+  const next = `${file}.${process.pid}.tmp`;
+  writeFileSync(next, text);
+  renameSync(next, file);
+}
+
+/** One of the owner's commands about incidents. A typed error ends the process with its code. */
+function owner(run: () => unknown): void {
+  try {
+    console.log(JSON.stringify(run(), null, 2));
+  } catch (error) {
+    if (!(error instanceof IncidentError)) throw error;
+    fail(error.code, error.message, error.hint);
+  }
+}
+
+/**
+ * Reads the policy file again when its text changed, and keeps the policy in
+ * force when the new text is not a policy. The policy object is changed in
+ * place: what the evaluator remembers about it stays.
+ */
+function reloadPolicy(settings: EvaluatorConfig, file: string): void {
+  let text: string;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    return;
+  }
+  if (text === settings.policyText || text === refused) return;
+  try {
+    const next = parsePolicy(text);
+    if (next.posture && !settings.incidents) throw new Error("the new policy has a posture rule and this evaluator was started without KYP_INCIDENTS_FILE");
+    const policy = settings.policy as unknown as Record<string, unknown>;
+    for (const key of Object.keys(policy)) delete policy[key];
+    Object.assign(policy, next);
+    settings.policyText = text;
+    settings.log?.({ process: "evaluator-mcp", event: "policy.reloaded" });
+  } catch (error) {
+    settings.log?.({ process: "evaluator-mcp", event: "policy.reload_refused", message: (error as Error).message });
+    // Remembered so the same broken text is not parsed on every request; the policy in force is unchanged.
+    refused = text;
+  }
+}
+let refused: string | undefined;
+
 async function config(): Promise<EvaluatorConfig> {
   const seedFile = process.env.KYP_EVALUATOR_SEED_FILE;
   const policyFile = process.env.KYP_POLICY_FILE;
@@ -138,6 +206,13 @@ async function config(): Promise<EvaluatorConfig> {
     if (!process.env.KYP_REVIEWS_FILE) return fail("CONFIG_MISSING", "KYP_HOLD_WEBHOOK_URL needs KYP_REVIEWS_FILE", "holds are only recorded, and announced, with a reviews file");
     if (!URL.canParse(webhook) || !/^https?:$/.test(new URL(webhook).protocol)) return fail("CONFIG_INVALID", "KYP_HOLD_WEBHOOK_URL must be an http or https address", "for example https://hooks.example/kyp");
   }
+  try {
+    if (parsePolicy(policyText).posture && !process.env.KYP_INCIDENTS_FILE) {
+      return fail("CONFIG_MISSING", "the policy has a posture rule: set KYP_INCIDENTS_FILE", "the file incidents are kept in, so that a stop survives a restart and the owner can resume the payer");
+    }
+  } catch (error) {
+    return fail("POLICY_INVALID", (error as Error).message, "see policy.example.json");
+  }
   const ledgers = rpcUrl ? new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://") }) : undefined;
   try {
     return {
@@ -150,6 +225,8 @@ async function config(): Promise<EvaluatorConfig> {
         },
       }),
       ...(webhook && { onHold: holdWebhook(webhook, { ...(process.env.KYP_HOLD_WEBHOOK_SECRET && { secret: process.env.KYP_HOLD_WEBHOOK_SECRET }), log }) }),
+      ...(process.env.KYP_INCIDENTS_FILE && { incidents: fileIncidents(process.env.KYP_INCIDENTS_FILE) }),
+      ...(webhook && process.env.KYP_INCIDENTS_FILE && { onIncident: incidentWebhook(webhook, { ...(process.env.KYP_HOLD_WEBHOOK_SECRET && { secret: process.env.KYP_HOLD_WEBHOOK_SECRET }), log }) }),
       ...(verifier && ledgers && { stellar: { ed25519Verifier: verifier, latestLedger: async () => (await ledgers.getLatestLedger()).sequence } }),
       policy: parsePolicy(policyText),
       policyText,
@@ -168,8 +245,8 @@ const [command, argument] = process.argv.slice(2);
 if (command === "init") {
   await init(argument);
 } else if (command === "--help" || command === "-h" || command === "help") {
-  console.log("kyp-evaluator init [folder] | keygen <seed file> | reviews | approve <ref> | reject <ref> | --stdio | (no command: serve MCP over HTTP)\nhttps://github.com/NovaCorpAI/kyp-protocol/tree/main/apps/evaluator-mcp");
-} else if (command !== undefined && !["keygen", "reviews", "approve", "reject", "--stdio"].includes(command)) {
+  console.log("kyp-evaluator init [folder] | keygen <seed file> | reviews | approve <ref> | reject <ref> | incidents | confirm <id> | dismiss <id> | accept <id> | resume <payer> | --stdio | (no command: serve MCP over HTTP)\nhttps://github.com/NovaCorpAI/kyp-protocol/tree/main/apps/evaluator-mcp");
+} else if (command !== undefined && !["keygen", "reviews", "approve", "reject", "incidents", "confirm", "dismiss", "accept", "resume", "--stdio"].includes(command)) {
   fail("USAGE", `unknown command ${command}`, "kyp-evaluator --help");
 } else if (command === "keygen") {
   await keygen(argument);
@@ -179,6 +256,22 @@ if (command === "init") {
   resolve("approved", argument);
 } else if (command === "reject") {
   resolve("rejected", argument);
+} else if (command === "incidents") {
+  owner(() => incidentReport(incidents(), readFileSync(policyFile(), "utf8")));
+} else if (command === "confirm" || command === "dismiss") {
+  if (!argument) fail("USAGE", "name the incident", "kyp-evaluator incidents lists them");
+  owner(() => label(incidents(), argument!, command === "confirm" ? "confirmed" : "dismissed"));
+} else if (command === "accept") {
+  if (!argument) fail("USAGE", "name the incident", "kyp-evaluator incidents lists them, each with its proposal");
+  owner(() => {
+    const done = accept(incidents(), argument!, readFileSync(policyFile(), "utf8"));
+    writePolicy(done.policyText);
+    return { applied: done.proposal, incident: done.incident.id, policyFile: policyFile() };
+  });
+} else if (command === "resume") {
+  if (!argument) fail("USAGE", "name the payer", "kyp-evaluator incidents lists each payer and its posture");
+  if (!parsePolicy(readFileSync(policyFile(), "utf8")).payers.includes(argument!)) fail("PAYER_NOT_SERVED", "the policy does not name that payer", "kyp-evaluator incidents lists the payers");
+  owner(() => resume(incidents(), argument!));
 } else if (command === "--stdio") {
   await createEvaluatorServer(await config()).connect(new StdioServerTransport());
 } else {
@@ -191,7 +284,8 @@ if (command === "init") {
     if (!Number.isInteger(ownerPort) || ownerPort < 1 || ownerPort > 65535 || ownerPort === port) fail("CONFIG_INVALID", "KYP_OWNER_PORT must be a port of its own", "for example 4811");
     const token = newOwnerToken();
     // Loopback always, whatever KYP_MCP_HOST says: the owner's page is never exposed with the tool.
-    createServer(ownerConsole(settings.reviews!, { token, ...(settings.log && { log: settings.log }) })).listen(ownerPort, "127.0.0.1", () => {
+    const kept = settings.incidents && { incidents: { store: settings.incidents, policyText: () => readFileSync(policyFile(), "utf8"), writePolicy } };
+    createServer(ownerConsole(settings.reviews!, { token, ...(settings.log && { log: settings.log }), ...kept })).listen(ownerPort, "127.0.0.1", () => {
       // The address carries the owner's token: whoever reads this line can approve.
       console.error(JSON.stringify({ process: "evaluator-mcp", event: "owner.listening", url: `http://127.0.0.1:${ownerPort}/#${token}` }));
     });
@@ -205,6 +299,7 @@ if (command === "init") {
     const transport = new StreamableHTTPServerTransport();
     res.on("close", () => void transport.close());
     try {
+      reloadPolicy(settings, policyFile());
       await createEvaluatorServer(settings).connect(transport);
       await transport.handleRequest(req, res);
     } catch (error) {

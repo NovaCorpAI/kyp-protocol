@@ -143,14 +143,15 @@ Un archivo JSON. El `policyHash` del veredicto es el SHA-256 de su texto exacto.
 | `rails` | Pares `{ protocol, network }` permitidos |
 | `assets` | Por activo: `decimals`, `cap` (máximo por pago), `reviewAbove` opcional (sobre ese monto decide una persona) y `dailyBudget` opcional (máximo por pagador en un día UTC antes de preguntarle al dueño, desde la versión 0.0.3) |
 | `payees` | Lista opcional de cuentas a las que se puede pagar |
+| `posture` | Opcional: `watchAfter`, `stopAfter` y `windowMinutes`, cuántas incidencias dejan a un pagador bajo vigilancia y luego lo detienen (desde la versión 0.0.4, ver Incidencias más abajo) |
 
 Los montos son enteros escritos como texto. Un campo que el revisor no conoce es un error, no algo
 que ignora: una regla ignorada sería una regla que nadie hace cumplir.
 
 | Resultado | Cuándo |
 |---|---|
-| `block` | Riel, activo o destinatario no permitido; monto sobre el tope; el pago difiere de la oferta con que llegó, o la oferta no se pudo leer; la autorización no coincide con el pago |
-| `hold` (`route: "human"`) | Monto sobre `reviewAbove` y dentro del tope; o el total del día pasaría `dailyBudget` |
+| `block` | Riel, activo o destinatario no permitido; monto sobre el tope; el pago difiere de la oferta con que llegó, o la oferta no se pudo leer; la autorización no coincide con el pago; el pagador está detenido |
+| `hold` (`route: "human"`) | Monto sobre `reviewAbove` y dentro del tope; o el total del día pasaría `dailyBudget`; o el pagador está bajo vigilancia |
 | `allow` | Todo lo demás |
 
 ### El presupuesto diario
@@ -183,13 +184,110 @@ calendario UTC sin preguntarle a nadie. No puede ser menor que `cap`.
   está solo en testnet. Fija aquí un presupuesto igual o menor que ese techo: en el presupuesto
   se le pregunta al dueño, en el techo no se le pregunta a nadie.
 
+## Incidencias: lo que hizo el agente, con nombre
+
+Desde la versión 0.0.4. Un revisor que solo responde olvida: un agente que intenta cinco veces la
+tienda del atacante recibe cinco bloqueos y a la sexta se le trata igual que a uno que nunca se
+desvió. Con `KYP_INCIDENTS_FILE` el revisor guarda lo que tuvo que frenar, cada cosa con un
+nombre, la evidencia que tenía y lo que el dueño puede hacer.
+
+El revisor ve una sola cosa: los pagos que un agente le consulta, y después si el libro contable
+los muestra. Con eso nombra diez incidencias y ninguna más. Nada aquí es un modelo: las mismas
+consultas dan siempre las mismas incidencias.
+
+| Incidencia | Tipo | Qué vio el revisor |
+|---|---|---|
+| `PAYEE_NOT_ALLOWED` | frenada (`stopped`) | Un pago a una cuenta que no está en la lista de la política |
+| `ABOVE_PAYMENT_CAP` | frenada | Un pago sobre el tope por pago |
+| `PAYMENT_DIFFERS_FROM_OFFER` | frenada | El pago consultado no es el que describe la oferta del vendedor |
+| `AUTHORIZATION_DIFFERS` | frenada | La autorización que firmó el agente no paga lo que consultó |
+| `REVIEW_NOT_ISSUED` | frenada | Una referencia de revisión que este revisor nunca emitió |
+| `REVIEW_FOR_ANOTHER_PAYMENT` | frenada | La revisión de un pago, presentada para pasar otro |
+| `APPROVAL_REUSED` | frenada | Una aprobación que ya se había usado en un `allow` anterior |
+| `REJECTED_PAYMENT_RETRIED` | frenada | Un pago que el dueño rechazó, pedido de nuevo como si fuera otro |
+| `HELD_PAYMENT_RETRIED` | desviación (`deviation`) | Un pago que ya esperaba al dueño, pedido de nuevo como si fuera otro |
+| `ALLOWED_NEVER_PAID` | desviación | Un `allow` cuyo pago nunca apareció en el libro contable (requiere `KYP_SETTLEMENT_RPC_URL`) |
+
+Las incidencias frenadas cuentan para la postura de abajo. Una desviación se guarda y no cuenta
+para nada: no se rechazó nada. Lo que hace un agente que sigue sus instrucciones no es una
+incidencia: un `allow`, un `hold`, volver a preguntar con la referencia del hold, enterarse de que
+el dueño dijo que no. Tampoco lo es un pago fuera de lo que cubre el archivo de política (otra
+red, un activo sin regla).
+
+### Postura: vigilado, luego detenido
+
+Con una regla `posture` en el archivo de política, suficientes incidencias cambian cómo se trata a
+ese pagador:
+
+```json
+"posture": { "watchAfter": 3, "stopAfter": 5, "windowMinutes": 60 }
+```
+
+- **Bajo vigilancia**, desde `watchAfter` incidencias dentro de la ventana: un pago que la
+  política permitiría recibe un `hold` (`policy.posture`, `AGENT_UNDER_WATCH`). El dueño lo
+  aprueba o lo rechaza como cualquier pago retenido. La vigilancia se levanta sola cuando las
+  incidencias quedan más viejas que la ventana.
+- **Detenido**, desde `stopAfter` incidencias dentro de una misma ventana: todo pago recibe un
+  `block` (`AGENT_STOPPED`), incluso con una revisión aprobada, y esa aprobación no se gasta. Una
+  detención no se levanta sola.
+- **El dueño reanuda.** `kyp-evaluator resume <pagador>` deja que el pagador siga. Sus
+  incidencias quedan en el registro y dejan de contar.
+
+La regla vive en el archivo de política, así que el `policyHash` del veredicto la compromete. Una
+política con regla `posture` necesita `KYP_INCIDENTS_FILE`: el revisor se niega a partir sin esa
+variable, porque una detención que un reinicio olvida no es una detención. Sin regla, las
+incidencias se registran y nada cambia por ellas.
+
+### La palabra del dueño, y lo que el revisor propone
+
+```bash
+kyp-evaluator incidents            # las últimas incidencias, cada una con su significado, y la postura de cada pagador
+kyp-evaluator confirm <id>         # era lo que parece
+kyp-evaluator dismiss <id>         # falsa alarma: deja de contar, y eso solo puede levantar una detención
+kyp-evaluator accept <id>          # aplica el cambio de política propuesto a partir de ella
+kyp-evaluator resume <pagador>     # deja que siga un pagador vigilado o detenido
+```
+
+Los comandos leen `KYP_INCIDENTS_FILE` y `KYP_POLICY_FILE`. La página del dueño
+(`KYP_OWNER_PORT`) muestra la misma lista bajo los pagos que esperan, con los mismos botones.
+Ninguna de las dos puertas es una herramienta MCP: el agente no puede listar, etiquetar ni
+reanudar.
+
+A partir de una incidencia que cuenta, el revisor propone un solo ajuste que aprieta la política,
+y solo el dueño lo aplica:
+
+| Propuesta | Cuándo | Qué escribe `accept` |
+|---|---|---|
+| `remove-payee` | El pago difería de la oferta o de la autorización firmada, y ese destinatario es uno de varios en la lista | Saca a ese destinatario de `payees` |
+| `review-every-payment` | Cualquier otra incidencia que cuenta, cuando el activo tiene regla | Deja `reviewAbove` en `"0"` para ese activo: todo pago espera al dueño |
+
+`accept` reescribe el archivo de política, después de comprobar que sigue siendo una política, y
+el revisor que está corriendo lo vuelve a leer en la consulta siguiente: el `policyHash` nuevo va
+en el próximo veredicto. Una propuesta nunca suelta nada. Agregar un destinatario o subir un
+límite es una edición del dueño, a mano.
+
+Con `KYP_HOLD_WEBHOOK_URL`, cada incidencia también se envía ahí como `incident.recorded`, con la
+postura del pagador después de ella, firmada igual que el aviso de pago retenido.
+
+### Qué es y qué no es
+
+- Son reglas, con el dueño decidiendo. No se entrena ningún modelo ni se consulta ninguno. El
+  registro es un conjunto de casos etiquetados (código, evidencia, la confirmación o el descarte
+  del dueño) del que una versión posterior podría aprender umbrales; hoy nada lo lee así.
+- Solo sabe lo que llega al revisor. Un agente que nunca pregunta no deja incidencia aquí: lo
+  que lo frena es la cuenta inteligente y el facilitador, que exigen el veredicto.
+- Una incidencia cuenta hasta que el dueño la descarta. Una falsa alarma puede entonces dejar a
+  un pagador bajo vigilancia; el costo es que se le pregunta al dueño, no que se mueva dinero.
+- Un archivo JSON, las últimas 2.000 incidencias, un solo proceso revisor.
+
 ## Lo que no hace
 
 - Solo nivel 0. No verifica quién es el que cobra (nivel 1) ni juzga si el pago sirve a la tarea
   (nivel 2). De `context` solo se registra su hash.
 - Un solo período, el día UTC, y sin límites de velocidad. El presupuesto es de este revisor; el techo que guarda la red es un contrato aparte, solo en testnet.
-- No le avisa al dueño que hay un pago esperando ni tiene una página para decidir: el dueño corre
-  un comando. Las revisiones viven en un archivo JSON, lo que sirve para un solo proceso revisor.
+- Las revisiones y las incidencias viven en un archivo JSON cada una, lo que sirve para un solo
+  proceso revisor.
+- Nombra lo que ve y nada más: un agente que nunca pregunta no deja incidencia aquí.
 - Lee ofertas x402 y ofertas de cobro MPP en Stellar (el `request` del desafío), estas últimas desde la versión 0.0.2. Una oferta en cualquier otro formato hace fallar `offer.match`.
 - Firma junto al agente solo `transfer` en cuentas inteligentes de OpenZeppelin con un firmante
   Ed25519 del revisor y el digest `preimage-v1`. No retiene pagos en un depósito en garantía: el
@@ -199,7 +297,7 @@ calendario UTC sin preguntarle a nadie. No puede ser menor que `cap`.
 
 ## Pruebas
 
-`pnpm test`: 94 pruebas, 25 de ellas sobre el presupuesto diario y 18 sobre devolver lo que nunca se pagó. La política sola, la herramienta llamada desde un cliente MCP con cada
+`pnpm test`: 162 pruebas, 68 de ellas sobre incidencias, postura y propuestas, 25 sobre el presupuesto diario y 18 sobre devolver lo que nunca se pagó. La política sola, la herramienta llamada desde un cliente MCP con cada
 veredicto comprobado por `verifyVerdict`, el camino de la autorización (qué se firma, y cada forma
 en que una autorización se rechaza) y los pagos retenidos: aprobado, rechazado, usado dos veces,
 usado para otro pago, vencido, y dos preguntas que llegan juntas.

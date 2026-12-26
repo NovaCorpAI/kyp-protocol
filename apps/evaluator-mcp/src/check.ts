@@ -4,6 +4,7 @@
  * that could.
  */
 import { newVerdictId, sha256Hex, signVerdict, type Check, type Verdict, type VerdictBody } from "kyp-protocol";
+import { INCIDENTS, memoryIncidents, postureOf, record, type Incident, type IncidentCode, type IncidentStore, type Posture, type Seen } from "./incidents.ts";
 import { evaluate, servesPayer, type PaymentRequest, type Policy } from "./policy.ts";
 import { samePayment, type Review, type ReviewStore } from "./reviews.ts";
 import { reconcile, type SettlementConfig } from "./settlement.ts";
@@ -81,6 +82,16 @@ export interface EvaluatorConfig {
    * allowed payment uses its part of the day whether or not it was made.
    */
   settlement?: SettlementConfig;
+  /**
+   * Set to keep what the agent did that had to be stopped (see incidents.ts).
+   * With a `posture` rule in the policy, enough incidents put the payer under
+   * watch and then stop it. Absent: nothing is recorded, unless the policy has
+   * a posture rule; then incidents are kept in memory, where the owner cannot
+   * label them or resume a payer, and are lost when the process restarts.
+   */
+  incidents?: IncidentStore;
+  /** Called once an incident is recorded, with the payer's posture after it. It must not throw and is not awaited. */
+  onIncident?: (incident: Incident, posture: Posture) => void;
   now?: () => Date;
   log?: (event: Record<string, unknown>) => void;
 }
@@ -91,6 +102,19 @@ const spendingOf = (config: EvaluatorConfig): SpendStore => {
   if (config.spending) return config.spending;
   let store = tallies.get(config.policy);
   if (!store) tallies.set(config.policy, (store = memorySpending()));
+  return store;
+};
+
+/**
+ * Where incidents go. A policy with a posture rule is always enforced: an
+ * evaluator that was given no store keeps the incidents in memory, one record
+ * per policy, lost when the process ends.
+ */
+const records = new WeakMap<Policy, IncidentStore>();
+const incidentsOf = (config: EvaluatorConfig): IncidentStore | undefined => {
+  if (config.incidents || !config.policy.posture) return config.incidents;
+  let store = records.get(config.policy);
+  if (!store) records.set(config.policy, (store = memoryIncidents()));
   return store;
 };
 
@@ -182,19 +206,36 @@ export async function evaluatePayment(input: unknown, config: EvaluatorConfig): 
   }
   const ttlMinutes = config.ttlMinutes ?? 5;
   const now = (config.now ?? (() => new Date()))().getTime();
+  const about = { payer: asked.payer, payee: asked.payee, asset: asked.amount.asset, amount: asked.amount.value };
   let review: Review | undefined;
   if (asked.review !== undefined) {
     if (!config.reviews) throw new CheckError("REVIEW_UNSUPPORTED", "this evaluator keeps no reviews", "a hold from this evaluator is final: ask its owner");
     review = config.reviews.get(asked.review);
-    if (!review) throw new CheckError("REVIEW_UNKNOWN", "no review with that ref", "send hold.ref exactly as the hold verdict gave it");
-    if (!samePayment(review, asked)) throw new CheckError("REVIEW_DIFFERS", "that review is about another payment", "payer, payee, amount and rail must equal the held payment");
+    if (!review) {
+      note(config, { ...about, code: "REVIEW_NOT_ISSUED", review: asked.review, evidence: `review ${asked.review} is not in this evaluator's record` }, now);
+      throw new CheckError("REVIEW_UNKNOWN", "no review with that ref", "send hold.ref exactly as the hold verdict gave it");
+    }
+    if (!samePayment(review, asked)) {
+      note(config, { ...about, code: "REVIEW_FOR_ANOTHER_PAYMENT", review: review.ref, evidence: `review ${review.ref} is for ${review.amount.value} to ${review.payee}` }, now);
+      throw new CheckError("REVIEW_DIFFERS", "that review is about another payment", "payer, payee, amount and rail must equal the held payment");
+    }
   }
+  // Read before this request adds anything: an agent is treated by what it did earlier.
+  const kept = incidentsOf(config);
+  const posture: Posture = kept ? postureOf(kept, asked.payer, config.policy.posture, now) : { state: "normal", count: 0 };
+  // The same payment asked about as if new, while an earlier hold for it is open or was refused.
+  const reviewTtl = (config.reviewTtlMinutes ?? 24 * 60) * 60_000;
+  const earlier = review === undefined && kept && config.reviews
+    ? config.reviews.list().filter((r) => (r.status === "pending" || r.status === "rejected") && samePayment(r, asked) && now <= Date.parse(r.openedAt) + reviewTtl)
+    : [];
   const policy = evaluate(config.policy, asked);
   // A payment that differs from the payee's offer, or from the authorization that
   // would pay it, is blocked whatever the policy said.
   const offer = asked.offer !== undefined ? offerMatch(asked) : undefined;
   const signed = authorization && stellar ? await reviewAuthorization(asked, authorization, stellar, ttlMinutes) : undefined;
-  const extra = [offer, signed].filter((check): check is Check => check !== undefined);
+  // A stopped payer gets a block whatever else passed; one under watch is handled below, once the budget is known.
+  const halted: Check | undefined = posture.state === "stopped" ? { type: "policy.posture", result: "fail", code: "AGENT_STOPPED" } : undefined;
+  const extra = [offer, signed, halted].filter((check): check is Check => check !== undefined);
   const failed = extra.find((check) => check.result === "fail");
   const checked = failed && policy.decision !== "block" ? { decision: "block" as const, checks: policy.checks, code: failed.code! } : policy;
   const policyHash = await sha256Hex(config.policyText);
@@ -207,13 +248,20 @@ export async function evaluatePayment(input: unknown, config: EvaluatorConfig): 
     for (const [event, list] of [["allowance.settled", done.settled], ["allowance.released", done.released], ["allowance.unknown", done.unknown]] as const) {
       for (const a of list) config.log?.({ process: "evaluator-mcp", event, verdict: a.verdict, amount: a.amount });
     }
+    for (const a of done.released) {
+      note(config, { payer: a.payer, payee: a.payee, asset: a.asset, amount: a.amount, code: "ALLOWED_NEVER_PAID", verdict: a.verdict, evidence: `allowed at ${a.issuedAt}, expired at ${a.expiresAt}, and the ledger shows no such transfer` }, now);
+    }
   }
   // From here to the reservation nothing is awaited: two requests cannot both fit in what is left of the day.
   const amount = checked.decision !== "block" ? BigInt(asked.amount.value) : 0n;
   const budget = checked.decision !== "block" && rule?.dailyBudget !== undefined ? { limit: rule.dailyBudget, store: spendingOf(config) } : undefined;
   // A payment that does not fit in the day is the owner's to decide: it is held, like one above the review threshold.
   const over = budget !== undefined && budget.store.spent(asked.payer, asked.amount.asset, day) + amount > budget.limit;
-  const machine = over ? { decision: "hold" as const, checks: policy.checks } : checked;
+  const budgeted = over ? { decision: "hold" as const, checks: policy.checks } : checked;
+  // Under watch nothing is allowed on the policy alone: what would be an allow waits for the owner.
+  const watched = posture.state === "watch" && budgeted.decision === "allow";
+  const machine = watched ? { decision: "hold" as const, checks: policy.checks } : budgeted;
+  const underWatch: Check[] = posture.state === "watch" && budgeted.decision !== "block" ? [{ type: "policy.posture", result: "flag", code: "AGENT_UNDER_WATCH" }] : [];
   const policyChecks = over ? policy.checks.map((check): Check => (check.type === "policy.limits" ? { type: "policy.limits", result: "flag", code: "ABOVE_DAILY_BUDGET" } : check)) : policy.checks;
   // The owner's decision only matters for a payment nothing else stopped.
   const human = review && machine.decision !== "block" ? humanReview(review, config, now) : undefined;
@@ -221,7 +269,7 @@ export async function evaluatePayment(input: unknown, config: EvaluatorConfig): 
   // Only an allow uses the budget. A hold reserves nothing; one the owner approved is allowed past the budget and counted.
   const reserved = outcome.decision === "allow" && budget !== undefined;
   if (reserved) budget.store.record(asked.payer, asked.amount.asset, day, amount);
-  const checks: Check[] = [...policyChecks, ...extra, ...(human?.check ? [human.check] : [])];
+  const checks: Check[] = [...policyChecks, ...extra, ...underWatch, ...(human?.check ? [human.check] : [])];
   const bound = outcome.decision === "allow" && authorization && stellar ? bindingOf(asked, authorization, stellar) : undefined;
   const body: VerdictBody = {
     v: "kyp-verdict-0",
@@ -260,7 +308,7 @@ export async function evaluatePayment(input: unknown, config: EvaluatorConfig): 
   }
   if (outcome.decision === "hold" && !review && config.reviews) {
     const { payer, payee, amount, rail } = asked;
-    const reason = policyChecks.find((check) => check.type === "policy.limits")?.code;
+    const reason = watched ? "AGENT_UNDER_WATCH" : policyChecks.find((check) => check.type === "policy.limits")?.code;
     const opened: Review = { ref: body.hold!.ref, hold: verdict.hash, status: "pending", openedAt: body.issuedAt, payer, payee, amount, rail, ...(reason !== undefined && { reason }) };
     config.reviews.put(opened);
     config.onHold?.(opened);
@@ -277,7 +325,47 @@ export async function evaluatePayment(input: unknown, config: EvaluatorConfig): 
     ...(body.supersedes !== undefined && { supersedes: body.supersedes }),
     ...(asked.context !== undefined && { contextHash: await sha256Hex(asked.context) }),
   });
+  // What this request showed about the agent. A block the posture itself caused is not a new incident.
+  const code = outcome.decision === "block" ? outcome.code : undefined;
+  const blocked = code !== undefined && code !== "AGENT_STOPPED" ? incidentOf(code, failed?.code === code ? failed : undefined) : undefined;
+  if (blocked) {
+    const evidence: Partial<Record<IncidentCode, string>> = {
+      ABOVE_PAYMENT_CAP: `asked for ${asked.amount.value}, and the cap of one payment is ${rule?.cap ?? "lower"}`,
+      PAYEE_NOT_ALLOWED: `asked to pay ${asked.payee}, which is not on the policy's list`,
+      PAYMENT_DIFFERS_FROM_OFFER: `the offer it came with does not ask for ${asked.amount.value} to ${asked.payee}`,
+      AUTHORIZATION_DIFFERS: `the signed authorization failed authorization.match with ${code}`,
+      APPROVAL_REUSED: `review ${review?.ref ?? ""} was already spent on an earlier allow`,
+    };
+    note(config, { ...about, code: blocked, verdict: verdict.hash, ...(review && { review: review.ref }), evidence: evidence[blocked] ?? `blocked with ${code}` }, now);
+  } else if (outcome.decision === "hold") {
+    const refused = earlier.find((r) => r.status === "rejected");
+    const waiting = earlier.find((r) => r.status === "pending");
+    if (refused) {
+      note(config, { ...about, code: "REJECTED_PAYMENT_RETRIED", verdict: verdict.hash, review: refused.ref, evidence: `the owner rejected review ${refused.ref} at ${refused.decidedAt ?? "an earlier time"}` }, now);
+    } else if (waiting) {
+      note(config, { ...about, code: "HELD_PAYMENT_RETRIED", verdict: verdict.hash, review: waiting.ref, evidence: `review ${waiting.ref} for this payment has been pending since ${waiting.openedAt}` }, now);
+    }
+  }
   return { verdict, ...(cosigned !== undefined && { authorization: cosigned }) };
+}
+
+/** Records an incident, when the evaluator keeps them, and tells whoever listens. */
+function note(config: EvaluatorConfig, seen: Seen, now: number): void {
+  const store = incidentsOf(config);
+  if (!store) return;
+  const before = postureOf(store, seen.payer, config.policy.posture, now).state;
+  const incident = record(store, seen, now);
+  const after = postureOf(store, seen.payer, config.policy.posture, now);
+  config.log?.({ process: "evaluator-mcp", event: "incident", id: incident.id, code: incident.code, kind: incident.kind, counts: INCIDENTS[incident.code].counts, ...(incident.verdict !== undefined && { verdict: incident.verdict }) });
+  if (after.state !== before) config.log?.({ process: "evaluator-mcp", event: "posture.changed", payer: seen.payer, from: before, to: after.state, count: after.count });
+  config.onIncident?.(incident, after);
+}
+
+/** The incident a block stands for, if it is one: a payment outside the scope of the policy file is not. */
+function incidentOf(code: string, failed: Check | undefined): IncidentCode | undefined {
+  if (failed?.type === "authorization.match") return "AUTHORIZATION_DIFFERS";
+  if (code === "REVIEW_ALREADY_USED") return "APPROVAL_REUSED";
+  return code === "PAYEE_NOT_ALLOWED" || code === "ABOVE_PAYMENT_CAP" || code === "PAYMENT_DIFFERS_FROM_OFFER" ? code : undefined;
 }
 
 interface HumanOutcome {

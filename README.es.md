@@ -35,7 +35,7 @@ git clone https://github.com/NovaCorpAI/kyp-protocol.git
 cd kyp-protocol
 pnpm install       # cerca de un minuto
 pnpm demo          # el protocolo en la testnet de Stellar: 10 de 10 pasos
-pnpm demo:agent    # un agente compra, lo engañan y lo detienen: 17 de 17 comprobaciones
+pnpm demo:agent    # un agente compra, lo engañan, lo vigilan y lo detienen: 21 de 21 comprobaciones
 pnpm demo:mpp      # el mismo veredicto por un segundo riel, MPP: 18 de 18 comprobaciones
 ```
 
@@ -124,7 +124,7 @@ especificación está en v0 y va a cambiar.
 | Contrato de política Soroban (`contracts/kyp-policy`) | 28 pruebas unitarias; desplegado en testnet y mainnet |
 | Contrato del techo diario (`contracts/kyp-daily-limit`) | La política de límite de gasto de OpenZeppelin sin el evento que los facilitadores x402 rechazan; 26 pruebas unitarias; solo en testnet |
 | Facilitador KYP (`apps/facilitator`) | Servicio x402 (`/verify`, `/settle`, `/supported`); 37 pruebas; liquidó en testnet y mainnet |
-| Revisor sobre MCP (`apps/evaluator-mcp`) | La herramienta `kyp_check_payment` sobre un archivo de política de nivel 0 (destinatarios permitidos, tope por pago, presupuesto por día, umbral de revisión); ata el veredicto y agrega la segunda firma en transferencias de cuentas inteligentes; registra los pagos retenidos para que el dueño los apruebe o rechace; devuelve al día lo que permitió y nunca se pagó; 94 pruebas; liquidó en testnet desde un agente real (`examples/agent-mcp`) |
+| Revisor sobre MCP (`apps/evaluator-mcp`) | La herramienta `kyp_check_payment` sobre un archivo de política de nivel 0 (destinatarios permitidos, tope por pago, presupuesto por día, umbral de revisión); ata el veredicto y agrega la segunda firma en transferencias de cuentas inteligentes; registra los pagos retenidos para que el dueño los apruebe o rechace; devuelve al día lo que permitió y nunca se pagó; le pone nombre a lo que tuvo que frenar y, con suficiente, deja al agente bajo vigilancia o lo detiene hasta que el dueño lo reanude; 162 pruebas; liquidó en testnet desde un agente real (`examples/agent-mcp`) |
 | KYP sobre MPP (`packages/mpp`) | Gancho del cliente y puerta del vendedor para el método de cobro de Stellar; 116 pruebas; dos pagos liquidados en testnet (2026-12-22). No está en mainnet ni se exige en la cadena: ver su README |
 | Consola del dueño y demo alojada (`apps/site`) | En vivo sobre testnet |
 
@@ -191,6 +191,7 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-24 | `kyp-mpp` y `kyp-evaluator` 0.0.2 en npm | `packages/mpp` |
 | 12-24 | `kyp-verify` 0.0.1 en PyPI | `implementations/python` |
 | 12-25 | Presupuesto diario en el revisor: sobre él decide el dueño, y lo que se permitió y nunca se pagó vuelve a él. Un techo por día que hace cumplir la red, como segundo contrato de política, en testnet. Las demos avisan cuando la red las hace esperar. `kyp-evaluator` 0.0.3 en npm | `apps/evaluator-mcp`, `contracts/kyp-daily-limit`, `examples/` |
+| 12-25 | El revisor recuerda: diez incidencias con nombre y evidencia, una regla de postura en la política (vigilado, luego detenido, reanudado por el dueño), etiquetas y cambios de política que aplica el dueño. Reglas, no un modelo. `kyp-evaluator` 0.0.4 en npm | `apps/evaluator-mcp`, `examples/agent-mcp` |
 
 ## Lo que viene
 

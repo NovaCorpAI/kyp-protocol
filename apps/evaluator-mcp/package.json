@@ -1,7 +1,7 @@
 {
   "name": "kyp-evaluator",
-  "version": "0.0.3",
-  "description": "KYP evaluator as an MCP server: the kyp_check_payment tool, a declarative policy, holds the owner resolves, and the Stellar smart account co-signature.",
+  "version": "0.0.4",
+  "description": "KYP evaluator as an MCP server: the kyp_check_payment tool, a declarative policy, holds the owner resolves, a record of incidents that puts an agent under watch or stops it, and the Stellar smart account co-signature.",
   "license": "Apache-2.0",
   "author": "NovaCorpAI SpA",
   "repository": {

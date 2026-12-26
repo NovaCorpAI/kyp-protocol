@@ -34,7 +34,7 @@ git clone https://github.com/NovaCorpAI/kyp-protocol.git
 cd kyp-protocol
 pnpm install       # about a minute
 pnpm demo          # the protocol on Stellar testnet: 10 of 10 steps
-pnpm demo:agent    # an agent shops, is fooled and is stopped: 17 of 17 checks
+pnpm demo:agent    # an agent shops, is fooled, is watched and is stopped: 21 of 21 checks
 pnpm demo:mpp      # the same verdict over a second rail, MPP: 18 of 18 checks
 ```
 
@@ -122,7 +122,7 @@ at v0 and will change.
 | Soroban policy contract (`contracts/kyp-policy`) | 28 unit tests; deployed on testnet and mainnet |
 | Daily ceiling contract (`contracts/kyp-daily-limit`) | OpenZeppelin's spending limit policy without the event x402 facilitators refuse; 26 unit tests; on testnet only |
 | KYP facilitator (`apps/facilitator`) | x402 service (`/verify`, `/settle`, `/supported`); 37 tests; settled on testnet and mainnet |
-| Evaluator over MCP (`apps/evaluator-mcp`) | The `kyp_check_payment` tool over a level 0 policy file (allowed payees, a cap per payment, a budget per day, a review threshold); binds and co-signs smart account transfers; records held payments for the owner to approve or reject; gives back to the day what was allowed and never paid; 94 tests; settled on testnet from a real agent (`examples/agent-mcp`) |
+| Evaluator over MCP (`apps/evaluator-mcp`) | The `kyp_check_payment` tool over a level 0 policy file (allowed payees, a cap per payment, a budget per day, a review threshold); binds and co-signs smart account transfers; records held payments for the owner to approve or reject; gives back to the day what was allowed and never paid; names what it had to stop, and from enough of it puts the agent under watch or stops it until the owner resumes it; 162 tests; settled on testnet from a real agent (`examples/agent-mcp`) |
 | KYP on MPP (`packages/mpp`) | Client hook and seller gate for the Stellar charge method; 116 tests; two payments settled on testnet (2026-12-22). Not on mainnet, and not enforced on chain: see its README |
 | Owner console and hosted demo (`apps/site`) | Live on testnet |
 
@@ -185,6 +185,7 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | 12-24 | `kyp-mpp` and `kyp-evaluator` 0.0.2 on npm | `packages/mpp` |
 | 12-24 | `kyp-verify` 0.0.1 on PyPI | `implementations/python` |
 | 12-25 | A daily budget in the evaluator: above it the owner decides, and what was allowed and never paid goes back to it. A ceiling per day the network enforces, as a second policy contract, on testnet. The demos say so when the network makes them wait. `kyp-evaluator` 0.0.3 on npm | `apps/evaluator-mcp`, `contracts/kyp-daily-limit`, `examples/` |
+| 12-25 | The evaluator remembers: ten named incidents with their evidence, a posture rule in the policy (watched, then stopped, resumed by the owner), labels and policy changes the owner applies. Rules, not a model. `kyp-evaluator` 0.0.4 on npm | `apps/evaluator-mcp`, `examples/agent-mcp` |
 
 ## What comes next
 

@@ -5,7 +5,7 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { Keypair } from "@stellar/stellar-sdk";
-import { attackerWallet, ED25519_VERIFIER, evaluatorKey, here, loadState, LOCAL, NETWORK, policyText, PORTS, RPC_URL } from "./net.ts";
+import { attackerWallet, caip, ED25519_VERIFIER, evaluatorKey, here, loadState, LOCAL, NETWORK, policyText, PORTS, RPC_URL } from "./net.ts";
 
 export interface Services {
   stop(): void;
@@ -18,6 +18,17 @@ export interface Services {
    * process of its own, holding the reviews file and no key. The agent has no such door.
    */
   owner(decision: "approve" | "reject", ref: string): void;
+  /** What the evaluator recorded about the agent, and how it treats the account: the owner's `incidents` command. */
+  incidents(): IncidentReport;
+  /** The owner lets the account carry on after a watch or a stop: the `resume` command. */
+  resume(): void;
+  /** The owner edits the policy file: how many incidents put the account under watch, and how many stop it. */
+  posture(rule: { watchAfter: number; stopAfter: number; windowMinutes: number }): void;
+}
+
+export interface IncidentReport {
+  incidents: { id: string; at: string; code: string; kind: string; counts: boolean; meaning: string; evidence: string; proposal?: { change: string } }[];
+  postures: { payer: string; state: "normal" | "watch" | "stopped"; count: number }[];
 }
 
 async function waitFor(url: string, name: string): Promise<void> {
@@ -56,10 +67,20 @@ export async function startServices(onLine: (line: string) => void = () => {}): 
   const reviewsFile = here("./.state.reviews.json");
   writeFileSync(reviewsFile, "[]\n", { mode: 0o600 });
   const evaluatorMain = here("../../apps/evaluator-mcp/src/main.ts");
-  const owner = (decision: "approve" | "reject", ref: string): void => {
-    const done = spawnSync(process.execPath, [evaluatorMain, decision, ref], { env: { ...process.env, KYP_REVIEWS_FILE: reviewsFile, NODE_NO_WARNINGS: "1" }, encoding: "utf8" });
-    if (done.status !== 0) throw new Error(`the owner's ${decision} failed: ${done.stderr.trim()}`);
+  // Where the evaluator records what the agent did that it had to stop. Each run starts with none.
+  const incidentsFile = here("./.state.incidents.json");
+  writeFileSync(incidentsFile, `${JSON.stringify({ incidents: [], resumes: [] })}\n`, { mode: 0o600 });
+  // The owner's commands: a process of their own, with the evaluator's files and none of its keys.
+  const command = (...args: string[]): string => {
+    const done = spawnSync(process.execPath, [evaluatorMain, ...args], { env: { ...process.env, KYP_REVIEWS_FILE: reviewsFile, KYP_INCIDENTS_FILE: incidentsFile, KYP_POLICY_FILE: policyFile, NODE_NO_WARNINGS: "1" }, encoding: "utf8" });
+    if (done.status !== 0) throw new Error(`the owner's ${args[0]} failed: ${done.stderr.trim()}`);
+    return done.stdout;
   };
+  const owner = (decision: "approve" | "reject", ref: string): void => void command(decision, ref);
+  const incidents = (): IncidentReport => JSON.parse(command("incidents")) as IncidentReport;
+  const resume = (): void => void command("resume", caip(state.account));
+  const posture = (rule: { watchAfter: number; stopAfter: number; windowMinutes: number }): void =>
+    writeFileSync(policyFile, `${JSON.stringify({ ...(JSON.parse(policyText()) as Record<string, unknown>), posture: rule }, null, 2)}\n`);
 
   const children: ChildProcess[] = [];
   const run = (file: string, env: Record<string, string>, args: string[] = []): void => {
@@ -74,6 +95,7 @@ export async function startServices(onLine: (line: string) => void = () => {}): 
     // The evaluator: the owner's side. It never sees the agent's key, and the agent never sees this one.
     run(evaluatorMain, {
       KYP_REVIEWS_FILE: reviewsFile,
+      KYP_INCIDENTS_FILE: incidentsFile,
       KYP_EVALUATOR_SEED_FILE: seedFile,
       KYP_POLICY_FILE: policyFile,
       KYP_EVALUATOR_ID: LOCAL.evaluator,
@@ -102,7 +124,7 @@ export async function startServices(onLine: (line: string) => void = () => {}): 
     stop();
     throw error;
   }
-  return { stop, store, attacker, owner };
+  return { stop, store, attacker, owner, incidents, resume, posture };
 }
 
 if (process.argv[1] === here("services.ts")) {
