@@ -282,6 +282,28 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  examples/lying-stores:
+    dependencies:
+      '@stellar/stellar-sdk':
+        specifier: ^17.5.0
+        version: 17.5.0(debug@4.4.3)
+      kyp-agent:
+        specifier: workspace:^
+        version: link:../../packages/agent
+      kyp-protocol:
+        specifier: workspace:^
+        version: link:../../packages/kyp
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@24.19.4)(yaml@2.9.1)
+
   examples/mpp-charge:
     dependencies:
       '@stellar/mpp':
