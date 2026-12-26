@@ -22,6 +22,8 @@ jobs:
       - run: pnpm test
       # The one-file evaluator of docs/WRITE-AN-EVALUATOR.md, questioned through kyp-agent.
       - run: pnpm check:evaluator
+      # The level 2 evaluator that asks SafePay, against a local stand-in: no account, no network.
+      - run: pnpm check:safepay
       - run: pnpm conformance
       - uses: actions/setup-python@v5
         with:

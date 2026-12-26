@@ -193,6 +193,8 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-24 | `kyp-verify` 0.0.1 en PyPI | `implementations/python` |
 | 12-25 | Presupuesto diario en el revisor: sobre él decide el dueño, y lo que se permitió y nunca se pagó vuelve a él. Un techo por día que hace cumplir la red, como segundo contrato de política, en testnet. Las demos avisan cuando la red las hace esperar. `kyp-evaluator` 0.0.3 en npm | `apps/evaluator-mcp`, `contracts/kyp-daily-limit`, `examples/` |
 | 12-25 | El revisor recuerda: diez incidencias con nombre y evidencia, una regla de postura en la política (vigilado, luego detenido, reanudado por el dueño), etiquetas y cambios de política que aplica el dueño. Reglas, no un modelo. `kyp-evaluator` 0.0.4 en npm | `apps/evaluator-mcp`, `examples/agent-mcp` |
+| 12-26 | Un segundo revisor, de nivel 2: lo que pasa las reglas del dueño se consulta a SafePay (verificación del comercio y revisión de la intención, un producto anterior del mismo equipo, usado tal como está publicado) y su respuesta firmada se convierte en `payee.verify` e `intent.match`. Ante cualquier falla, bloquea. 64 pruebas contra un doble que copia el formato y la firma de SafePay; una corrida contra SafePay mismo requiere una cuenta | `examples/safepay-evaluator` |
+| 12-26 | El dueño responde un pago retenido en el teclado; los catálogos de dos tiendas de Impulsa (mismo equipo) comprados con KYP en testnet | `examples/agentpos-buyer/public.ts`, `impulsa.ts` |
 | 12-26 | Un reporte de incidencias firmado (`kyp-incidents-0`, especificación 8.1): el revisor exporta lo que registró de un pagador y su postura, y quien confía en su llave lo verifica sin conexión, en TypeScript o en Python. 18 vectores de conformidad, un esquema JSON y reportes al azar en la prueba cruzada | `packages/kyp`, `apps/evaluator-mcp`, `implementations/python`, `vectors/kyp-incidents-0.json`, `spec/schema/kyp-incidents-0.schema.json` |
 | 12-26 | Un fetch que protege cualquier cliente x402 (`kypX402Fetch`): ningún pago firmado sale sin un allow verificado. Con él, el comprador publicado de AgentPOS compra en tiendas AgentPOS en testnet, sin modificarlo, bajo la política del dueño: 18 de 18 comprobaciones; y una compra de 1 USDC en mainnet en la tienda demo pública de AgentPOS, tx `ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303`. `kyp-agent` 0.0.2 en npm | `packages/agent`, `examples/agentpos-buyer` |
 
@@ -340,6 +342,8 @@ pnpm test                  # verificador contra los vectores, facilitador, evalu
 pnpm conformance           # los vectores contra el verificador de referencia; --cmd "<comando>" para otra implementación
 pnpm conformance:python    # los mismos vectores contra el verificador en Python (requiere Python 3 y el paquete cryptography)
 pnpm check:evaluator       # el revisor propio de un solo archivo, interrogado y verificado con kyp-agent
+pnpm check:safepay         # un revisor de nivel 2 que consulta a SafePay, contra un doble local (sin cuenta ni red)
+pnpm demo:impulsa          # dos catálogos de tiendas de Impulsa comprados con KYP en testnet: retenido y aprobado, retenido y rechazado
 pnpm cross:python          # 1.000 veredictos y reportes de incidencias al azar: los verificadores de TypeScript y Python deben responder lo mismo; --seed repite una corrida
 cargo test -p kyp-policy -p kyp-daily-limit   # en Windows usa la cadena MSVC: cargo +stable-x86_64-pc-windows-msvc
 ```

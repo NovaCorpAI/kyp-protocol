@@ -15,6 +15,7 @@
     "vectors": "pnpm --filter kyp-protocol vectors",
     "conformance": "pnpm --filter kyp-protocol conformance",
     "check:evaluator": "node examples/custom-evaluator/check.ts",
+    "check:safepay": "node examples/safepay-evaluator/check.ts",
     "cross:python": "pnpm --filter kyp-protocol cross --cmd \"python ../../implementations/python/kyp_verify.py --lines\"",
     "conformance:python": "pnpm --filter kyp-protocol conformance --cmd \"python ../../implementations/python/kyp_verify.py\"",
     "demo:mpp": "node examples/mpp-charge/run.ts",

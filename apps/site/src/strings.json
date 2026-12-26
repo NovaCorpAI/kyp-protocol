@@ -411,6 +411,18 @@
         "w": "Testnet",
         "l": "Transaction 1dc4e897…0192"
       },
+      "safepay": {
+        "n": "SafePay Check",
+        "d": "A level 2 evaluator asks SafePay whether the payee is who it claims and whether the purchase matches the task, and verifies SafePay's signature before it signs its own verdict.",
+        "w": "Live service, sandbox",
+        "l": "Example and the live run of 2026-12-26"
+      },
+      "impulsa": {
+        "n": "Impulsa store catalogs",
+        "d": "The published catalogs of two Impulsa stores, sold from local copies. The owner approved one held purchase and rejected the other. The live stores were not paid nor changed.",
+        "w": "Testnet",
+        "l": "Transaction b912949e…0359"
+      },
       "fystack": {
         "n": "Fystack MPC wallet",
         "d": "A custodial-grade wallet that pays only what a verdict allows.",
@@ -418,7 +430,7 @@
         "l": "Transaction d594cff8…2c47"
       },
       "note": "Every link opens a public block explorer. Mainnet ran twice with the owner's own funds: on 2026-12-14 with 6 USDC, and on 2026-12-20 with 5 USDC from an account created with a passkey.",
-      "marks": "Names and logos belong to their owners. KYP is not affiliated with or endorsed by them.",
+      "marks": "Names and logos belong to their owners. KYP is not affiliated with or endorsed by them. AgentPOS, Impulsa and SafePay are the exception: they are products of the same team that builds KYP, not outside adopters.",
       "g": {
         "ask": "Where the verdict is asked for",
         "enforce": "Where it is enforced",
@@ -534,7 +546,7 @@
         "end": "Rejected on chain. Nothing moved."
       },
       "note": "The right-hand column ran on Stellar testnet on 2026-12-18, with Claude Code as the agent in one of the runs. The left-hand column is what any wallet does with a valid signature.",
-      "f1": "682",
+      "f1": "746",
       "f1l": "automated tests, and 54 more on the two contracts",
       "f2": "57",
       "f2l": "conformance vectors any implementation can run",
@@ -1082,6 +1094,18 @@
         "w": "Testnet",
         "l": "Transacción 1dc4e897…0192"
       },
+      "safepay": {
+        "n": "SafePay Check",
+        "d": "Un revisor de nivel 2 le pregunta a SafePay si el destinatario es quien dice ser y si la compra calza con el encargo, y verifica la firma de SafePay antes de firmar su propio veredicto.",
+        "w": "Servicio en vivo, sandbox",
+        "l": "Ejemplo y la corrida en vivo del 2026-12-26"
+      },
+      "impulsa": {
+        "n": "Catálogos de tiendas Impulsa",
+        "d": "Los catálogos publicados de dos tiendas Impulsa, vendidos desde copias locales. El dueño aprobó una compra retenida y rechazó la otra. Las tiendas en vivo no recibieron pagos ni cambios.",
+        "w": "Testnet",
+        "l": "Transacción b912949e…0359"
+      },
       "fystack": {
         "n": "Billetera MPC de Fystack",
         "d": "Una billetera de nivel custodia que paga solo lo que un veredicto permite.",
@@ -1089,7 +1113,7 @@
         "l": "Transacción d594cff8…2c47"
       },
       "note": "Cada enlace abre un explorador público de bloques. Mainnet corrió dos veces con fondos del propio dueño: el 2026-12-14 con 6 USDC, y el 2026-12-20 con 5 USDC desde una cuenta creada con passkey.",
-      "marks": "Los nombres y logos pertenecen a sus dueños. KYP no está afiliado ni respaldado por ellos.",
+      "marks": "Los nombres y logos pertenecen a sus dueños. KYP no está afiliado ni respaldado por ellos. AgentPOS, Impulsa y SafePay son la excepción: son productos del mismo equipo que construye KYP, no adoptantes externos.",
       "g": {
         "ask": "Dónde se pide el veredicto",
         "enforce": "Dónde se hace cumplir",
@@ -1205,7 +1229,7 @@
         "end": "Rechazado en cadena. Nada se movió."
       },
       "note": "La columna derecha corrió en Stellar testnet el 2026-12-18, con Claude Code como agente en una de las corridas. La columna izquierda es lo que hace cualquier billetera con una firma válida.",
-      "f1": "682",
+      "f1": "746",
       "f1l": "pruebas automáticas, y 54 más sobre los dos contratos",
       "f2": "57",
       "f2l": "vectores de conformidad que cualquier implementación puede correr",
