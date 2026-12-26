@@ -407,9 +407,10 @@
       },
       "agentpos": {
         "n": "AgentPOS store",
-        "d": "An unmodified store sells to the agent and creates the order when the payment settles.",
-        "w": "Testnet",
-        "l": "Transaction 1dc4e897…0192"
+        "d": "An unmodified store sells to the agent and creates the order when the payment settles. On mainnet, one purchase of 1 USDC at the public demo store.",
+        "w": "Mainnet and testnet",
+        "l": "Testnet transaction 1dc4e897…0192",
+        "lm": "Mainnet transaction ae9d8a79…a303"
       },
       "safepay": {
         "n": "SafePay Check",
@@ -1090,9 +1091,10 @@
       },
       "agentpos": {
         "n": "Tienda AgentPOS",
-        "d": "Una tienda sin modificar le vende al agente y crea la orden cuando el pago se liquida.",
-        "w": "Testnet",
-        "l": "Transacción 1dc4e897…0192"
+        "d": "Una tienda sin modificar le vende al agente y crea la orden cuando el pago se liquida. En mainnet, una compra de 1 USDC en la tienda demo pública.",
+        "w": "Mainnet y testnet",
+        "l": "Transacción de testnet 1dc4e897…0192",
+        "lm": "Transacción de mainnet ae9d8a79…a303"
       },
       "safepay": {
         "n": "SafePay Check",
