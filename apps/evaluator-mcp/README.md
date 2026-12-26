@@ -139,7 +139,7 @@ One JSON file. The verdict's `policyHash` is the SHA-256 of its exact text.
 | `rails` | Allowed `{ protocol, network }` pairs |
 | `assets` | Per asset: `decimals`, `cap` (most per payment), optional `reviewAbove` (above it, a person decides) and optional `dailyBudget` (most per payer in one UTC day before the owner is asked, from version 0.0.3) |
 | `payees` | Optional allow list of payee accounts |
-| `posture` | Optional: `watchAfter`, `stopAfter` and `windowMinutes`, how many incidents put a payer under watch and then stop it (from version 0.0.4, see Incidents below) |
+| `posture` | Optional: `watchAfter`, `stopAfter` and `windowMinutes`, how many incidents put a payer under watch and then stop it (from version 0.0.4, see Incidents below; the signed report is from 0.0.5) |
 
 Amounts are integers written as strings. A field the evaluator does not know is an error, not
 something it ignores: an ignored rule would be a rule nobody enforces.
@@ -241,6 +241,7 @@ kyp-evaluator confirm <id>         # it was what it looks like
 kyp-evaluator dismiss <id>         # a false alarm: it stops counting, and that alone can lift a stop
 kyp-evaluator accept <id>          # apply the policy change proposed from it
 kyp-evaluator resume <payer>       # let a watched or stopped payer carry on
+kyp-evaluator export <payer>       # a signed report of that payer, for someone else to verify
 ```
 
 The commands read `KYP_INCIDENTS_FILE` and `KYP_POLICY_FILE`. The owner's page
@@ -261,6 +262,28 @@ anything. Adding a payee or raising a limit is the owner's edit, by hand.
 
 With `KYP_HOLD_WEBHOOK_URL` set, each incident is also posted there as `incident.recorded`, with
 the payer's posture after it, signed like the hold notice.
+
+### A signed report someone else can verify
+
+```bash
+kyp-evaluator export <payer> > report.json
+```
+
+prints the payer's incidents and its posture, signed with the key that signs the verdicts (it
+also reads `KYP_EVALUATOR_SEED_FILE`). Whoever trusts that public key checks it without reaching
+the evaluator:
+
+```ts
+import { verifyIncidentReport } from "kyp-protocol";
+
+const result = await verifyIncidentReport(report, { trustedKeys: [evaluatorKey], payer, maxAgeSeconds: 3600 });
+if (result.ok && result.report.body.posture.state === "normal") { /* serve the agent */ }
+```
+
+The format is section 8.1 of the specification. The report carries codes, amounts, accounts,
+the owner's labels and the hash of each verdict; it leaves out the evaluator's free text and the
+review references. It shows what this evaluator recorded: it cannot show that nothing was left
+out, and nobody outside is asked to consume it yet.
 
 ### What this is and is not
 
@@ -289,7 +312,7 @@ the payer's posture after it, signed like the hold notice.
 
 ## Tests
 
-`pnpm test`: 162 tests, 68 of them on incidents, posture and proposals, 25 on the daily budget and 18 on giving back what was never paid. The policy alone, the tool called through an MCP client with each verdict
+`pnpm test`: 184 tests, 68 of them on incidents, posture and proposals, 22 on the signed report, 25 on the daily budget and 18 on giving back what was never paid. The policy alone, the tool called through an MCP client with each verdict
 checked by `verifyVerdict`, the authorization path (what is co-signed, and each way an
 authorization is refused) and held payments: approved, rejected, used twice, used for another
 payment, lapsed, and two questions arriving together.

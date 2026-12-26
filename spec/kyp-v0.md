@@ -403,6 +403,86 @@ After settlement, any party MAY issue a record `kyp-settlement-0` in the same en
 `txRef` matches the verdict: same payee, amount not above the approved amount, settled before
 `expiresAt`. This closes the loop from verdict to receipt and is what an auditor reads.
 
+### 8.1 Incident report (provisional)
+
+A verdict speaks about one payment. An evaluator that keeps a record of what a payer attempted
+can also speak about the payer: what it had to stop, and whether it treats that payer normally,
+watches it, or has stopped it. The incident report is that statement in a form a third party can
+check without reaching the evaluator: a store deciding whether to serve an agent, an auditor, or
+another evaluator taking over.
+
+It uses the verdict's envelope, `{ body, hash, signature }`, with this body:
+
+```json
+{
+  "v": "kyp-incidents-0",
+  "evaluator": { "id": "https://evaluator.example", "alg": "ed25519", "key": "<base64>" },
+  "issuedAt": "2026-12-26T15:00:00Z",
+  "payer": "<CAIP-10 account>",
+  "posture": { "state": "watch", "count": 2 },
+  "rule": { "watchAfter": 2, "stopAfter": 4, "windowMinutes": 60 },
+  "incidents": [
+    { "id": "inc-1", "at": "2026-12-26T14:10:00Z", "code": "ABOVE_PAYMENT_CAP", "kind": "stopped",
+      "counts": true, "payee": "<account>", "asset": "<asset>", "amount": "80000000",
+      "verdict": "<hash of the verdict issued for that request>" }
+  ]
+}
+```
+
+- `posture.state` is `normal`, `watch` or `stopped`; `count` is how many incidents count inside
+  the rule's window ending at `issuedAt`. `stoppedAt` is present exactly when the state is
+  `stopped`.
+- `rule` is the evaluator's rule: how many counted incidents inside `windowMinutes` put a payer
+  under watch and then stop it. Absent, the evaluator records incidents and the posture is
+  always `normal`.
+- `incidents` are listed oldest first. `kind` is `stopped` (a payment the evaluator refused) or
+  `deviation` (the agent did something other than what was approved). `counts` says whether the
+  incident counts toward the posture. `label` is the owner's word, `confirmed` or `dismissed`; a
+  dismissed incident never counts. `verdict`, when present, is the `hash` of the verdict issued
+  for that request, so a party that holds the verdict can match the two.
+- Amounts are integers written as strings, in the smallest unit of the asset. Unknown fields are
+  rejected, as in a verdict: a report carries no free text.
+
+```
+hash      = sha256( JCS(body) )                       lowercase hex
+signature = Sign( "kyp-incidents-0" ‖ LF ‖ hash )     base64
+```
+
+The prefix is the version tag of the document. A signature over a report therefore never
+verifies as a verdict, and a verdict's never as a report, although the same key signs both.
+
+A relying party verifies in this order and stops at the first failure:
+
+1. The envelope and the body are well formed, else `KYP_MALFORMED`.
+2. `v` is `kyp-incidents-0`, else `KYP_UNSUPPORTED_VERSION`.
+3. The body is consistent, else `KYP_INCONSISTENT`: no incident id twice, incidents oldest
+   first and none later than `issuedAt`, no dismissed incident that counts, `posture.count` not
+   above the incidents that count, `stoppedAt` exactly when stopped, no `watch` or `stopped`
+   without a rule, `watch` only from `watchAfter` incidents and `normal` only below it.
+4. `hash` is the SHA-256 of the canonical body, else `KYP_HASH_MISMATCH`.
+5. `evaluator.key` is on the relying party's own list, else `KYP_UNTRUSTED_EVALUATOR`.
+6. The signature verifies, else `KYP_BAD_SIGNATURE`.
+7. `issuedAt` is not in the future beyond the clock skew of section 6, else `KYP_NOT_YET_VALID`.
+8. When the relying party sets a maximum age, the report is not older, else `KYP_EXPIRED`.
+9. When the relying party names a payer, the report is about it, else `KYP_PAYMENT_MISMATCH`.
+
+What a report proves and what it does not:
+
+- It proves that the evaluator holding that key recorded these incidents and treated the payer
+  this way at `issuedAt`. A report cannot be altered, and one payer's cannot be passed as
+  another's.
+- It does not prove completeness. An evaluator can leave incidents out, and nothing in v0 lets a
+  third party notice: there is no chain between reports. Whoever relies on a report relies on
+  the evaluator, as it does for a verdict.
+- It only covers what reached the evaluator. An agent that pays without asking leaves nothing
+  here; what stops that agent is the enforcement of section 7.
+- The posture is the output of a fixed rule over recorded incidents and the owner's labels. No
+  model is involved.
+
+Conformance vectors are in `vectors/kyp-incidents-0.json`. The reference implementation is
+`signIncidentReport` and `verifyIncidentReport` in the TypeScript package. The Python verifier
+does not read reports yet, and there is no JSON Schema for them yet.
+
 ## 9. Security considerations
 
 - **Evaluator compromise.** A stolen evaluator key can approve anything the on chain policy does

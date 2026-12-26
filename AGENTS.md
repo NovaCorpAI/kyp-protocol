@@ -19,7 +19,7 @@ continues from `examples/testnet-probe/.state.demo.json`.
 
 ```bash
 pnpm typecheck
-pnpm test                  # 602 tests, no network
+pnpm test                  # 661 tests, no network
 pnpm conformance           # the vectors against the reference verifier; --cmd "<command>" for another one
 pnpm conformance:python    # the same vectors against implementations/python (Python 3 + cryptography)
 cargo test -p kyp-policy -p kyp-daily-limit   # needs Rust; on Windows: cargo +stable-x86_64-pc-windows-msvc

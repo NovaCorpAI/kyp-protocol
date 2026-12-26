@@ -246,6 +246,7 @@ kyp-evaluator confirm <id>         # era lo que parece
 kyp-evaluator dismiss <id>         # falsa alarma: deja de contar, y eso solo puede levantar una detención
 kyp-evaluator accept <id>          # aplica el cambio de política propuesto a partir de ella
 kyp-evaluator resume <pagador>     # deja que siga un pagador vigilado o detenido
+kyp-evaluator export <pagador>     # un reporte firmado de ese pagador, para que otro lo verifique
 ```
 
 Los comandos leen `KYP_INCIDENTS_FILE` y `KYP_POLICY_FILE`. La página del dueño
@@ -268,6 +269,28 @@ límite es una edición del dueño, a mano.
 
 Con `KYP_HOLD_WEBHOOK_URL`, cada incidencia también se envía ahí como `incident.recorded`, con la
 postura del pagador después de ella, firmada igual que el aviso de pago retenido.
+
+### Un reporte firmado que otro puede verificar
+
+```bash
+kyp-evaluator export <pagador> > reporte.json
+```
+
+imprime las incidencias del pagador y su postura, firmadas con la llave que firma los veredictos
+(lee además `KYP_EVALUATOR_SEED_FILE`). Quien confía en esa llave pública lo comprueba sin
+contactar al revisor:
+
+```ts
+import { verifyIncidentReport } from "kyp-protocol";
+
+const result = await verifyIncidentReport(report, { trustedKeys: [evaluatorKey], payer, maxAgeSeconds: 3600 });
+if (result.ok && result.report.body.posture.state === "normal") { /* atender al agente */ }
+```
+
+El formato es la sección 8.1 de la especificación. El reporte lleva códigos, montos, cuentas, las
+etiquetas del dueño y el hash de cada veredicto; deja fuera el texto libre del revisor y las
+referencias de revisión. Muestra lo que este revisor registró: no puede mostrar que no se omitió
+nada, y todavía nadie de afuera lo consume.
 
 ### Qué es y qué no es
 
@@ -297,7 +320,7 @@ postura del pagador después de ella, firmada igual que el aviso de pago retenid
 
 ## Pruebas
 
-`pnpm test`: 162 pruebas, 68 de ellas sobre incidencias, postura y propuestas, 25 sobre el presupuesto diario y 18 sobre devolver lo que nunca se pagó. La política sola, la herramienta llamada desde un cliente MCP con cada
+`pnpm test`: 184 pruebas, 68 de ellas sobre incidencias, postura y propuestas, 22 sobre el reporte firmado, 25 sobre el presupuesto diario y 18 sobre devolver lo que nunca se pagó. La política sola, la herramienta llamada desde un cliente MCP con cada
 veredicto comprobado por `verifyVerdict`, el camino de la autorización (qué se firma, y cada forma
 en que una autorización se rechaza) y los pagos retenidos: aprobado, rechazado, usado dos veces,
 usado para otro pago, vencido, y dos preguntas que llegan juntas.

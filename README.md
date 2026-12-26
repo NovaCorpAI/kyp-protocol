@@ -118,7 +118,7 @@ at v0 and will change.
 | ----- | ----- |
 | Specification v0 (`spec/kyp-v0.md`) | Draft |
 | Conformance vectors (`vectors/`) | 35 cases, passed by two implementations, which CI also compares on 5,000 random verdicts |
-| TypeScript verifier and issuer (`packages/kyp`) | 96 tests, including every vector |
+| TypeScript verifier and issuer (`packages/kyp`) | 133 tests, including every vector; signs and verifies incident reports (spec 8.1) from 0.0.2 |
 | The paying side (`packages/agent`) | `kyp-agent`: asks, verifies and pays only on a verified allow, and a fetch that guards any x402 client; 108 tests |
 | Soroban policy contract (`contracts/kyp-policy`) | 28 unit tests; deployed on testnet and mainnet |
 | Daily ceiling contract (`contracts/kyp-daily-limit`) | OpenZeppelin's spending limit policy without the event x402 facilitators refuse; 26 unit tests; on testnet only |
@@ -187,6 +187,7 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | 12-24 | `kyp-verify` 0.0.1 on PyPI | `implementations/python` |
 | 12-25 | A daily budget in the evaluator: above it the owner decides, and what was allowed and never paid goes back to it. A ceiling per day the network enforces, as a second policy contract, on testnet. The demos say so when the network makes them wait. `kyp-evaluator` 0.0.3 on npm | `apps/evaluator-mcp`, `contracts/kyp-daily-limit`, `examples/` |
 | 12-25 | The evaluator remembers: ten named incidents with their evidence, a posture rule in the policy (watched, then stopped, resumed by the owner), labels and policy changes the owner applies. Rules, not a model. `kyp-evaluator` 0.0.4 on npm | `apps/evaluator-mcp`, `examples/agent-mcp` |
+| 12-26 | A signed incident report (`kyp-incidents-0`, spec 8.1): the evaluator exports what it recorded about a payer and its posture, and anyone who trusts its key verifies it offline. 18 conformance vectors | `packages/kyp`, `apps/evaluator-mcp`, `vectors/kyp-incidents-0.json` |
 | 12-26 | A fetch that guards any x402 client (`kypX402Fetch`): no signed payment leaves without a verified allow. With it, the published AgentPOS buyer shops at AgentPOS stores on testnet, unmodified, under the owner's policy: 18 of 18 checks; and one purchase of 1 USDC on mainnet at the public AgentPOS demo store, tx `ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303`. `kyp-agent` 0.0.2 on npm | `packages/agent`, `examples/agentpos-buyer` |
 
 ## What comes next

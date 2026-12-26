@@ -8,6 +8,7 @@ export { fileSpending, memorySpending, utcDay, type SpendStore } from "./spendin
 export { fileAllowances, memoryAllowances, reconcile, stellarSettlementProbe, type Allowance, type AllowanceStore, type Reconciled, type SettlementConfig, type SettlementProbe } from "./settlement.ts";
 export { holdWebhook, newOwnerToken, ownerConsole, type HoldWebhookOptions, type OwnerConsoleOptions } from "./owner.ts";
 export { accept, applyProposal, fileIncidents, IncidentError, INCIDENTS, label, memoryIncidents, postureOf, propose, record, resume, type Incident, type IncidentCode, type IncidentErrorCode, type IncidentKind, type IncidentLabel, type IncidentStore, type Posture, type PostureState, type Proposal, type Resume } from "./incidents.ts";
+export { incidentExport, ReportError, type ReportSigner } from "./report.ts";
 export { type Authorization, type StellarConfig } from "./stellar.ts";
 export { evaluate, parsePolicy, PolicyError, servesPayer, type AssetRule, type Outcome, type PaymentRequest, type Policy, type PostureRule } from "./policy.ts";
 export { createEvaluatorServer, TOOL_NAME } from "./server.ts";

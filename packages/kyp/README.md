@@ -78,6 +78,22 @@ if (!result.ok) throw new Error(result.error.code); // anything not ok is a bloc
 `verifyVerdict` runs section 6 of the [specification](https://github.com/NovaCorpAI/kyp-protocol/blob/main/spec/kyp-v0.md) in order and never
 throws on a bad verdict. Errors are `{ code, message, hint }`.
 
+## Incident reports
+
+From 0.0.2. An evaluator that records what a payer attempted can sign a statement about that
+payer, and anyone who trusts its key can check it offline (specification, section 8.1):
+
+```ts
+import { signIncidentReport, verifyIncidentReport } from "kyp-protocol";
+
+const report = await signIncidentReport(body, seed);   // body: payer, posture, rule, incidents
+const result = await verifyIncidentReport(report, { trustedKeys: [EVALUATOR_PUBLIC_KEY], payer, maxAgeSeconds: 3600 });
+```
+
+The signed message starts with `kyp-incidents-0`, so a report's signature never verifies as a
+verdict. A report shows what the evaluator recorded; it cannot show that nothing was left out.
+`kyp-evaluator export <payer>` produces one.
+
 Evaluators use `signVerdict(body, seed)`. The seed must live in a process the agent's model
 cannot run code in.
 

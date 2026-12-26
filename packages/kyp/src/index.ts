@@ -15,6 +15,18 @@ export {
 } from "./verify.ts";
 export { signVerdict, newVerdictId } from "./issue.ts";
 export {
+  KYP_INCIDENTS_VERSION,
+  signIncidentReport,
+  validateIncidentReportBody,
+  verifyIncidentReport,
+  type IncidentReport,
+  type IncidentReportBody,
+  type ReportedIncident,
+  type ReportedPosture,
+  type VerifyIncidentReportOptions,
+  type VerifyIncidentReportResult,
+} from "./incidents.ts";
+export {
   KYP_EXTENSION_KEY,
   kypRequirementExtension,
   kypVerdictExtension,

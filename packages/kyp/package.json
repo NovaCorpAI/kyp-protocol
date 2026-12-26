@@ -1,6 +1,6 @@
 {
   "name": "kyp-protocol",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "KYP (Know Your Payment): issue and verify signed pre-payment verdicts for AI agent payments.",
   "license": "Apache-2.0",
   "author": "NovaCorpAI SpA",
@@ -46,7 +46,7 @@
     "prepare": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "vectors": "node scripts/gen-vectors.ts",
+    "vectors": "node scripts/gen-vectors.ts && node scripts/gen-incident-vectors.ts",
     "conformance": "node scripts/conformance.ts",
     "cross": "node scripts/cross.ts"
   },

@@ -43,19 +43,23 @@ export function hashBody(body: unknown): Promise<string> {
   return sha256Hex(canonicalize(body));
 }
 
-/** The exact bytes an evaluator signs: version tag, line feed, hash. */
-export function signingPayload(hash: string): Uint8Array<ArrayBuffer> {
-  return encoder.encode(`${KYP_VERDICT_VERSION}\n${hash}`);
+/**
+ * The exact bytes an evaluator signs: version tag, line feed, hash. The tag is
+ * the format of the document, so a signature over one format never verifies
+ * as another.
+ */
+export function signingPayload(hash: string, tag: string = KYP_VERDICT_VERSION): Uint8Array<ArrayBuffer> {
+  return encoder.encode(`${tag}\n${hash}`);
 }
 
 /** Signs a verdict hash with a 32 byte Ed25519 seed. Returns the base64 signature. */
-export async function signHash(hash: string, seed: Uint8Array): Promise<string> {
+export async function signHash(hash: string, seed: Uint8Array, tag: string = KYP_VERDICT_VERSION): Promise<string> {
   if (seed.length !== 32) throw new TypeError("an Ed25519 seed is 32 bytes");
   const pkcs8 = new Uint8Array(PKCS8_ED25519_PREFIX.length + 32);
   pkcs8.set(PKCS8_ED25519_PREFIX);
   pkcs8.set(seed, PKCS8_ED25519_PREFIX.length);
   const key = await crypto.subtle.importKey("pkcs8", pkcs8, "Ed25519", false, ["sign"]);
-  return toBase64(new Uint8Array(await crypto.subtle.sign("Ed25519", key, signingPayload(hash))));
+  return toBase64(new Uint8Array(await crypto.subtle.sign("Ed25519", key, signingPayload(hash, tag))));
 }
 
 /** Verifies a base64 signature over a verdict hash. Never throws on bad input. */
@@ -63,6 +67,7 @@ export async function verifyHashSignature(
   hash: string,
   signature: string,
   publicKey: string,
+  tag: string = KYP_VERDICT_VERSION,
 ): Promise<boolean> {
   const sig = fromBase64(signature);
   const raw = fromBase64(publicKey);
@@ -71,7 +76,7 @@ export async function verifyHashSignature(
   }
   try {
     const key = await crypto.subtle.importKey("raw", raw, "Ed25519", false, ["verify"]);
-    return await crypto.subtle.verify("Ed25519", key, sig, signingPayload(hash));
+    return await crypto.subtle.verify("Ed25519", key, sig, signingPayload(hash, tag));
   } catch {
     return false;
   }

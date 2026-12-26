@@ -15,6 +15,7 @@
  *   kyp-evaluator dismiss <id>         the owner calls one a false alarm: it stops counting
  *   kyp-evaluator accept <id>          the owner applies the policy change proposed from one: it rewrites the policy file
  *   kyp-evaluator resume <payer>       the owner lets a watched or stopped payer carry on
+ *   kyp-evaluator export <payer>       a signed report of that payer's incidents and posture, for someone else to verify
  *
  * Environment: KYP_EVALUATOR_SEED_FILE (the file keygen wrote), KYP_POLICY_FILE,
  * KYP_EVALUATOR_ID (how relying parties name this evaluator), KYP_MCP_HOST, KYP_MCP_PORT.
@@ -47,6 +48,7 @@ import { publicKeyFromSeed } from "kyp-protocol";
 import type { EvaluatorConfig } from "./check.ts";
 import { parsePolicy } from "./policy.ts";
 import { accept, fileIncidents, IncidentError, label, resume, type IncidentStore } from "./incidents.ts";
+import { incidentExport, ReportError } from "./report.ts";
 import { holdWebhook, incidentReport, incidentWebhook, newOwnerToken, ownerConsole } from "./owner.ts";
 import { decide, fileReviews, ReviewError, type ReviewStore } from "./reviews.ts";
 import { fileAllowances, memoryAllowances, stellarSettlementProbe } from "./settlement.ts";
@@ -245,8 +247,8 @@ const [command, argument] = process.argv.slice(2);
 if (command === "init") {
   await init(argument);
 } else if (command === "--help" || command === "-h" || command === "help") {
-  console.log("kyp-evaluator init [folder] | keygen <seed file> | reviews | approve <ref> | reject <ref> | incidents | confirm <id> | dismiss <id> | accept <id> | resume <payer> | --stdio | (no command: serve MCP over HTTP)\nhttps://github.com/NovaCorpAI/kyp-protocol/tree/main/apps/evaluator-mcp");
-} else if (command !== undefined && !["keygen", "reviews", "approve", "reject", "incidents", "confirm", "dismiss", "accept", "resume", "--stdio"].includes(command)) {
+  console.log("kyp-evaluator init [folder] | keygen <seed file> | reviews | approve <ref> | reject <ref> | incidents | confirm <id> | dismiss <id> | accept <id> | resume <payer> | export <payer> | --stdio | (no command: serve MCP over HTTP)\nhttps://github.com/NovaCorpAI/kyp-protocol/tree/main/apps/evaluator-mcp");
+} else if (command !== undefined && !["keygen", "reviews", "approve", "reject", "incidents", "confirm", "dismiss", "accept", "resume", "export", "--stdio"].includes(command)) {
   fail("USAGE", `unknown command ${command}`, "kyp-evaluator --help");
 } else if (command === "keygen") {
   await keygen(argument);
@@ -272,6 +274,24 @@ if (command === "init") {
   if (!argument) fail("USAGE", "name the payer", "kyp-evaluator incidents lists each payer and its posture");
   if (!parsePolicy(readFileSync(policyFile(), "utf8")).payers.includes(argument!)) fail("PAYER_NOT_SERVED", "the policy does not name that payer", "kyp-evaluator incidents lists the payers");
   owner(() => resume(incidents(), argument!));
+} else if (command === "export") {
+  if (!argument) fail("USAGE", "name the payer", "kyp-evaluator incidents lists each payer and its posture");
+  const seedFile = process.env.KYP_EVALUATOR_SEED_FILE;
+  if (!seedFile) fail("CONFIG_MISSING", "set KYP_EVALUATOR_SEED_FILE", "the report is signed with the key that signs the verdicts");
+  let seed: Buffer;
+  try {
+    seed = Buffer.from(readFileSync(seedFile!, "utf8").trim(), "base64");
+  } catch (error) {
+    fail("CONFIG_UNREADABLE", (error as Error).message, "check the seed file path");
+  }
+  if (seed!.length !== 32) fail("SEED_INVALID", "the seed file does not hold a 32 byte seed", "create it with keygen");
+  try {
+    const signer = { seed: seed!, key: await publicKeyFromSeed(seed!), id: process.env.KYP_EVALUATOR_ID ?? "urn:kyp:evaluator:local" };
+    console.log(JSON.stringify(await incidentExport(incidents(), readFileSync(policyFile(), "utf8"), argument!, signer), null, 2));
+  } catch (error) {
+    if (!(error instanceof ReportError)) throw error;
+    fail(error.code, error.message, error.hint);
+  }
 } else if (command === "--stdio") {
   await createEvaluatorServer(await config()).connect(new StdioServerTransport());
 } else {
