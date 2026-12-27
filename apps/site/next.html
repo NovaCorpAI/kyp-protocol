@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KYP: What it opens</title>
+    <meta name="description" content="What a signed verdict makes possible beyond this repository, with what exists today kept apart from what is only a direction." />
+    <link rel="canonical" href="https://kyp-protocol.agentposhq.com/next" />
+    <link rel="alternate" hreflang="en" href="https://kyp-protocol.agentposhq.com/next" />
+    <link rel="alternate" hreflang="es" href="https://kyp-protocol.agentposhq.com/es/next" />
+    <meta property="og:title" content="KYP: What it opens" />
+    <meta property="og:description" content="A signed verdict before an AI agent pays: allow, hold or block." />
+    <meta property="og:url" content="https://kyp-protocol.agentposhq.com/next" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top wrap">
+      <a class="brand" href="/" aria-label="KYP">
+        <img src="/logo.svg" width="40" height="40" alt="" />
+        <span>KYP</span>
+      </a>
+      <nav>
+        <a href="/who">Who it is for</a>
+        <a href="/how">How it works</a>
+        <a href="/integrations">What it connects</a>
+        <a href="/agent">Agent run</a>
+        <a href="/attacks">Attack it</a>
+        <a href="/connect">Connect</a>
+        <a href="/status">What exists</a>
+        <a class="try" href="/owner">Try it with a passkey</a>
+        <a class="lang" href="/es/next" hreflang="es" lang="es">Español</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="wrap next" id="next">
+        <h1 class="title">What a signed verdict opens</h1>
+        <p class="lede">A verdict is a small signed document that says who may be paid, how much and under which rules. Because anyone can check it without asking us, other people can build on it. Each line below says what exists today and what is only a direction: nothing marked as direction is built, and none of it has a date.</p>
+        <ul class="depths">
+          <li><h3>Evaluators run by other people</h3><p>A verdict is worth what its signer is worth, and the store or wallet decides whose key it trusts. Nothing in the format ties it to our evaluator.</p><div class="proof"><p><span class="tag on">Exists today</span> The format, 205 conformance vectors, a command that checks any implementation against them, and two evaluators in this repository.</p><p><span class="tag draft">Direction</span> An evaluator or a verifier written outside this team, and a mark for the ones that pass the vectors.</p></div></li>
+          <li><h3>Deeper checks under the same signature</h3><p>A verdict states its level: the owner's rules at level 0, payee verification at level 1, intent review at level 2. A store can ask for a minimum.</p><div class="proof"><p><span class="tag on">Exists today</span> Level 0 in the published evaluator, and a level 2 evaluator that uses SafePay, a product of this same team.</p><p><span class="tag draft">Direction</span> Level 1 and 2 checks from providers outside this team.</p></div></li>
+          <li><h3>Any rail an agent pays on</h3><p>The verdict names the payment, not the network. The same document can stand in front of a card rail or another chain.</p><div class="proof"><p><span class="tag on">Exists today</span> x402 and MPP, both on Stellar, and a written guide to add a rail.</p><p><span class="tag draft">Direction</span> A rail outside Stellar.</p></div></li>
+          <li><h3>A record an agent carries with it</h3><p>The evaluator signs what it saw an agent do. A store could ask for that record before serving an agent it has never met.</p><div class="proof"><p><span class="tag on">Exists today</span> The signed incident report, verified offline by the three verifiers.</p><p><span class="tag draft">Direction</span> Stores and wallets that read it, and reports from more than one evaluator.</p></div></li>
+          <li><h3>The owner's side</h3><p>A held payment waits for a person. The faster and clearer that moment is, the more payments an owner can leave to an agent.</p><div class="proof"><p><span class="tag on">Exists today</span> Approval from a local page, the command line or the keyboard, and a passkey as the owner's key on mainnet.</p><p><span class="tag draft">Direction</span> A notification when a payment is held, a page for the history, and a second signer so a lost passkey does not lose the account.</p></div></li>
+          <li><h3>Trust in the contract</h3><p>On chain, the account refuses a payment that lacks the evaluator's signature. That only counts if the contract is the one in the repository.</p><div class="proof"><p><span class="tag on">Exists today</span> The policy contract on mainnet with a 5 USD cap, and the author's own review with its limits written down.</p><p><span class="tag draft">Direction</span> A verified build that ties the deployed contract to the source, a third-party audit, and the daily ceiling on mainnet.</p></div></li>
+          <li><h3>Replay across many servers</h3><p>A verdict pays once. Today the list of used verdicts lives in one process.</p><div class="proof"><p><span class="tag on">Exists today</span> The replay check, in memory.</p><p><span class="tag draft">Direction</span> A shared store for used verdicts.</p></div></li>
+        </ul>
+        <h2 class="sub">How it would sustain itself</h2>
+        <p class="lede">The specification, the format, the verifiers, the vectors and the contract stay free and open, with no token and no fee inside the protocol. What could be paid for is the service around it: a hosted evaluator priced per verdict, advanced policies, the owner's dashboard, certification and integration. None of that exists as a product. Three rules would keep the business from damaging the protocol:</p>
+        <ol class="rules">
+          <li>A verdict costs the same whether it says allow, hold or block. An evaluator paid only for approved payments has a reason to approve.</li>
+          <li>No cut is taken from the payment. The money never passes through the evaluator: no custody, no intermediation.</li>
+          <li>Other evaluators are welcome. Competing evaluators are what make this a standard.</li>
+        </ol>
+        <p class="aside">The same list, with the order we intend to work in, is in the README of the repository under “What comes next” and “How KYP sustains itself”.</p>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <img src="/logo.svg" width="28" height="28" alt="" />
+      <p>Started by NovaCorpAI SpA as KYP Labs. Part of the <a href="https://agentposhq.com/en">AgentPOS</a> family. Competing implementations are welcome.</p>
+    </footer>
+
+  </body>
+</html>

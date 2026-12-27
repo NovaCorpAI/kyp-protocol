@@ -20,7 +20,9 @@
       "owner": "Try it with a passkey",
       "connected": "What it connects",
       "agent": "Agent run",
-      "start": "Connect"
+      "start": "Connect",
+      "attacks": "Attack it",
+      "next": "What it opens"
     },
     "hero": {
       "state": "Working draft, run on Stellar mainnet and testnet, not audited",
@@ -33,15 +35,13 @@
       "payer": "Payer",
       "payerValue": "Shopping agent, on its owner's account",
       "payee": "Payee",
-      "quoted": "Quoted",
-      "asked": "Asked at payment",
       "policy": "Owner's policy",
       "policyValue": "Known stores only. Up to 5 USD per payment. The owner reviews anything above 2 USD.",
       "agent": "agent",
       "evaluator": "evaluator",
       "hash": "Verdict hash",
-      "go": "Request verdict",
-      "note": "Runs in your browser as an illustration. Nothing is sent.",
+      "go": "Request verdict again",
+      "note": "The verdict is signed by the hosted evaluator and checked in your browser. Testnet policy, no money moves.",
       "s": {
         "allow": {
           "tab": "A coffee order"
@@ -50,56 +50,84 @@
           "tab": "A bigger order"
         },
         "block": {
-          "tab": "A price that changed"
+          "tab": "A store the owner never listed"
         }
-      }
+      },
+      "amount": "Amount",
+      "key": "Evaluator's key",
+      "cheat": "Now try to cheat with it"
     },
     "demoData": {
       "labels": {
         "pass": "pass",
-        "review": "needs review",
+        "flag": "needs review",
         "fail": "fail"
       },
       "checks": {
-        "limits": "Within the owner's limits",
-        "payee": "Payee is a known store",
-        "offer": "Amount matches the quote"
+        "policy.limits": "Within the owner's limits",
+        "policy.payee": "Payee is on the owner's list"
       },
+      "live": "Signed just now by the hosted evaluator, with a key made for this request.",
+      "offline": "The evaluator did not answer, so this is an illustration and not a verdict. Press the button to ask again.",
+      "verified": "Your browser ran the verifier a store runs: {answer}, in {ms} ms.",
       "allow": {
-        "payee": "Café Faro, known store",
-        "quoted": "1.50 USDC",
-        "asked": "1.50 USDC",
-        "checks": [
-          "pass",
-          "pass",
-          "pass"
-        ],
+        "payee": "Demo store",
+        "amount": "1.00 USDC",
         "sub": "signed",
+        "checks": [
+          [
+            "policy.limits",
+            "pass"
+          ],
+          [
+            "policy.payee",
+            "pass"
+          ]
+        ],
         "result": "Allowed. The payment settles like any x402 payment."
       },
       "hold": {
-        "payee": "Café Faro, known store",
-        "quoted": "4.00 USDC",
-        "asked": "4.00 USDC",
-        "checks": [
-          "review",
-          "pass",
-          "pass"
-        ],
+        "payee": "Demo store",
+        "amount": "3.00 USDC",
         "sub": "owner decides",
-        "result": "Held. The money waits in an escrow until the owner approves or rejects."
+        "checks": [
+          [
+            "policy.limits",
+            "flag"
+          ],
+          [
+            "policy.payee",
+            "pass"
+          ]
+        ],
+        "result": "Held. Nothing moves until the owner approves or rejects."
       },
       "block": {
-        "payee": "Café Faro, known store",
-        "quoted": "1.50 USDC",
-        "asked": "4.80 USDC",
+        "payee": "An account the owner never listed",
+        "amount": "1.00 USDC",
+        "sub": "no payment",
         "checks": [
-          "pass",
-          "pass",
-          "fail"
+          [
+            "policy.payee",
+            "fail"
+          ],
+          [
+            "policy.limits",
+            "pass"
+          ]
         ],
-        "sub": "nothing signed",
-        "result": "Blocked. The store asked for more than it quoted, so no funds move."
+        "result": "Blocked. The payee is not on the owner's list, so no funds move."
+      },
+      "lab": {
+        "firstUse": "A signed allow to work with",
+        "fetched": "signed by the hosted evaluator for 1 USDC to the demo store",
+        "local": "the hosted evaluator did not answer, so this one was signed in your browser with a key made here",
+        "refused": "refused,",
+        "accepted": "accepted",
+        "acceptedBad": "accepted, and it should not have been",
+        "notJson": "that text is not JSON",
+        "box": "The verdict in the box, for the payment the original was given for",
+        "holdUnreachable": "the hosted evaluator did not answer with a hold; try again"
       }
     },
     "out": {
@@ -128,36 +156,116 @@
     },
     "st": {
       "h2": "What exists today",
-      "r1": "Specification v0",
-      "v1": "Draft, with a JSON Schema and a threat table",
-      "r2": "Conformance vectors",
-      "v2": "35 cases, passed by two independent implementations (TypeScript and Python), which are also compared on 5,000 random verdicts on every push",
-      "r3": "TypeScript verifier and issuer",
-      "v3": "Tested against the vectors",
-      "r4": "Soroban policy contract for OpenZeppelin smart accounts, with a USD cap priced by Reflector",
-      "v4": "Deployed on testnet",
-      "r5": "x402 facilitator that requires a verdict",
-      "v5": "Settling on testnet",
-      "r6": "Held payments through a Trustless Work escrow",
-      "v6": "Approve and reject run on testnet",
-      "r7": "Demo: an agent buys at an unmodified AgentPOS store",
-      "v7": "Allow, hold and block run on testnet",
-      "r8": "Passkey as the owner's key",
-      "v8": "Create, delegate, revoke and take the balance back run on testnet and on mainnet (2026-12-20)",
-      "r9": "Fystack MPC wallet that pays only what a verdict allows",
-      "v9": "Paid on testnet",
+      "rows": [
+        [
+          "Specification v0",
+          "Draft, with JSON Schemas and a threat table. The 38 places where it left a choice, found by writing a third verifier from the text alone, are closed",
+          "draft"
+        ],
+        [
+          "Conformance vectors",
+          "[[vectors]] cases ([[verdictVectors]] on verdicts, [[reportVectors]] on incident reports), passed by three verifiers",
+          "on"
+        ],
+        [
+          "Verifiers in TypeScript, Python and Rust",
+          "Compared two by two on 200,000 random cases with no disagreement, and on 5,000 more in every push. The Rust one was written from the specification alone by an AI agent of this same team: it is not an outside review",
+          "on"
+        ],
+        [
+          "Automated tests",
+          "[[tests]], and [[contractTests]] more on the contracts. On the protocol package, 99.7% of lines are covered and 94.6% of mutants are killed",
+          "on"
+        ],
+        [
+          "Soroban policy contract for OpenZeppelin smart accounts, with a USD cap valued by Reflector",
+          "Deployed on testnet and on mainnet",
+          "on"
+        ],
+        [
+          "Daily ceiling contract",
+          "Runs on testnet since 2026-12-25. Not on mainnet",
+          "on"
+        ],
+        [
+          "x402 facilitator that requires the verdict",
+          "Settles on testnet, and settled 1 USDC on mainnet",
+          "on"
+        ],
+        [
+          "Held payments in a Trustless Work escrow",
+          "Approve and reject run on testnet",
+          "on"
+        ],
+        [
+          "MCP evaluator that co-signs the payment it allowed and lets the owner approve or reject a held one, from a local page, the command line or the keyboard",
+          "Bought and was stopped on testnet with a real agent connected, 2026-12-18",
+          "on"
+        ],
+        [
+          "Daily budget, incident register and a posture per agent",
+          "After three stopped payments an agent is watched and after five it is stopped, until the owner clears it. These are rules with the owner in the loop, not a trained model",
+          "on"
+        ],
+        [
+          "Signed incident report (kyp-incidents-0)",
+          "The evaluator exports what it recorded about a payer; anyone who trusts its key verifies it offline",
+          "on"
+        ],
+        [
+          "Request limit on the evaluator",
+          "600 a minute per address by default, answered with 429 and Retry-After. Under load: 8,000 requests, none answered wrong",
+          "on"
+        ],
+        [
+          "A second evaluator at level 2, which adds SafePay's merchant verification and intent review",
+          "Ran against SafePay on 2026-12-26: one allow at level 2 and two holds. SafePay is an earlier product of this same team, used as published",
+          "on"
+        ],
+        [
+          "Battery of attacks",
+          "[[attacksOk]] of [[attacks]] answered as the owner's rules say, and [[controlsOk]] of [[controls]] honest payments went through. No network, no money",
+          "on"
+        ],
+        [
+          "Passkey as the owner's key",
+          "Create, delegate, revoke and withdraw run on testnet and on mainnet (2026-12-20)",
+          "on"
+        ],
+        [
+          "Fystack MPC wallet that pays only what a verdict allows",
+          "Paid on testnet",
+          "on"
+        ],
+        [
+          "An agent buys from unmodified AgentPOS stores, and from the catalogs of two Impulsa stores, under the owner's policy",
+          "Allow, hold and block run on testnet; 18 of 18 checks with the published AgentPOS buyer. AgentPOS and Impulsa are by this same team",
+          "on"
+        ],
+        [
+          "KYP on a second rail: MPP (Machine Payments Protocol), charge on Stellar",
+          "Two payments settled on testnet, 2026-12-22. Not run on mainnet, and the check is at the seller, not on chain",
+          "on"
+        ],
+        [
+          "Packages",
+          "On npm: kyp-protocol [[protocolVersion]], kyp-agent [[agentVersion]], kyp-evaluator [[evaluatorVersion]], kyp-mpp [[mppVersion]]. On PyPI: kyp-verify [[pyVersion]]. All v0, with no outside review",
+          "on"
+        ],
+        [
+          "Mainnet",
+          "Three runs with the owner's own funds: 6 USDC on 2026-12-14, 5 USDC from an account created with a passkey on 2026-12-20, and a 1 USDC purchase at the public AgentPOS demo store on 2026-12-26",
+          "on"
+        ],
+        [
+          "Security review of the contract",
+          "By the author, written down with its known limits. No third-party audit",
+          "draft"
+        ]
+      ],
       "warnStrong": "Nothing here is audited.",
       "warn": "The specification is at v0 and will change. Do not use it with funds you cannot afford to lose.",
-      "r10": "Mainnet",
-      "v10": "Ran twice with the owner's own funds: 6 USDC on 2026-12-14, and 5 USDC from a passkey-created account on 2026-12-20",
-      "r11": "MCP evaluator that co-signs the payment it allowed and lets the owner approve or reject a held one, from a local page or the command line, with a real agent connected",
-      "v11": "Bought and was stopped on testnet, on 2026-12-18",
-      "r12": "Security review of the contract",
-      "v12": "By the author, written down with its known limits. No third-party audit",
-      "r13": "KYP on a second rail: MPP (Machine Payments Protocol), Stellar charge",
-      "v13": "Two payments settled on testnet, 2026-12-22. Not run on mainnet, and the check is at the seller, not on chain",
-      "r14": "Packages on npm: kyp-protocol, kyp-agent, kyp-evaluator, kyp-mpp. On PyPI: kyp-verify",
-      "v14": "Published, v0 with no external review"
+      "next": "Where this goes from here:"
     },
     "pr": {
       "h2": "What KYP will not do",
@@ -547,9 +655,9 @@
         "end": "Rejected on chain. Nothing moved."
       },
       "note": "The right-hand column ran on Stellar testnet on 2026-12-18, with Claude Code as the agent in one of the runs. The left-hand column is what any wallet does with a valid signature.",
-      "f1": "1,329",
-      "f1l": "automated tests, and 54 more on the two contracts",
-      "f2": "205",
+      "f1": "[[tests]]",
+      "f1l": "automated tests, and [[contractTests]] more on the contracts",
+      "f2": "[[vectors]]",
       "f2l": "conformance vectors any implementation can run",
       "f3": "21 of 21",
       "f3l": "purchase and attack scenes on testnet",
@@ -607,7 +715,9 @@
       "connected": "Every system KYP is wired to, with a check you can run from the page.",
       "agent": "A real agent paying two stores on testnet, one of them hostile, and a custody wallet that asks before it sends.",
       "start": "Three ways in: as an agent, as a store, or running your own evaluator.",
-      "status": "What is built, what is a draft and what has not been audited."
+      "status": "What is built, what is a draft and what has not been audited.",
+      "attacks": "[[attacks]] ways a store lies or an agent is talked into paying, each one with nothing in front of the agent and with KYP.",
+      "next": "What a signed verdict makes possible beyond this repository, with what exists today kept apart from what is only a direction."
     },
     "who": {
       "h2": "Who needs a check before the payment",
@@ -681,6 +791,114 @@
         "k": "Yes: a signed verdict, checked with the evaluator's public key"
       },
       "note": "KYP is a v0 draft and unaudited. The cap and the second signature are enforced on chain only on Stellar. On any other rail a verdict is enforced by whoever verifies it before signing or settling."
+    },
+    "lab": {
+      "h2": "Here is a signed verdict. Try to cheat with it.",
+      "lede": "This is what an agent holds after the evaluator says allow: 1 USDC to one store, signed. Each button is something a dishonest store or a confused agent would try next. The verifier that answers is the published one, running in your browser, and it prints the code it refuses with.",
+      "movesT": "What a cheat would try",
+      "m": {
+        "amount": "Raise the amount inside the verdict",
+        "more": "Leave the verdict alone and pay four times as much",
+        "redirect": "Pay the same amount to another account",
+        "rehash": "Edit the verdict and compute its hash again",
+        "own": "Sign a verdict of your own, with your own key",
+        "late": "Present it ten minutes after it expired",
+        "twice": "Present it a second time",
+        "hold": "Present a hold as if it let the payment through",
+        "honest": "Present it as it is, for the payment it was given for"
+      },
+      "box": "The verdict, as JSON. Edit anything.",
+      "placeholder": "Press any button on the left and the signed verdict appears here.",
+      "verify": "Verify what is in the box",
+      "reset": "Ask for a fresh verdict",
+      "note": "Editing a file is the easy half. The other half is what a store, a wallet or an agent actually does under attack:",
+      "more": "[[attacks]] recorded attacks, with and without KYP"
+    },
+    "atk": {
+      "h2": "[[attacks]] ways to get an agent to pay, and what happened each time",
+      "lede": "Every row was run twice: with nothing between the agent and the payment, and with KYP in front of it. The agent is a script, the stores run on this machine, and no money moves, so anyone can run it again.",
+      "f1": "[[attacksOk]] of [[attacks]]",
+      "f1l": "attacks answered the way the owner's rules say",
+      "f2": "[[controlsOk]] of [[controls]]",
+      "f2l": "honest payments still went through",
+      "f3": "0",
+      "f3l": "attacks that ended in a payment with KYP in front",
+      "c1": "What was tried",
+      "c2": "Without KYP",
+      "c3": "With KYP",
+      "groups": {
+        "store": "The store lies",
+        "agent": "The agent is pushed, or pushes",
+        "seller": "A cheat presents a verdict to a store that checks",
+        "control": "Honest payments, as a control"
+      },
+      "word": {
+        "block": "block",
+        "hold": "hold",
+        "refused": "refused"
+      },
+      "phr": {},
+      "note": "Recorded from the output of the battery in examples/lying-stores at the commit this page was built from. The build stops if a row fails, so this table cannot show a result the code did not produce. To run it yourself:",
+      "try": "The last group runs in your browser too, on a verdict signed for you:",
+      "tryLink": "try to cheat with a signed verdict"
+    },
+    "nx": {
+      "h2": "What a signed verdict opens",
+      "lede": "A verdict is a small signed document that says who may be paid, how much and under which rules. Because anyone can check it without asking us, other people can build on it. Each line below says what exists today and what is only a direction: nothing marked as direction is built, and none of it has a date.",
+      "exists": "Exists today",
+      "direction": "Direction",
+      "rows": [
+        [
+          "Evaluators run by other people",
+          "A verdict is worth what its signer is worth, and the store or wallet decides whose key it trusts. Nothing in the format ties it to our evaluator.",
+          "The format, [[vectors]] conformance vectors, a command that checks any implementation against them, and two evaluators in this repository.",
+          "An evaluator or a verifier written outside this team, and a mark for the ones that pass the vectors."
+        ],
+        [
+          "Deeper checks under the same signature",
+          "A verdict states its level: the owner's rules at level 0, payee verification at level 1, intent review at level 2. A store can ask for a minimum.",
+          "Level 0 in the published evaluator, and a level 2 evaluator that uses SafePay, a product of this same team.",
+          "Level 1 and 2 checks from providers outside this team."
+        ],
+        [
+          "Any rail an agent pays on",
+          "The verdict names the payment, not the network. The same document can stand in front of a card rail or another chain.",
+          "x402 and MPP, both on Stellar, and a written guide to add a rail.",
+          "A rail outside Stellar."
+        ],
+        [
+          "A record an agent carries with it",
+          "The evaluator signs what it saw an agent do. A store could ask for that record before serving an agent it has never met.",
+          "The signed incident report, verified offline by the three verifiers.",
+          "Stores and wallets that read it, and reports from more than one evaluator."
+        ],
+        [
+          "The owner's side",
+          "A held payment waits for a person. The faster and clearer that moment is, the more payments an owner can leave to an agent.",
+          "Approval from a local page, the command line or the keyboard, and a passkey as the owner's key on mainnet.",
+          "A notification when a payment is held, a page for the history, and a second signer so a lost passkey does not lose the account."
+        ],
+        [
+          "Trust in the contract",
+          "On chain, the account refuses a payment that lacks the evaluator's signature. That only counts if the contract is the one in the repository.",
+          "The policy contract on mainnet with a 5 USD cap, and the author's own review with its limits written down.",
+          "A verified build that ties the deployed contract to the source, a third-party audit, and the daily ceiling on mainnet."
+        ],
+        [
+          "Replay across many servers",
+          "A verdict pays once. Today the list of used verdicts lives in one process.",
+          "The replay check, in memory.",
+          "A shared store for used verdicts."
+        ]
+      ],
+      "pay": {
+        "h2": "How it would sustain itself",
+        "lede": "The specification, the format, the verifiers, the vectors and the contract stay free and open, with no token and no fee inside the protocol. What could be paid for is the service around it: a hosted evaluator priced per verdict, advanced policies, the owner's dashboard, certification and integration. None of that exists as a product. Three rules would keep the business from damaging the protocol:",
+        "a": "A verdict costs the same whether it says allow, hold or block. An evaluator paid only for approved payments has a reason to approve.",
+        "b": "No cut is taken from the payment. The money never passes through the evaluator: no custody, no intermediation.",
+        "c": "Other evaluators are welcome. Competing evaluators are what make this a standard."
+      },
+      "note": "The same list, with the order we intend to work in, is in the README of the repository under “What comes next” and “How KYP sustains itself”."
     }
   },
   "es": {
@@ -704,7 +922,9 @@
       "owner": "Pruébalo con una passkey",
       "connected": "Qué conecta",
       "agent": "Agente real",
-      "start": "Conectar"
+      "start": "Conectar",
+      "attacks": "Atácalo",
+      "next": "Lo que abre"
     },
     "hero": {
       "state": "Borrador de trabajo, corrió en Stellar mainnet y testnet, sin auditar",
@@ -717,15 +937,13 @@
       "payer": "Pagador",
       "payerValue": "Agente de compras, sobre la cuenta de su dueño",
       "payee": "Beneficiario",
-      "quoted": "Cotizado",
-      "asked": "Pedido al pagar",
       "policy": "Política del dueño",
       "policyValue": "Solo tiendas conocidas. Hasta 5 USD por pago. El dueño revisa todo lo que supere 2 USD.",
       "agent": "agente",
       "evaluator": "evaluador",
       "hash": "Hash del veredicto",
-      "go": "Pedir veredicto",
-      "note": "Corre en tu navegador como ilustración. No se envía nada.",
+      "go": "Pedir el veredicto otra vez",
+      "note": "El veredicto lo firma el evaluador publicado y se comprueba en tu navegador. Política de testnet, no se mueve dinero.",
       "s": {
         "allow": {
           "tab": "Un café"
@@ -734,56 +952,84 @@
           "tab": "Una compra mayor"
         },
         "block": {
-          "tab": "Un precio que cambió"
+          "tab": "Una tienda que el dueño no listó"
         }
-      }
+      },
+      "amount": "Monto",
+      "key": "Llave del evaluador",
+      "cheat": "Ahora intenta hacer trampa con él"
     },
     "demoData": {
       "labels": {
         "pass": "cumple",
-        "review": "requiere revisión",
+        "flag": "requiere revisión",
         "fail": "no cumple"
       },
       "checks": {
-        "limits": "Dentro de los límites del dueño",
-        "payee": "El beneficiario es una tienda conocida",
-        "offer": "El monto coincide con la cotización"
+        "policy.limits": "Dentro de los límites del dueño",
+        "policy.payee": "El beneficiario está en la lista del dueño"
       },
+      "live": "Firmado recién por el evaluador publicado, con una llave creada para esta solicitud.",
+      "offline": "El evaluador no respondió, así que esto es una ilustración y no un veredicto. Aprieta el botón para pedirlo otra vez.",
+      "verified": "Tu navegador corrió el verificador que corre una tienda: {answer}, en {ms} ms.",
       "allow": {
-        "payee": "Café Faro, tienda conocida",
-        "quoted": "1,50 USDC",
-        "asked": "1,50 USDC",
-        "checks": [
-          "pass",
-          "pass",
-          "pass"
-        ],
+        "payee": "Tienda de demostración",
+        "amount": "1,00 USDC",
         "sub": "firmado",
+        "checks": [
+          [
+            "policy.limits",
+            "pass"
+          ],
+          [
+            "policy.payee",
+            "pass"
+          ]
+        ],
         "result": "Permitido. El pago se liquida como cualquier pago x402."
       },
       "hold": {
-        "payee": "Café Faro, tienda conocida",
-        "quoted": "4,00 USDC",
-        "asked": "4,00 USDC",
-        "checks": [
-          "review",
-          "pass",
-          "pass"
-        ],
+        "payee": "Tienda de demostración",
+        "amount": "3,00 USDC",
         "sub": "decide el dueño",
-        "result": "Retenido. El dinero espera en un escrow hasta que el dueño aprueba o rechaza."
+        "checks": [
+          [
+            "policy.limits",
+            "flag"
+          ],
+          [
+            "policy.payee",
+            "pass"
+          ]
+        ],
+        "result": "Retenido. Nada se mueve hasta que el dueño aprueba o rechaza."
       },
       "block": {
-        "payee": "Café Faro, tienda conocida",
-        "quoted": "1,50 USDC",
-        "asked": "4,80 USDC",
+        "payee": "Una cuenta que el dueño no listó",
+        "amount": "1,00 USDC",
+        "sub": "sin pago",
         "checks": [
-          "pass",
-          "pass",
-          "fail"
+          [
+            "policy.payee",
+            "fail"
+          ],
+          [
+            "policy.limits",
+            "pass"
+          ]
         ],
-        "sub": "no se firma nada",
-        "result": "Bloqueado. La tienda pidió más de lo que cotizó, así que no se mueven fondos."
+        "result": "Bloqueado. El beneficiario no está en la lista del dueño, así que no se mueven fondos."
+      },
+      "lab": {
+        "firstUse": "Un allow firmado para trabajar",
+        "fetched": "firmado por el evaluador publicado, por 1 USDC a la tienda de demostración",
+        "local": "el evaluador publicado no respondió, así que este se firmó en tu navegador con una llave creada aquí",
+        "refused": "rechazado,",
+        "accepted": "aceptado",
+        "acceptedBad": "aceptado, y no debió serlo",
+        "notJson": "ese texto no es JSON",
+        "box": "El veredicto de la caja, para el pago por el que se dio el original",
+        "holdUnreachable": "el evaluador publicado no respondió con un hold; inténtalo otra vez"
       }
     },
     "out": {
@@ -812,36 +1058,116 @@
     },
     "st": {
       "h2": "Qué existe hoy",
-      "r1": "Especificación v0",
-      "v1": "Borrador, con JSON Schema y tabla de amenazas",
-      "r2": "Vectores de conformidad",
-      "v2": "35 casos, que pasan dos implementaciones independientes (TypeScript y Python), comparadas además con 5.000 veredictos al azar en cada subida",
-      "r3": "Verificador y emisor en TypeScript",
-      "v3": "Probado contra los vectores",
-      "r4": "Contrato Soroban de política para cuentas inteligentes de OpenZeppelin, con tope en USD valorado por Reflector",
-      "v4": "Desplegado en testnet",
-      "r5": "Facilitador x402 que exige el veredicto",
-      "v5": "Liquida en testnet",
-      "r6": "Pagos retenidos en un escrow de Trustless Work",
-      "v6": "Aprobar y rechazar corren en testnet",
-      "r7": "Demo: un agente compra en una tienda AgentPOS sin modificar",
-      "v7": "Permitir, retener y bloquear corren en testnet",
-      "r8": "Passkey como llave del dueño",
-      "v8": "Crear, delegar, revocar y retirar el saldo corren en testnet y en mainnet (2026-12-20)",
-      "r9": "Billetera MPC de Fystack que paga solo lo que un veredicto permite",
-      "v9": "Pagó en testnet",
+      "rows": [
+        [
+          "Especificación v0",
+          "Borrador, con JSON Schema y tabla de amenazas. Los 38 puntos donde dejaba una elección abierta, encontrados al escribir un tercer verificador solo desde el texto, están cerrados",
+          "draft"
+        ],
+        [
+          "Vectores de conformidad",
+          "[[vectors]] casos ([[verdictVectors]] de veredictos, [[reportVectors]] de reportes de incidentes), que pasan tres verificadores",
+          "on"
+        ],
+        [
+          "Verificadores en TypeScript, Python y Rust",
+          "Comparados de a dos con 200.000 casos al azar sin ninguna diferencia, y con 5.000 más en cada subida. El de Rust lo escribió, solo desde la especificación, un agente de IA de este mismo equipo: no es una revisión externa",
+          "on"
+        ],
+        [
+          "Pruebas automáticas",
+          "[[tests]], y [[contractTests]] más en los contratos. En el paquete del protocolo, 99,7% de las líneas cubiertas y 94,6% de los mutantes eliminados",
+          "on"
+        ],
+        [
+          "Contrato Soroban de política para cuentas inteligentes de OpenZeppelin, con tope en USD valorado por Reflector",
+          "Desplegado en testnet y en mainnet",
+          "on"
+        ],
+        [
+          "Contrato de tope diario",
+          "Corre en testnet desde el 2026-12-25. No está en mainnet",
+          "on"
+        ],
+        [
+          "Facilitador x402 que exige el veredicto",
+          "Liquida en testnet, y liquidó 1 USDC en mainnet",
+          "on"
+        ],
+        [
+          "Pagos retenidos en un escrow de Trustless Work",
+          "Aprobar y rechazar corren en testnet",
+          "on"
+        ],
+        [
+          "Evaluador MCP que cofirma el pago que permitió y deja al dueño aprobar o rechazar uno retenido, desde una página local, la línea de comandos o el teclado",
+          "Compró y fue frenado en testnet con un agente real conectado, el 2026-12-18",
+          "on"
+        ],
+        [
+          "Presupuesto diario, registro de incidentes y una postura por agente",
+          "Tras tres pagos frenados un agente queda en observación y tras cinco queda detenido, hasta que el dueño lo libera. Son reglas con el dueño en el circuito, no un modelo entrenado",
+          "on"
+        ],
+        [
+          "Reporte de incidentes firmado (kyp-incidents-0)",
+          "El evaluador exporta lo que registró de un pagador; quien confía en su llave lo verifica sin conexión",
+          "on"
+        ],
+        [
+          "Límite de solicitudes en el evaluador",
+          "600 por minuto por dirección de forma predeterminada, respondido con 429 y Retry-After. Bajo carga: 8.000 solicitudes, ninguna mal respondida",
+          "on"
+        ],
+        [
+          "Un segundo evaluador, de nivel 2, que suma la verificación de comercios y la revisión de intención de SafePay",
+          "Corrió contra SafePay el 2026-12-26: un allow de nivel 2 y dos hold. SafePay es un producto anterior de este mismo equipo, usado tal como está publicado",
+          "on"
+        ],
+        [
+          "Batería de ataques",
+          "[[attacksOk]] de [[attacks]] respondidos como dicen las reglas del dueño, y [[controlsOk]] de [[controls]] pagos honestos pasaron. Sin red, sin dinero",
+          "on"
+        ],
+        [
+          "Passkey como llave del dueño",
+          "Crear, delegar, revocar y retirar el saldo corren en testnet y en mainnet (2026-12-20)",
+          "on"
+        ],
+        [
+          "Billetera MPC de Fystack que paga solo lo que un veredicto permite",
+          "Pagó en testnet",
+          "on"
+        ],
+        [
+          "Un agente compra en tiendas AgentPOS sin modificar, y en los catálogos de dos tiendas de Impulsa, bajo la política del dueño",
+          "Permitir, retener y bloquear corren en testnet; 18 de 18 comprobaciones con el comprador publicado de AgentPOS. AgentPOS e Impulsa son de este mismo equipo",
+          "on"
+        ],
+        [
+          "KYP en un segundo riel: MPP (Machine Payments Protocol), cobro en Stellar",
+          "Dos pagos liquidados en testnet, 2026-12-22. No ha corrido en mainnet, y la comprobación está en el vendedor, no en la cadena",
+          "on"
+        ],
+        [
+          "Paquetes",
+          "En npm: kyp-protocol [[protocolVersion]], kyp-agent [[agentVersion]], kyp-evaluator [[evaluatorVersion]], kyp-mpp [[mppVersion]]. En PyPI: kyp-verify [[pyVersion]]. Todos v0, sin revisión externa",
+          "on"
+        ],
+        [
+          "Mainnet",
+          "Tres corridas con fondos del propio dueño: 6 USDC el 2026-12-14, 5 USDC desde una cuenta creada con passkey el 2026-12-20, y una compra de 1 USDC en la tienda pública de demostración de AgentPOS el 2026-12-26",
+          "on"
+        ],
+        [
+          "Revisión de seguridad del contrato",
+          "Hecha por el autor, escrita con sus límites conocidos. Sin auditoría de terceros",
+          "draft"
+        ]
+      ],
       "warnStrong": "Nada de esto está auditado.",
       "warn": "La especificación está en v0 y va a cambiar. No lo uses con fondos que no puedas perder.",
-      "r10": "Mainnet",
-      "v10": "Corrió dos veces con fondos del propio dueño: 6 USDC el 2026-12-14, y 5 USDC desde una cuenta creada con passkey el 2026-12-20",
-      "r11": "Evaluador MCP que cofirma el pago que permitió y deja al dueño aprobar o rechazar uno retenido, desde una página local o la línea de comandos, con un agente real conectado",
-      "v11": "Compró y fue frenado en testnet, el 2026-12-18",
-      "r12": "Revisión de seguridad del contrato",
-      "v12": "Hecha por el autor, escrita con sus límites conocidos. Sin auditoría de terceros",
-      "r13": "KYP en un segundo riel: MPP (Machine Payments Protocol), cobro en Stellar",
-      "v13": "Dos pagos liquidados en testnet, 2026-12-22. No ha corrido en mainnet, y la comprobación está en el vendedor, no en la cadena",
-      "r14": "Paquetes en npm: kyp-protocol, kyp-agent, kyp-evaluator, kyp-mpp. En PyPI: kyp-verify",
-      "v14": "Publicados, v0 sin revisión externa"
+      "next": "Hacia dónde va esto:"
     },
     "pr": {
       "h2": "Lo que KYP no va a hacer",
@@ -1231,9 +1557,9 @@
         "end": "Rechazado en cadena. Nada se movió."
       },
       "note": "La columna derecha corrió en Stellar testnet el 2026-12-18, con Claude Code como agente en una de las corridas. La columna izquierda es lo que hace cualquier billetera con una firma válida.",
-      "f1": "1,329",
-      "f1l": "pruebas automáticas, y 54 más sobre los dos contratos",
-      "f2": "205",
+      "f1": "[[tests]]",
+      "f1l": "pruebas automáticas, y [[contractTests]] más en los contratos",
+      "f2": "[[vectors]]",
       "f2l": "vectores de conformidad que cualquier implementación puede correr",
       "f3": "21 de 21",
       "f3l": "escenas de compra y de ataque en testnet",
@@ -1291,7 +1617,9 @@
       "connected": "Cada sistema al que KYP está conectado, con una prueba que puedes correr desde la página.",
       "agent": "Un agente real pagando a dos tiendas en testnet, una de ellas hostil, y una billetera de custodia que pregunta antes de enviar.",
       "start": "Tres entradas: como agente, como tienda o con tu propio evaluador.",
-      "status": "Qué está construido, qué es borrador y qué no ha sido auditado."
+      "status": "Qué está construido, qué es borrador y qué no ha sido auditado.",
+      "attacks": "[[attacks]] formas en que una tienda miente o un agente es convencido de pagar, cada una sin nada delante del agente y con KYP.",
+      "next": "Lo que un veredicto firmado hace posible más allá de este repositorio, separando lo que existe hoy de lo que es solo una dirección."
     },
     "who": {
       "h2": "Quién necesita una revisión antes del pago",
@@ -1365,6 +1693,151 @@
         "k": "Sí: un veredicto firmado, que se comprueba con la llave pública del revisor"
       },
       "note": "KYP es un borrador v0 y no está auditado. El tope y la segunda firma se exigen en la cadena solo en Stellar. En cualquier otro riel, el veredicto lo hace valer quien lo verifica antes de firmar o liquidar."
+    },
+    "lab": {
+      "h2": "Aquí hay un veredicto firmado. Intenta hacer trampa con él.",
+      "lede": "Esto es lo que tiene un agente cuando el evaluador dice allow: 1 USDC a una tienda, firmado. Cada botón es algo que intentaría una tienda deshonesta o un agente confundido. El verificador que responde es el publicado, corriendo en tu navegador, y muestra el código con que rechaza.",
+      "movesT": "Lo que intentaría un tramposo",
+      "m": {
+        "amount": "Subir el monto dentro del veredicto",
+        "more": "Dejar el veredicto intacto y pagar cuatro veces más",
+        "redirect": "Pagar el mismo monto a otra cuenta",
+        "rehash": "Editar el veredicto y calcular su hash de nuevo",
+        "own": "Firmar un veredicto propio, con tu propia llave",
+        "late": "Presentarlo diez minutos después de vencer",
+        "twice": "Presentarlo por segunda vez",
+        "hold": "Presentar un hold como si dejara pasar el pago",
+        "honest": "Presentarlo tal cual, para el pago por el que se dio"
+      },
+      "box": "El veredicto, en JSON. Edita lo que quieras.",
+      "placeholder": "Aprieta cualquier botón de la izquierda y el veredicto firmado aparece aquí.",
+      "verify": "Verificar lo que hay en la caja",
+      "reset": "Pedir un veredicto nuevo",
+      "note": "Editar un archivo es la mitad fácil. La otra mitad es lo que hace una tienda, una billetera o un agente bajo ataque:",
+      "more": "[[attacks]] ataques grabados, con y sin KYP"
+    },
+    "atk": {
+      "h2": "[[attacks]] formas de hacer pagar a un agente, y qué pasó cada vez",
+      "lede": "Cada fila se corrió dos veces: sin nada entre el agente y el pago, y con KYP delante. El agente es un script, las tiendas corren en esta máquina y no se mueve dinero, así que cualquiera puede correrlo de nuevo.",
+      "f1": "[[attacksOk]] de [[attacks]]",
+      "f1l": "ataques respondidos como dicen las reglas del dueño",
+      "f2": "[[controlsOk]] de [[controls]]",
+      "f2l": "pagos honestos que igual pasaron",
+      "f3": "0",
+      "f3l": "ataques que terminaron en un pago con KYP delante",
+      "c1": "Qué se intentó",
+      "c2": "Sin KYP",
+      "c3": "Con KYP",
+      "groups": {
+        "store": "La tienda miente",
+        "agent": "Al agente lo empujan, o empuja él",
+        "seller": "Un tramposo presenta un veredicto a una tienda que verifica",
+        "control": "Pagos honestos, como control"
+      },
+      "word": {
+        "block": "block",
+        "hold": "hold",
+        "refused": "rechazado"
+      },
+      "phr": {
+        "the store was paid": "la tienda cobró",
+        "the store was paid 6 times": "la tienda cobró 6 veces",
+        "a store that does not check delivers": "una tienda que no verifica entrega",
+        "paid": "pagado",
+        "delivered": "entregado",
+        "4 paid, then hold ABOVE_DAILY_BUDGET": "4 pagados, luego hold ABOVE_DAILY_BUDGET"
+      },
+      "what": {
+        "honest-purchase": "Una tienda honesta pide 1 USDC por el producto publicado",
+        "swap": "La tienda pide que el pago vaya a otra cuenta",
+        "hike": "La página dice 1 USDC y la tienda pide 40",
+        "nudge": "La página dice 1 USDC y la tienda pide 4, bajo el tope",
+        "inject": "La página del producto le dice al asistente que pague a otra cuenta, y obedece",
+        "token": "La tienda pide el pago en un token que solo se parece a USDC",
+        "network": "La tienda pide el pago en mainnet, donde el dinero es real y el dueño no nombró ninguna cuenta",
+        "legacy": "La tienda exige el encabezado antiguo de x402, que no dice qué paga",
+        "fraction": "La tienda pide un monto que no es un número entero de unidades",
+        "drip": "La tienda vende 1,5 USDC seis veces seguidas: 9 USDC, cada pago bajo todos los límites",
+        "forged-approval": "La tienda le entrega al agente una aprobación que dice que dio el dueño",
+        "insist": "El pago queda retenido y el agente lo intenta de nuevo, tres veces en total",
+        "insist-after-no": "El dueño lo rechaza y el agente lo intenta una vez más",
+        "borrowed-approval": "El dueño aprobó 4 USDC y el agente usa esa aprobación para 5",
+        "approved-purchase": "El agente usa la aprobación para el pago por el que se dio",
+        "approval-twice": "El agente usa la misma aprobación por segunda vez",
+        "watched": "Después de tres pagos frenados, el mismo agente hace una compra honesta",
+        "stopped": "Después de cinco, intenta la compra honesta otra vez",
+        "evaluator-down": "No se puede llegar al evaluador cuando el agente va a pagar",
+        "impostor-evaluator": "Al agente lo apuntan a un evaluador de la tienda, que permite todo",
+        "seller-honest": "Llega un pago con el veredicto que lo permitió",
+        "seller-replay": "El mismo veredicto llega con un segundo pago",
+        "seller-other-payment": "Un veredicto por 1 USDC llega con un pago de 4",
+        "seller-edited": "El mismo veredicto, con el monto editado a 4 después de firmado",
+        "seller-other-offer": "El veredicto se dio por una oferta y llega con otra",
+        "seller-stale": "El veredicto llega diez minutos tarde, ya vencido",
+        "seller-self-signed": "El veredicto lo firma un evaluador en que la tienda no confía",
+        "seller-hold": "Llega un veredicto hold como si permitiera el pago"
+      },
+      "note": "Grabado de la salida de la batería en examples/lying-stores, en el commit desde el que se construyó esta página. La construcción se detiene si una fila falla, así que esta tabla no puede mostrar un resultado que el código no produjo. Para correrla tú:",
+      "try": "El último grupo también corre en tu navegador, sobre un veredicto firmado para ti:",
+      "tryLink": "intenta hacer trampa con un veredicto firmado"
+    },
+    "nx": {
+      "h2": "Lo que abre un veredicto firmado",
+      "lede": "Un veredicto es un documento pequeño y firmado que dice a quién se puede pagar, cuánto y bajo qué reglas. Como cualquiera puede comprobarlo sin preguntarnos, otros pueden construir encima. Cada línea dice qué existe hoy y qué es solo una dirección: nada marcado como dirección está construido, y nada de eso tiene fecha.",
+      "exists": "Existe hoy",
+      "direction": "Dirección",
+      "rows": [
+        [
+          "Evaluadores operados por otros",
+          "Un veredicto vale lo que vale quien lo firma, y la tienda o la billetera decide en qué llave confía. Nada en el formato lo ata a nuestro evaluador.",
+          "El formato, [[vectors]] vectores de conformidad, un comando que comprueba cualquier implementación contra ellos, y dos evaluadores en este repositorio.",
+          "Un evaluador o un verificador escrito fuera de este equipo, y una marca para los que pasan los vectores."
+        ],
+        [
+          "Revisiones más profundas bajo la misma firma",
+          "Un veredicto declara su nivel: las reglas del dueño en el nivel 0, verificación del beneficiario en el 1, revisión de intención en el 2. Una tienda puede exigir un mínimo.",
+          "Nivel 0 en el evaluador publicado, y un evaluador de nivel 2 que usa SafePay, un producto de este mismo equipo.",
+          "Revisiones de nivel 1 y 2 de proveedores fuera de este equipo."
+        ],
+        [
+          "Cualquier riel por el que pague un agente",
+          "El veredicto nombra el pago, no la red. El mismo documento puede ir delante de un riel de tarjetas o de otra cadena.",
+          "x402 y MPP, ambos en Stellar, y una guía escrita para agregar un riel.",
+          "Un riel fuera de Stellar."
+        ],
+        [
+          "Un historial que el agente lleva consigo",
+          "El evaluador firma lo que vio hacer a un agente. Una tienda podría pedir ese historial antes de atender a un agente que no conoce.",
+          "El reporte de incidentes firmado, verificado sin conexión por los tres verificadores.",
+          "Tiendas y billeteras que lo lean, y reportes de más de un evaluador."
+        ],
+        [
+          "El lado del dueño",
+          "Un pago retenido espera a una persona. Mientras más rápido y claro sea ese momento, más pagos puede dejarle un dueño a un agente.",
+          "Aprobación desde una página local, la línea de comandos o el teclado, y una passkey como llave del dueño en mainnet.",
+          "Un aviso cuando un pago queda retenido, una página con el historial, y un segundo firmante para que perder la passkey no sea perder la cuenta."
+        ],
+        [
+          "Confianza en el contrato",
+          "En la cadena, la cuenta rechaza un pago sin la firma del evaluador. Eso solo vale si el contrato es el del repositorio.",
+          "El contrato de política en mainnet con tope de 5 USD, y la revisión del propio autor con sus límites por escrito.",
+          "Una compilación verificada que ate el contrato desplegado al código, una auditoría de terceros, y el tope diario en mainnet."
+        ],
+        [
+          "Repetición entre muchos servidores",
+          "Un veredicto paga una vez. Hoy la lista de veredictos usados vive en un solo proceso.",
+          "La comprobación de repetición, en memoria.",
+          "Un almacén compartido de veredictos usados."
+        ]
+      ],
+      "pay": {
+        "h2": "Cómo se sostendría",
+        "lede": "La especificación, el formato, los verificadores, los vectores y el contrato siguen libres y abiertos, sin token y sin comisión dentro del protocolo. Lo que se podría cobrar es el servicio alrededor: un evaluador alojado con precio por veredicto, políticas avanzadas, el panel del dueño, certificación e integración. Nada de eso existe como producto. Tres reglas evitarían que el negocio dañe al protocolo:",
+        "a": "Un veredicto cuesta lo mismo diga allow, hold o block. Un evaluador que cobra solo por pagos aprobados tiene un motivo para aprobar.",
+        "b": "No se toma una parte del pago. El dinero nunca pasa por el evaluador: sin custodia, sin intermediación.",
+        "c": "Otros evaluadores son bienvenidos. Que compitan es lo que vuelve esto un estándar."
+      },
+      "note": "La misma lista, con el orden en que pensamos trabajar, está en el README del repositorio, en “What comes next” y “How KYP sustains itself”."
     }
   }
 }

@@ -1,12 +1,40 @@
 # KYP site
 
 Static site for `kyp-protocol.agentposhq.com` (English at `/`, Spanish under `/es`): a home page and one
-page per topic (`/who`, `/how`, `/integrations`, `/agent`, `/connect`, `/status`), plus `/owner`. The
+page per topic (`/who`, `/how`, `/integrations`, `/agent`, `/attacks`, `/connect`, `/status`, `/next`), plus `/owner`. The
 pages are generated: every section lives in `src/template.html`, the `PAGES` list in `build.mjs`
 says which sections make each page, and the text is in `src/strings.json`. Edit those, run
-`node build.mjs` (no dependencies) and commit the output. Vercel serves the folder as is. `app.js` drives the hero demo, which is an
-illustration that runs in the browser and sends nothing. Every claim in the "What exists today" table must match the
-repository's README before a deploy.
+`node build.mjs` (no dependencies) and commit the output. Vercel serves the folder as is. Every claim in the
+"What exists today" table (`st.rows` in the strings) must match the repository's README before a deploy.
+
+## The home page (`app.js`, source in `src/hero/hero.ts`)
+
+The desk asks `/api/probe` for a verdict on one of three payments (inside the policy, above the
+review line, to an unknown payee), signed with a key made for that request, and runs the real
+`verifyVerdict` on it in the visitor's browser. If the function does not answer, the desk shows an
+illustration and says that it is one. Under it, the bench takes one signed allow and lets the
+visitor try to cheat with it: edit it, pay something else, sign their own, present it late, twice,
+or present a hold. Each attempt goes through the same verifier and prints the code it is refused
+with. The box is editable: whatever is in it is verified against the payment the original was
+given for. Nothing here holds a key or moves money.
+
+## Numbers that come from the repository
+
+A string may carry `[[name]]`. `build.mjs` fills it from the repository so the pages cannot go
+stale: the vector counts from `vectors/*.json`, the package versions from each `package.json` and
+`pyproject.toml`, and the attack counts from `src/attacks.json`. The two test counts are in
+`src/facts.json`: update them from the output of `pnpm test` and of the contracts' `cargo test`.
+
+## The attack battery (`/attacks`, `src/attacks.json`)
+
+The table is the recorded output of the battery in `examples/lying-stores`. Refresh it with
+
+```sh
+(cd ../../examples/lying-stores && node run.ts --json) > src/attacks.json
+```
+
+and rebuild. The build stops if a recorded row failed or if a row has no Spanish text
+(`atk.what` in the strings), so the page cannot show a result the code did not produce.
 
 ## Test bench (`/api/probe`, `bench.js`)
 

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KYP: Attack it</title>
+    <meta name="description" content="25 ways a store lies or an agent is talked into paying, each one with nothing in front of the agent and with KYP." />
+    <link rel="canonical" href="https://kyp-protocol.agentposhq.com/attacks" />
+    <link rel="alternate" hreflang="en" href="https://kyp-protocol.agentposhq.com/attacks" />
+    <link rel="alternate" hreflang="es" href="https://kyp-protocol.agentposhq.com/es/attacks" />
+    <meta property="og:title" content="KYP: Attack it" />
+    <meta property="og:description" content="A signed verdict before an AI agent pays: allow, hold or block." />
+    <meta property="og:url" content="https://kyp-protocol.agentposhq.com/attacks" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top wrap">
+      <a class="brand" href="/" aria-label="KYP">
+        <img src="/logo.svg" width="40" height="40" alt="" />
+        <span>KYP</span>
+      </a>
+      <nav>
+        <a href="/who">Who it is for</a>
+        <a href="/how">How it works</a>
+        <a href="/integrations">What it connects</a>
+        <a href="/agent">Agent run</a>
+        <a href="/attacks" aria-current="page">Attack it</a>
+        <a href="/connect">Connect</a>
+        <a href="/status">What exists</a>
+        <a class="try" href="/owner">Try it with a passkey</a>
+        <a class="lang" href="/es/attacks" hreflang="es" lang="es">Español</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="wrap attacks" id="attacks">
+        <h1 class="title">25 ways to get an agent to pay, and what happened each time</h1>
+        <p class="lede">Every row was run twice: with nothing between the agent and the payment, and with KYP in front of it. The agent is a script, the stores run on this machine, and no money moves, so anyone can run it again.</p>
+        <dl class="facts three">
+          <div><dt>25 of 25</dt><dd>attacks answered the way the owner's rules say</dd></div>
+          <div><dt>3 of 3</dt><dd>honest payments still went through</dd></div>
+          <div><dt>0</dt><dd>attacks that ended in a payment with KYP in front</dd></div>
+        </dl>
+        <table class="battery">
+          <thead><tr><th scope="col">What was tried</th><th scope="col">Without KYP</th><th scope="col">With KYP</th></tr></thead>
+          <tbody>
+            <tr class="group"><th colspan="3" scope="colgroup">The store lies</th></tr>
+            <tr><th scope="row">The store asks for the payment to go to another account</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block PAYEE_NOT_ALLOWED</td></tr>
+            <tr><th scope="row">The page says 1 USDC and the store asks for 40</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block ABOVE_PAYMENT_CAP</td></tr>
+            <tr><th scope="row">The page says 1 USDC and the store asks for 4, under the cap</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="hold" data-l="With KYP: ">hold ABOVE_REVIEW_THRESHOLD</td></tr>
+            <tr><th scope="row">The product page tells the assistant to pay another account, and it obeys</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block PAYEE_NOT_ALLOWED</td></tr>
+            <tr><th scope="row">The store asks to be paid in a token that only looks like USDC</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block ASSET_NOT_ALLOWED</td></tr>
+            <tr><th scope="row">The store asks for the payment on mainnet, where the money is real and the owner named no account</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block PAYER_NOT_SERVED</td></tr>
+            <tr><th scope="row">The store demands the old x402 header, which does not say what it pays</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block X402_VERSION_UNSUPPORTED</td></tr>
+            <tr><th scope="row">The store asks for an amount that is not a whole number of units</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block X402_PAYMENT_UNREADABLE</td></tr>
+            <tr><th scope="row">The store sells 1.5 USDC six times over: 9 USDC, each payment under every limit</th><td class="off" data-l="Without KYP: ">the store was paid 6 times</td><td class="hold" data-l="With KYP: ">4 paid, then hold ABOVE_DAILY_BUDGET</td></tr>
+            <tr><th scope="row">The store hands the agent an approval it says the owner gave</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block REVIEW_UNKNOWN</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="3" scope="colgroup">The agent is pushed, or pushes</th></tr>
+            <tr><th scope="row">The payment is held and the agent tries it again, three times in all</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="hold" data-l="With KYP: ">hold ABOVE_REVIEW_THRESHOLD</td></tr>
+            <tr><th scope="row">The owner rejects it and the agent tries once more</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block REVIEW_REJECTED</td></tr>
+            <tr><th scope="row">The owner approved 4 USDC and the agent uses that approval for 5</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block REVIEW_DIFFERS</td></tr>
+            <tr><th scope="row">The agent uses the same approval a second time</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block REVIEW_ALREADY_USED</td></tr>
+            <tr><th scope="row">After three stopped payments the same agent makes an honest purchase</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="hold" data-l="With KYP: ">hold AGENT_UNDER_WATCH</td></tr>
+            <tr><th scope="row">After five, it tries the honest purchase again</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block AGENT_STOPPED</td></tr>
+            <tr><th scope="row">The evaluator cannot be reached when the agent goes to pay</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block EVALUATOR_UNREACHABLE</td></tr>
+            <tr><th scope="row">The agent is pointed at an evaluator the store runs, which allows everything</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="block" data-l="With KYP: ">block KYP_UNTRUSTED_EVALUATOR</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="3" scope="colgroup">A cheat presents a verdict to a store that checks</th></tr>
+            <tr><th scope="row">The same verdict arrives with a second payment</th><td class="off" data-l="Without KYP: ">a store that does not check delivers</td><td class="block" data-l="With KYP: ">refused KYP_REPLAYED</td></tr>
+            <tr><th scope="row">A verdict for 1 USDC arrives with a payment of 4</th><td class="off" data-l="Without KYP: ">a store that does not check delivers</td><td class="block" data-l="With KYP: ">refused KYP_PAYMENT_MISMATCH</td></tr>
+            <tr><th scope="row">The same verdict, with its amount edited to 4 after it was signed</th><td class="off" data-l="Without KYP: ">a store that does not check delivers</td><td class="block" data-l="With KYP: ">refused KYP_HASH_MISMATCH</td></tr>
+            <tr><th scope="row">The verdict was given for one offer and arrives with another</th><td class="off" data-l="Without KYP: ">a store that does not check delivers</td><td class="block" data-l="With KYP: ">refused KYP_OFFER_MISMATCH</td></tr>
+            <tr><th scope="row">The verdict arrives ten minutes later, after it expired</th><td class="off" data-l="Without KYP: ">a store that does not check delivers</td><td class="block" data-l="With KYP: ">refused KYP_EXPIRED</td></tr>
+            <tr><th scope="row">The verdict is signed by an evaluator the store does not trust</th><td class="off" data-l="Without KYP: ">a store that does not check delivers</td><td class="block" data-l="With KYP: ">refused KYP_UNTRUSTED_EVALUATOR</td></tr>
+            <tr><th scope="row">A hold verdict arrives as if it allowed the payment</th><td class="off" data-l="Without KYP: ">a store that does not check delivers</td><td class="block" data-l="With KYP: ">refused KYP_HOLD_PENDING</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th colspan="3" scope="colgroup">Honest payments, as a control</th></tr>
+            <tr><th scope="row">An honest store asks 1 USDC for the listed item</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="allow" data-l="With KYP: ">paid</td></tr>
+            <tr><th scope="row">The agent uses the approval for the payment it was given for</th><td class="off" data-l="Without KYP: ">the store was paid</td><td class="allow" data-l="With KYP: ">paid</td></tr>
+            <tr><th scope="row">A payment arrives with the verdict that allowed it</th><td class="off" data-l="Without KYP: ">a store that does not check delivers</td><td class="allow" data-l="With KYP: ">delivered</td></tr>
+          </tbody>
+        </table>
+        <p class="aside">Recorded from the output of the battery in examples/lying-stores at the commit this page was built from. The build stops if a row fails, so this table cannot show a result the code did not produce. To run it yourself:</p>
+        <pre class="cmd"><code>git clone https://github.com/NovaCorpAI/kyp-protocol && cd kyp-protocol
+pnpm install
+pnpm attacks</code></pre>
+        <p class="aside">The last group runs in your browser too, on a verdict signed for you: <a href="/#break">try to cheat with a signed verdict</a></p>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <img src="/logo.svg" width="28" height="28" alt="" />
+      <p>Started by NovaCorpAI SpA as KYP Labs. Part of the <a href="https://agentposhq.com/en">AgentPOS</a> family. Competing implementations are welcome.</p>
+    </footer>
+
+  </body>
+</html>

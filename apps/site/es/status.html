@@ -29,6 +29,7 @@
         <a href="/es/how">Cómo funciona</a>
         <a href="/es/integrations">Qué conecta</a>
         <a href="/es/agent">Agente real</a>
+        <a href="/es/attacks">Atácalo</a>
         <a href="/es/connect">Conectar</a>
         <a href="/es/status" aria-current="page">Qué existe</a>
         <a class="try" href="/es/owner">Pruébalo con una passkey</a>
@@ -40,22 +41,30 @@
       <section class="wrap status" id="status">
         <h1 class="title">Qué existe hoy</h1>
         <table>
-          <tr><td>Especificación v0</td><td><span class="dot draft"></span>Borrador, con JSON Schema y tabla de amenazas</td></tr>
-          <tr><td>Vectores de conformidad</td><td><span class="dot on"></span>35 casos, que pasan dos implementaciones independientes (TypeScript y Python), comparadas además con 5.000 veredictos al azar en cada subida</td></tr>
-          <tr><td>Verificador y emisor en TypeScript</td><td><span class="dot on"></span>Probado contra los vectores</td></tr>
-          <tr><td>Contrato Soroban de política para cuentas inteligentes de OpenZeppelin, con tope en USD valorado por Reflector</td><td><span class="dot on"></span>Desplegado en testnet</td></tr>
-          <tr><td>Facilitador x402 que exige el veredicto</td><td><span class="dot on"></span>Liquida en testnet</td></tr>
+          <tr><td>Especificación v0</td><td><span class="dot draft"></span>Borrador, con JSON Schema y tabla de amenazas. Los 38 puntos donde dejaba una elección abierta, encontrados al escribir un tercer verificador solo desde el texto, están cerrados</td></tr>
+          <tr><td>Vectores de conformidad</td><td><span class="dot on"></span>205 casos (149 de veredictos, 56 de reportes de incidentes), que pasan tres verificadores</td></tr>
+          <tr><td>Verificadores en TypeScript, Python y Rust</td><td><span class="dot on"></span>Comparados de a dos con 200.000 casos al azar sin ninguna diferencia, y con 5.000 más en cada subida. El de Rust lo escribió, solo desde la especificación, un agente de IA de este mismo equipo: no es una revisión externa</td></tr>
+          <tr><td>Pruebas automáticas</td><td><span class="dot on"></span>1.329, y 54 más en los contratos. En el paquete del protocolo, 99,7% de las líneas cubiertas y 94,6% de los mutantes eliminados</td></tr>
+          <tr><td>Contrato Soroban de política para cuentas inteligentes de OpenZeppelin, con tope en USD valorado por Reflector</td><td><span class="dot on"></span>Desplegado en testnet y en mainnet</td></tr>
+          <tr><td>Contrato de tope diario</td><td><span class="dot on"></span>Corre en testnet desde el 2026-12-25. No está en mainnet</td></tr>
+          <tr><td>Facilitador x402 que exige el veredicto</td><td><span class="dot on"></span>Liquida en testnet, y liquidó 1 USDC en mainnet</td></tr>
           <tr><td>Pagos retenidos en un escrow de Trustless Work</td><td><span class="dot on"></span>Aprobar y rechazar corren en testnet</td></tr>
-          <tr><td>Demo: un agente compra en una tienda AgentPOS sin modificar</td><td><span class="dot on"></span>Permitir, retener y bloquear corren en testnet</td></tr>
+          <tr><td>Evaluador MCP que cofirma el pago que permitió y deja al dueño aprobar o rechazar uno retenido, desde una página local, la línea de comandos o el teclado</td><td><span class="dot on"></span>Compró y fue frenado en testnet con un agente real conectado, el 2026-12-18</td></tr>
+          <tr><td>Presupuesto diario, registro de incidentes y una postura por agente</td><td><span class="dot on"></span>Tras tres pagos frenados un agente queda en observación y tras cinco queda detenido, hasta que el dueño lo libera. Son reglas con el dueño en el circuito, no un modelo entrenado</td></tr>
+          <tr><td>Reporte de incidentes firmado (kyp-incidents-0)</td><td><span class="dot on"></span>El evaluador exporta lo que registró de un pagador; quien confía en su llave lo verifica sin conexión</td></tr>
+          <tr><td>Límite de solicitudes en el evaluador</td><td><span class="dot on"></span>600 por minuto por dirección de forma predeterminada, respondido con 429 y Retry-After. Bajo carga: 8.000 solicitudes, ninguna mal respondida</td></tr>
+          <tr><td>Un segundo evaluador, de nivel 2, que suma la verificación de comercios y la revisión de intención de SafePay</td><td><span class="dot on"></span>Corrió contra SafePay el 2026-12-26: un allow de nivel 2 y dos hold. SafePay es un producto anterior de este mismo equipo, usado tal como está publicado</td></tr>
+          <tr><td>Batería de ataques</td><td><span class="dot on"></span>25 de 25 respondidos como dicen las reglas del dueño, y 3 de 3 pagos honestos pasaron. Sin red, sin dinero</td></tr>
           <tr><td>Passkey como llave del dueño</td><td><span class="dot on"></span>Crear, delegar, revocar y retirar el saldo corren en testnet y en mainnet (2026-12-20)</td></tr>
           <tr><td>Billetera MPC de Fystack que paga solo lo que un veredicto permite</td><td><span class="dot on"></span>Pagó en testnet</td></tr>
-          <tr><td>Evaluador MCP que cofirma el pago que permitió y deja al dueño aprobar o rechazar uno retenido, desde una página local o la línea de comandos, con un agente real conectado</td><td><span class="dot on"></span>Compró y fue frenado en testnet, el 2026-12-18</td></tr>
+          <tr><td>Un agente compra en tiendas AgentPOS sin modificar, y en los catálogos de dos tiendas de Impulsa, bajo la política del dueño</td><td><span class="dot on"></span>Permitir, retener y bloquear corren en testnet; 18 de 18 comprobaciones con el comprador publicado de AgentPOS. AgentPOS e Impulsa son de este mismo equipo</td></tr>
           <tr><td>KYP en un segundo riel: MPP (Machine Payments Protocol), cobro en Stellar</td><td><span class="dot on"></span>Dos pagos liquidados en testnet, 2026-12-22. No ha corrido en mainnet, y la comprobación está en el vendedor, no en la cadena</td></tr>
-          <tr><td>Paquetes en npm: kyp-protocol, kyp-agent, kyp-evaluator, kyp-mpp. En PyPI: kyp-verify</td><td><span class="dot on"></span>Publicados, v0 sin revisión externa</td></tr>
-          <tr><td>Mainnet</td><td><span class="dot on"></span>Corrió dos veces con fondos del propio dueño: 6 USDC el 2026-12-14, y 5 USDC desde una cuenta creada con passkey el 2026-12-20</td></tr>
+          <tr><td>Paquetes</td><td><span class="dot on"></span>En npm: kyp-protocol 0.0.3, kyp-agent 0.0.2, kyp-evaluator 0.0.6, kyp-mpp 0.0.2. En PyPI: kyp-verify 0.0.4. Todos v0, sin revisión externa</td></tr>
+          <tr><td>Mainnet</td><td><span class="dot on"></span>Tres corridas con fondos del propio dueño: 6 USDC el 2026-12-14, 5 USDC desde una cuenta creada con passkey el 2026-12-20, y una compra de 1 USDC en la tienda pública de demostración de AgentPOS el 2026-12-26</td></tr>
           <tr><td>Revisión de seguridad del contrato</td><td><span class="dot draft"></span>Hecha por el autor, escrita con sus límites conocidos. Sin auditoría de terceros</td></tr>
         </table>
         <p class="warn"><strong>Nada de esto está auditado.</strong> La especificación está en v0 y va a cambiar. No lo uses con fondos que no puedas perder.</p>
+        <p class="aside">Hacia dónde va esto: <a href="/es/next">Lo que abre</a></p>
       </section>
     </main>
 

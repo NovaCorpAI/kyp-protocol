@@ -22,7 +22,8 @@ a { color: inherit; text-underline-offset: 3px; }
 
 .top { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; padding-bottom: 20px; position: relative; z-index: 2; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 800 26px/1 var(--display); letter-spacing: 0.02em; }
-.top nav { display: flex; gap: 22px; font-size: 15px; }
+.top nav { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 20px; font-size: 15px; }
+.top nav a { white-space: nowrap; }
 .top nav a { text-decoration: none; }
 .top nav a:hover { text-decoration: underline; }
 .lang { border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 12px; }
@@ -326,3 +327,62 @@ footer p { margin: 0; }
   .layers td::before { content: attr(data-th) ": "; font-weight: 500; color: var(--soft); }
 }
 .start h2.more { margin: 56px 0 24px; }
+
+/* The home desk says where its verdict came from. */
+.source { margin: 0 0 10px; font-size: 13px; color: var(--soft); min-height: 1.4em; }
+.source[data-kind="live"]::before, .source[data-kind="offline"]::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; background: var(--allow); }
+.source[data-kind="offline"]::before { background: var(--hold); }
+.desk-foot a { color: var(--ink); font-weight: 600; }
+
+/* The bench: one signed verdict and every way to cheat with it. */
+.cheat .lede { margin-bottom: 26px; max-width: 42em; }
+.bench { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: 0; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 var(--ink); overflow: hidden; }
+.moves { padding: 20px 22px 22px; border-right: 1.5px solid var(--ink); }
+.moves h3, .paper label { display: block; font: 700 18px/1.25 var(--display); margin: 0 0 10px; }
+.moves .run { width: 100%; text-align: left; margin-top: 8px; padding: 9px 12px; font-size: 14px; line-height: 1.35; border-radius: 9px; cursor: pointer; }
+.moves .run[data-move="honest"] { margin-top: 18px; border-style: dashed; }
+.paper { padding: 20px 22px 22px; display: flex; flex-direction: column; }
+.paper textarea { flex: 1; width: 100%; min-height: 300px; resize: vertical; background: var(--ink); color: #dfe6ff; border: 0; border-radius: 12px; padding: 14px 16px; font: 400 12.5px/1.55 var(--mono); }
+.paper textarea::placeholder { color: #8f9bd0; }
+.lab-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.lab-foot .run { margin: 0; padding: 11px 14px; border-radius: 10px; cursor: pointer; }
+.cheat .log { margin-top: 22px; background: var(--ink); border-radius: 14px; max-height: 340px; }
+.cheat .log:empty { display: none; }
+
+/* The recorded battery of attacks. */
+.attacks .lede, .next .lede { max-width: 42em; }
+.facts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 24px 0 32px; }
+.battery { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 14px; overflow: hidden; }
+.battery th, .battery td { padding: 11px 18px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+.battery thead th { font: 500 13.5px/1.4 var(--body); color: var(--soft); border-bottom-color: var(--ink); }
+.battery tbody th { font-weight: 500; }
+.battery .group th { font: 700 18px/1.3 var(--display); background: var(--paper); border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+.battery tbody:first-of-type .group th { border-top: 0; }
+.battery tbody:last-child tr:last-child > * { border-bottom: 0; }
+.battery td { width: 27%; font: 500 13px/1.6 var(--mono); }
+.battery td.off { color: var(--soft); }
+.battery td.block { color: var(--block); }
+.battery td.hold { color: var(--hold); }
+.battery td.allow { color: var(--allow); }
+.cmd { margin: 14px 0 0; background: var(--ink); color: #dfe6ff; border-radius: 12px; padding: 16px 18px; overflow-x: auto; font: 400 13px/1.6 var(--mono); }
+
+/* What it opens: what exists against what is only a direction. */
+.next .proof { font-weight: 400; font-size: 15px; }
+.next .proof p + p { margin-top: 10px; }
+.tag { display: inline-block; margin: 0 6px 2px 0; padding: 1px 9px; border: 1.5px solid; border-radius: 999px; font: 600 12px/1.6 var(--body); }
+.tag.on { color: var(--allow); } .tag.draft { color: var(--hold); }
+h2.sub { margin-top: 56px; }
+.rules { margin: 0; padding: 0 0 0 1.3em; max-width: 46em; }
+.rules li { padding: 8px 0; }
+
+@media (max-width: 900px) {
+  .bench { grid-template-columns: 1fr; box-shadow: 5px 5px 0 var(--ink); }
+  .moves { border-right: 0; border-bottom: 1.5px solid var(--ink); }
+  .facts.three { grid-template-columns: 1fr; gap: 16px; }
+  .battery thead { display: none; }
+  .battery tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .battery tr.group { padding: 0; }
+  .battery th, .battery td { display: block; width: auto; padding: 2px 18px; border: 0; }
+  .battery .group th { padding: 11px 18px; }
+  .battery td::before { content: attr(data-l); font-family: var(--body); color: var(--soft); }
+}

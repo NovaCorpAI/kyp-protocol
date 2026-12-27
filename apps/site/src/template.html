@@ -29,6 +29,7 @@
         <a href="{{href.how}}"{{cur.how}}>{{nav.how}}</a>
         <a href="{{href.connected}}"{{cur.connected}}>{{nav.connected}}</a>
         <a href="{{href.agent}}"{{cur.agent}}>{{nav.agent}}</a>
+        <a href="{{href.attacks}}"{{cur.attacks}}>{{nav.attacks}}</a>
         <a href="{{href.start}}"{{cur.start}}>{{nav.start}}</a>
         <a href="{{href.status}}"{{cur.status}}>{{nav.status}}</a>
         <a class="try" href="{{ownerHref}}">{{nav.owner}}</a>
@@ -58,8 +59,8 @@
               <dl>
                 <div><dt>{{demo.payer}}</dt><dd>{{demo.payerValue}}</dd></div>
                 <div><dt>{{demo.payee}}</dt><dd id="f-payee"></dd></div>
-                <div><dt>{{demo.quoted}}</dt><dd id="f-quoted"></dd></div>
-                <div><dt>{{demo.asked}}</dt><dd id="f-asked"></dd></div>
+                <div><dt>{{demo.amount}}</dt><dd id="f-amount"></dd></div>
+                <div><dt>{{demo.key}}</dt><dd id="f-key"></dd></div>
                 <div><dt>{{demo.policy}}</dt><dd>{{demo.policyValue}}</dd></div>
               </dl>
               <div class="stamp" id="stamp" aria-hidden="true"><span id="stamp-word"></span><small id="stamp-sub"></small></div>
@@ -85,12 +86,42 @@
             <ul class="checks" id="checks"></ul>
             <p class="result" id="result" aria-live="polite"></p>
             <p class="sig"><span>{{demo.hash}}</span> <code id="hash">…</code></p>
+            <p class="source" id="source" aria-live="polite"></p>
             <div class="desk-foot">
               <button type="button" class="go" id="go">{{demo.go}}</button>
-              <span>{{demo.note}}</span>
+              <span>{{demo.note}} <a href="#break">{{demo.cheat}}</a></span>
             </div>
           </div>
         </div>
+      </section>
+
+      <section class="wrap cheat" id="break">
+        <h2>{{lab.h2}}</h2>
+        <p class="lede">{{lab.lede}}</p>
+        <div class="bench">
+          <div class="moves">
+            <h3>{{lab.movesT}}</h3>
+            <button type="button" class="run" data-move="amount">{{lab.m.amount}}</button>
+            <button type="button" class="run" data-move="more">{{lab.m.more}}</button>
+            <button type="button" class="run" data-move="redirect">{{lab.m.redirect}}</button>
+            <button type="button" class="run" data-move="rehash">{{lab.m.rehash}}</button>
+            <button type="button" class="run" data-move="own">{{lab.m.own}}</button>
+            <button type="button" class="run" data-move="late">{{lab.m.late}}</button>
+            <button type="button" class="run" data-move="twice">{{lab.m.twice}}</button>
+            <button type="button" class="run" data-move="hold">{{lab.m.hold}}</button>
+            <button type="button" class="run" data-move="honest">{{lab.m.honest}}</button>
+          </div>
+          <div class="paper">
+            <label for="lab-json">{{lab.box}}</label>
+            <textarea id="lab-json" spellcheck="false" rows="15" placeholder="{{lab.placeholder}}"></textarea>
+            <div class="lab-foot">
+              <button type="button" class="go" id="lab-verify">{{lab.verify}}</button>
+              <button type="button" class="run" id="lab-reset">{{lab.reset}}</button>
+            </div>
+          </div>
+        </div>
+        <div class="log" id="lab-log" role="log" aria-live="polite"></div>
+        <p class="aside">{{lab.note}} <a href="{{href.attacks}}">{{lab.more}}</a></p>
       </section>
 
       <section class="wrap twice" id="why">
@@ -141,8 +172,10 @@
           <li><a href="{{href.how}}">{{nav.how}}</a><p>{{dir.how}}</p></li>
           <li><a href="{{href.connected}}">{{nav.connected}}</a><p>{{dir.connected}}</p></li>
           <li><a href="{{href.agent}}">{{nav.agent}}</a><p>{{dir.agent}}</p></li>
+          <li><a href="{{href.attacks}}">{{nav.attacks}}</a><p>{{dir.attacks}}</p></li>
           <li><a href="{{href.start}}">{{nav.start}}</a><p>{{dir.start}}</p></li>
           <li><a href="{{href.status}}">{{nav.status}}</a><p>{{dir.status}}</p></li>
+          <li><a href="{{href.next}}">{{nav.next}}</a><p>{{dir.next}}</p></li>
         </ul>
       </section>
 
@@ -455,22 +488,42 @@ pnpm check:evaluator</pre>
       <section class="wrap status" id="status">
         <h2>{{st.h2}}</h2>
         <table>
-          <tr><td>{{st.r1}}</td><td><span class="dot draft"></span>{{st.v1}}</td></tr>
-          <tr><td>{{st.r2}}</td><td><span class="dot on"></span>{{st.v2}}</td></tr>
-          <tr><td>{{st.r3}}</td><td><span class="dot on"></span>{{st.v3}}</td></tr>
-          <tr><td>{{st.r4}}</td><td><span class="dot on"></span>{{st.v4}}</td></tr>
-          <tr><td>{{st.r5}}</td><td><span class="dot on"></span>{{st.v5}}</td></tr>
-          <tr><td>{{st.r6}}</td><td><span class="dot on"></span>{{st.v6}}</td></tr>
-          <tr><td>{{st.r7}}</td><td><span class="dot on"></span>{{st.v7}}</td></tr>
-          <tr><td>{{st.r8}}</td><td><span class="dot on"></span>{{st.v8}}</td></tr>
-          <tr><td>{{st.r9}}</td><td><span class="dot on"></span>{{st.v9}}</td></tr>
-          <tr><td>{{st.r11}}</td><td><span class="dot on"></span>{{st.v11}}</td></tr>
-          <tr><td>{{st.r13}}</td><td><span class="dot on"></span>{{st.v13}}</td></tr>
-          <tr><td>{{st.r14}}</td><td><span class="dot on"></span>{{st.v14}}</td></tr>
-          <tr><td>{{st.r10}}</td><td><span class="dot on"></span>{{st.v10}}</td></tr>
-          <tr><td>{{st.r12}}</td><td><span class="dot draft"></span>{{st.v12}}</td></tr>
-        </table>
+{{statusRows}}        </table>
         <p class="warn"><strong>{{st.warnStrong}}</strong> {{st.warn}}</p>
+        <p class="aside">{{st.next}} <a href="{{href.next}}">{{nav.next}}</a></p>
+      </section>
+
+      <section class="wrap attacks" id="attacks">
+        <h2>{{atk.h2}}</h2>
+        <p class="lede">{{atk.lede}}</p>
+        <dl class="facts three">
+          <div><dt>{{atk.f1}}</dt><dd>{{atk.f1l}}</dd></div>
+          <div><dt>{{atk.f2}}</dt><dd>{{atk.f2l}}</dd></div>
+          <div><dt>{{atk.f3}}</dt><dd>{{atk.f3l}}</dd></div>
+        </dl>
+        <table class="battery">
+          <thead><tr><th scope="col">{{atk.c1}}</th><th scope="col">{{atk.c2}}</th><th scope="col">{{atk.c3}}</th></tr></thead>
+{{attacksRows}}        </table>
+        <p class="aside">{{atk.note}}</p>
+        <pre class="cmd"><code>git clone https://github.com/NovaCorpAI/kyp-protocol && cd kyp-protocol
+pnpm install
+pnpm attacks</code></pre>
+        <p class="aside">{{atk.try}} <a href="{{home}}#break">{{atk.tryLink}}</a></p>
+      </section>
+
+      <section class="wrap next" id="next">
+        <h2>{{nx.h2}}</h2>
+        <p class="lede">{{nx.lede}}</p>
+        <ul class="depths">
+{{nextRows}}        </ul>
+        <h2 class="sub">{{nx.pay.h2}}</h2>
+        <p class="lede">{{nx.pay.lede}}</p>
+        <ol class="rules">
+          <li>{{nx.pay.a}}</li>
+          <li>{{nx.pay.b}}</li>
+          <li>{{nx.pay.c}}</li>
+        </ol>
+        <p class="aside">{{nx.note}}</p>
       </section>
 
       <section class="wrap principles">
@@ -491,7 +544,7 @@ pnpm check:evaluator</pre>
     </footer>
 
     <script type="application/json" id="kyp-demo">{{demoJson}}</script>
-    <script src="/app.js" defer></script>
+    <script type="module" src="/app.js"></script>
     <script type="application/json" id="kyp-bench">{{benchJson}}</script>
     <script type="module" src="/bench.js"></script>
   </body>

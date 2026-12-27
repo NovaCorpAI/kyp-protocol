@@ -22,6 +22,22 @@ const result = await build({
 const bytes = Object.values(result.metafile.outputs)[0].bytes;
 console.log(`bundled owner.js (${Math.round(bytes / 1024)} kB)`);
 
+// The home page: the desk that asks the hosted evaluator and the bench where a visitor tries to
+// cheat a signed verdict. Both run the real verifier in the visitor's browser.
+const hero = await build({
+  entryPoints: [here("src/hero/hero.ts")],
+  outfile: here("app.js"),
+  bundle: true,
+  format: "esm",
+  platform: "browser",
+  target: "es2022",
+  minify: true,
+  legalComments: "none",
+  metafile: true,
+  logLevel: "warning",
+});
+console.log(`bundled app.js (${Math.round(Object.values(hero.metafile.outputs)[0].bytes / 1024)} kB)`);
+
 // The test bench of the landing page: the real verifier, run in the visitor's browser.
 const bench = await build({
   entryPoints: [here("src/bench/bench.ts")],
