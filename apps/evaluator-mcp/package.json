@@ -50,6 +50,7 @@
     "prepare": "tsc -p tsconfig.build.json",
     "start": "node src/main.ts",
     "typecheck": "tsc -p tsconfig.json",
+    "load": "node scripts/load.ts",
     "test": "vitest run"
   },
   "dependencies": {

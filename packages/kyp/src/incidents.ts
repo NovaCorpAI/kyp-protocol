@@ -6,9 +6,10 @@
  * a statement they can check without access to the evaluator. It says what the
  * evaluator recorded; it cannot show that nothing was left out.
  */
-import { isPlainObject } from "./canonical.ts";
+import { isPlainObject, isUnicode } from "./canonical.ts";
 import { hashBody, signHash, verifyHashSignature } from "./crypto.ts";
 import { kypError, KypIssueError, type KypError } from "./errors.ts";
+import { nanosOf, nanosOfDate, secondsToNanos } from "./time.ts";
 import type { Evaluator } from "./types.ts";
 import { MAX_CLOCK_SKEW_SECONDS } from "./verify.ts";
 
@@ -59,21 +60,13 @@ export interface IncidentReport {
 
 const HEX_64 = /^[0-9a-f]{64}$/;
 const UINT = /^(0|[1-9][0-9]*)$/;
-const RFC3339_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
 const CODE = /^[A-Z][A-Z0-9_]*$/;
 
 type Problem = KypError | undefined;
 const bad = (message: string): KypError => kypError("KYP_MALFORMED", message);
 const inconsistent = (message: string): KypError => kypError("KYP_INCONSISTENT", message);
-const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
+const str = (v: unknown): v is string => typeof v === "string" && v.length > 0 && isUnicode(v);
 const count = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
-
-function timeOf(value: unknown): number | undefined {
-  if (typeof value !== "string" || !RFC3339_UTC.test(value)) return undefined;
-  const ms = Date.parse(value);
-  if (Number.isNaN(ms)) return undefined;
-  return new Date(ms).toISOString().slice(0, 19) === value.slice(0, 19) ? ms : undefined;
-}
 
 function only(obj: Record<string, unknown>, allowed: readonly string[], where: string): Problem {
   const extra = Object.keys(obj).find((k) => !allowed.includes(k));
@@ -94,7 +87,7 @@ export function validateIncidentReportBody(body: unknown): Problem {
   if (!str(evaluator.id) || !str(evaluator.key)) return bad("evaluator.id and evaluator.key are required");
   if (evaluator.alg !== "ed25519") return bad("evaluator.alg must be ed25519");
 
-  const issuedAt = timeOf(body.issuedAt);
+  const issuedAt = nanosOf(body.issuedAt);
   if (issuedAt === undefined) return bad("body.issuedAt must be an RFC 3339 UTC timestamp");
   if (!str(body.payer)) return bad("body.payer is required");
 
@@ -103,7 +96,7 @@ export function validateIncidentReportBody(body: unknown): Problem {
   if (postureExtra) return postureExtra;
   if (posture.state !== "normal" && posture.state !== "watch" && posture.state !== "stopped") return bad("posture.state must be normal, watch or stopped");
   if (!count(posture.count)) return bad("posture.count must be a non negative integer");
-  const stoppedAt = posture.stoppedAt === undefined ? undefined : timeOf(posture.stoppedAt);
+  const stoppedAt = posture.stoppedAt === undefined ? undefined : nanosOf(posture.stoppedAt);
   if (posture.stoppedAt !== undefined && stoppedAt === undefined) return bad("posture.stoppedAt must be an RFC 3339 UTC timestamp");
 
   if (rule !== undefined) {
@@ -117,7 +110,7 @@ export function validateIncidentReportBody(body: unknown): Problem {
 
   if (!Array.isArray(incidents)) return bad("body.incidents must be an array");
   const ids = new Set<string>();
-  let previous = -Infinity;
+  let previous: bigint | undefined;
   let counted = 0;
   let late: Problem;
   for (const incident of incidents as unknown[]) {
@@ -125,7 +118,7 @@ export function validateIncidentReportBody(body: unknown): Problem {
     const incidentExtra = only(incident, ["id", "at", "code", "kind", "counts", "payee", "asset", "amount", "verdict", "label"], "incident");
     if (incidentExtra) return incidentExtra;
     if (!str(incident.id)) return bad("incident.id is required");
-    const at = timeOf(incident.at);
+    const at = nanosOf(incident.at);
     if (at === undefined) return bad("incident.at must be an RFC 3339 UTC timestamp");
     if (typeof incident.code !== "string" || !CODE.test(incident.code)) return bad("incident.code must be an upper case code");
     if (incident.kind !== "stopped" && incident.kind !== "deviation") return bad("incident.kind must be stopped or deviation");
@@ -139,7 +132,7 @@ export function validateIncidentReportBody(body: unknown): Problem {
 
     if (ids.has(incident.id)) late ??= inconsistent(`incident ${incident.id} appears twice`);
     ids.add(incident.id);
-    if (at < previous) late ??= inconsistent("incidents must be listed oldest first");
+    if (previous !== undefined && at < previous) late ??= inconsistent("incidents must be listed oldest first");
     previous = at;
     if (at > issuedAt) late ??= inconsistent(`incident ${incident.id} is later than the report`);
     if (incident.counts && incident.label === "dismissed") late ??= inconsistent(`incident ${incident.id} is dismissed and still counts`);
@@ -205,10 +198,10 @@ export async function verifyIncidentReport(input: unknown, options: VerifyIncide
   if ((await hashBody(body)) !== report.hash) return fail("KYP_HASH_MISMATCH", "hash is not the SHA-256 of the canonical body");
   if (!options.trustedKeys.includes(body.evaluator.key)) return fail("KYP_UNTRUSTED_EVALUATOR", "the evaluator key is not one this party trusts", "trust comes from your own list, never from the key a report carries");
   if (!(await verifyHashSignature(report.hash, report.signature, body.evaluator.key, KYP_INCIDENTS_VERSION))) return fail("KYP_BAD_SIGNATURE", "the signature does not verify");
-  const now = (options.now ?? new Date()).getTime();
-  const issuedAt = Date.parse(body.issuedAt);
-  if (issuedAt > now + MAX_CLOCK_SKEW_SECONDS * 1000) return fail("KYP_NOT_YET_VALID", "the report is dated in the future");
-  if (options.maxAgeSeconds !== undefined && issuedAt < now - options.maxAgeSeconds * 1000) return fail("KYP_EXPIRED", "the report is older than this party accepts", "ask the owner for a fresh one");
+  const now = nanosOfDate(options.now ?? new Date());
+  const issuedAt = nanosOf(body.issuedAt) ?? 0n;
+  if (issuedAt > now + secondsToNanos(MAX_CLOCK_SKEW_SECONDS)) return fail("KYP_NOT_YET_VALID", "the report is dated in the future");
+  if (options.maxAgeSeconds !== undefined && issuedAt < now - secondsToNanos(options.maxAgeSeconds)) return fail("KYP_EXPIRED", "the report is older than this party accepts", "ask the owner for a fresh one");
   if (options.payer !== undefined && options.payer !== body.payer) return fail("KYP_PAYMENT_MISMATCH", "the report is about another account");
   return { ok: true, report };
 }

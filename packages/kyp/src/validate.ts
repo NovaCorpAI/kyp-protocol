@@ -1,10 +1,10 @@
-import { isPlainObject } from "./canonical.ts";
+import { isPlainObject, isUnicode } from "./canonical.ts";
 import { kypError, type KypError } from "./errors.ts";
+import { nanosOf } from "./time.ts";
 import type { Verdict, VerdictBody } from "./types.ts";
 
 const HEX_64 = /^[0-9a-f]{64}$/;
 const UINT = /^(0|[1-9][0-9]*)$/;
-const RFC3339_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
 const ID = /^[A-Za-z0-9_-]{22,}$/;
 
 const BODY_KEYS = new Set([
@@ -15,19 +15,11 @@ const BODY_KEYS = new Set([
 
 type Problem = KypError | undefined;
 const bad = (message: string): KypError => kypError("KYP_MALFORMED", message);
-const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
+const str = (v: unknown): v is string => typeof v === "string" && v.length > 0 && isUnicode(v);
 
 function onlyKeys(obj: Record<string, unknown>, allowed: readonly string[], where: string): Problem {
   const extra = Object.keys(obj).find((k) => !allowed.includes(k));
   return extra === undefined ? undefined : bad(`unknown field ${where}.${extra}`);
-}
-
-function timeOf(value: unknown): number | undefined {
-  if (typeof value !== "string" || !RFC3339_UTC.test(value)) return undefined;
-  const ms = Date.parse(value);
-  if (Number.isNaN(ms)) return undefined;
-  // Date.parse rolls 02-30 over to March: a date that does not exist is not a timestamp.
-  return new Date(ms).toISOString().slice(0, 19) === value.slice(0, 19) ? ms : undefined;
 }
 
 /**
@@ -46,8 +38,8 @@ export function validateBody(body: unknown): Problem {
   if (typeof body.id !== "string" || !ID.test(body.id)) {
     return bad("body.id must be base64url with at least 128 bits of entropy");
   }
-  const issuedAt = timeOf(body.issuedAt);
-  const expiresAt = timeOf(body.expiresAt);
+  const issuedAt = nanosOf(body.issuedAt);
+  const expiresAt = nanosOf(body.expiresAt);
   if (issuedAt === undefined) return bad("body.issuedAt must be an RFC 3339 UTC timestamp");
   if (expiresAt === undefined) return bad("body.expiresAt must be an RFC 3339 UTC timestamp");
   if (expiresAt <= issuedAt) return bad("body.expiresAt must be after body.issuedAt");

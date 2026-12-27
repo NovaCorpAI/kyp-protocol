@@ -167,7 +167,8 @@ describe("signed incident report", () => {
   });
 });
 
-describe("kyp-evaluator export", () => {
+// Each test starts the real command in a process of its own, which takes seconds on a slow disk.
+describe("kyp-evaluator export", { timeout: 60_000 }, () => {
   let dir: string;
   const main = fileURLToPath(new URL("../src/main.ts", import.meta.url));
   const run = (args: string[], env: Record<string, string> = {}): { code: number; out: string; err: string } => {

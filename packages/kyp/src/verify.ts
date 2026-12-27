@@ -1,5 +1,6 @@
 import { hashBody, sha256Hex, verifyHashSignature } from "./crypto.ts";
 import { kypError, type KypError } from "./errors.ts";
+import { nanosOf, nanosOfDate, secondsToNanos } from "./time.ts";
 import {
   KYP_VERDICT_VERSION,
   type Level,
@@ -60,9 +61,6 @@ export async function verifyVerdict(input: unknown, options: VerifyOptions): Pro
   const { body } = verdict;
   const { payment } = options;
 
-  const paymentProblem = validateAmount(payment.amount, "payment.amount");
-  if (paymentProblem) throw new TypeError(paymentProblem.message);
-
   // 1. hash
   if ((await hashBody(body)) !== verdict.hash) {
     return fail("KYP_HASH_MISMATCH", "the body does not hash to verdict.hash");
@@ -83,12 +81,13 @@ export async function verifyVerdict(input: unknown, options: VerifyOptions): Pro
     return fail("KYP_BAD_SIGNATURE", "the evaluator signature does not verify");
   }
   // 4. time
-  const now = (options.now ?? new Date()).getTime();
-  const skew = MAX_CLOCK_SKEW_SECONDS * 1000;
-  if (Date.parse(body.issuedAt) > now + skew) {
+  // Timestamps are compared as written, to the nanosecond (spec 4.1).
+  const now = nanosOfDate(options.now ?? new Date());
+  const skew = secondsToNanos(MAX_CLOCK_SKEW_SECONDS);
+  if ((nanosOf(body.issuedAt) ?? 0n) > now + skew) {
     return fail("KYP_NOT_YET_VALID", "the verdict is dated in the future");
   }
-  if (now >= Date.parse(body.expiresAt) + skew) {
+  if (now >= (nanosOf(body.expiresAt) ?? 0n) + skew) {
     return fail("KYP_EXPIRED", "the verdict has expired", "request a new verdict and pay before it expires");
   }
   // 5. A block or a hold waiting for a human authorizes nothing, whatever
@@ -113,6 +112,11 @@ export async function verifyVerdict(input: unknown, options: VerifyOptions): Pro
   const destination = body.decision === "hold" ? (body.hold?.account ?? "") : body.payee.account;
   const mismatch = (field: string): VerifyResult =>
     fail("KYP_PAYMENT_MISMATCH", `the verdict does not cover this payment: ${field} differs`);
+  // A presented amount that is not written as in 4.7 is not this payment, nor any other.
+  const paymentProblem = validateAmount(payment.amount, "payment.amount");
+  if (paymentProblem) {
+    return fail("KYP_PAYMENT_MISMATCH", "the payment presented has no readable amount", paymentProblem.message);
+  }
   if (payment.payer !== body.payer) return mismatch("payer");
   if (payment.payee !== destination) {
     return body.decision === "hold"

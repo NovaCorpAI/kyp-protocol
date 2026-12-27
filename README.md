@@ -193,6 +193,7 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | 12-26 | The owner answers a held payment at the keyboard; the catalogs of two Impulsa stores (same team) bought through KYP on testnet | `examples/agentpos-buyer/public.ts`, `impulsa.ts` |
 | 12-26 | A signed incident report (`kyp-incidents-0`, spec 8.1): the evaluator exports what it recorded about a payer and its posture, and anyone who trusts its key verifies it offline, in TypeScript or in Python. 18 conformance vectors, a JSON Schema, and random reports in the cross test | `packages/kyp`, `apps/evaluator-mcp`, `implementations/python`, `vectors/kyp-incidents-0.json`, `spec/schema/kyp-incidents-0.schema.json` |
 | 12-26 | A fetch that guards any x402 client (`kypX402Fetch`): no signed payment leaves without a verified allow. With it, the published AgentPOS buyer shops at AgentPOS stores on testnet, unmodified, under the owner's policy: 18 of 18 checks; and one purchase of 1 USDC on mainnet at the public AgentPOS demo store, tx `ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303`. `kyp-agent` 0.0.2 on npm | `packages/agent`, `examples/agentpos-buyer` |
+| 12-27 | The specification closed where it was open, and the code pushed to its limits. Each of the 38 places the Rust implementer listed was put to the three verifiers: they differed in 10, the document now says one thing for each, and the three were changed to match (timestamps compared to the nanosecond, canonical base64, trust by text, an unreadable presented amount, text that is not Unicode, two rules of the incident report). 146 conformance vectors added: 205 in all, passed by the three. 200,000 random verdicts and reports against each of the other two verifiers: no disagreement. One test per rule of the format (156): mutation score of the protocol package from 73% to 94.6%, coverage 99.7% of lines. The evaluator under load: 8,000 requests at up to 128 at once, every verdict verified, none wrong, and 17 kinds of garbage answered without a crash | `spec/kyp-v0.md`, `packages/kyp/scripts/edge-vectors.ts`, `packages/kyp/test/rules.test.ts`, `apps/evaluator-mcp/scripts/load.ts`, `implementations/rust/NOTES.md` |
 
 ## What comes next
 
@@ -337,11 +338,13 @@ pnpm conformance:python    # the same vectors against the Python verifier (needs
 pnpm conformance:rust      # the same vectors against the Rust verifier (build it first: cargo build --release in implementations/rust)
 pnpm coverage              # line and branch coverage of the protocol package
 pnpm mutation              # mutation testing of the protocol package (about three minutes)
+pnpm load                  # the evaluator under load and under garbage: 8,000 requests, every verdict verified
 pnpm check:evaluator       # the one-file custom evaluator, questioned and verified through kyp-agent
 pnpm check:safepay         # a level 2 evaluator that asks SafePay, against a local stand-in (no account, no network)
 pnpm attacks               # 25 attacks by lying stores and a fooled agent, with and without KYP (no account, no network)
 pnpm demo:impulsa          # two catalogs of Impulsa stores bought through KYP on testnet: held and approved, held and rejected
-pnpm cross:python          # 1,000 random verdicts and incident reports: the TypeScript and Python verifiers must give the same answer; --seed repeats a run
+pnpm cross:python          # 1,000 random verdicts and incident reports: the TypeScript and Python verifiers must give the same answer; --seed repeats a run, --count sets how many
+pnpm cross:rust            # the same against the Rust verifier
 cargo test -p kyp-policy -p kyp-daily-limit   # on Windows use the MSVC toolchain: cargo +stable-x86_64-pc-windows-msvc
 ```
 

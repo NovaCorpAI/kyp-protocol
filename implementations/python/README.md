@@ -19,7 +19,14 @@ vectors or their expected results.
   that does not exist (30 February), which the reference accepted.
 - The specification was amended (sections 4.1, 4.3, 4.4, 4.8 and 6), the reference stopped
   accepting impossible dates, six vectors were added, and this file was updated to the amended
-  text by the maintainer. Both implementations now pass the 41 verdict vectors and agree on the 60 cases.
+  text by the maintainer. Both implementations now pass the verdict vectors and agree on the 60 cases.
+- On 2026-12-27 a third verifier, in Rust, was compared with both on targeted cases and on
+  200,000 random ones. Where the three differed the specification was made to say one thing and
+  this file was changed to match it, by the maintainer: base64 must be canonical, a key is
+  trusted by its text and never by its decoded bytes, the amount of the payment presented is
+  compared as written, and text with half of a surrogate pair is malformed. It passes the 149
+  verdict vectors. These changes are in the repository and not yet in the package on PyPI
+  (0.0.3).
 
 This is evidence that the text can be implemented, not a review by a third party. Nobody outside
 the project has reviewed the specification.
@@ -78,7 +85,7 @@ if answer["ok"] and report["body"]["posture"]["state"] == "normal":
     ...                         # serve the agent
 ```
 
-It passes the 18 report vectors and is compared with the TypeScript verifier on random reports
+It passes the 56 report vectors and is compared with the TypeScript verifier on random reports
 in the same cross test. Unlike the verdict verifier, this part was written by the author of the
 reference after the section existed: it is a second implementation, not an independent reading
 of the specification.

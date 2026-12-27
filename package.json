@@ -20,6 +20,8 @@
     "cross:python": "pnpm --filter kyp-protocol cross --cmd \"python ../../implementations/python/kyp_verify.py --lines\"",
     "conformance:python": "pnpm --filter kyp-protocol conformance --cmd \"python ../../implementations/python/kyp_verify.py\"",
     "conformance:rust": "pnpm --filter kyp-protocol conformance --cmd ../../implementations/rust/target/release/kyp-verify-rs",
+    "cross:rust": "pnpm --filter kyp-protocol cross --cmd \"../../implementations/rust/target/release/kyp-verify-rs --lines\"",
+    "load": "pnpm --filter kyp-evaluator load",
     "mutation": "pnpm --filter kyp-protocol mutation",
     "coverage": "pnpm --filter kyp-protocol coverage",
     "demo:mpp": "node examples/mpp-charge/run.ts",

@@ -1242,6 +1242,1999 @@
         "ok": false,
         "code": "KYP_INCONSISTENT"
       }
+    },
+    {
+      "name": "report-two-incidents-at-once",
+      "description": "Two incidents at the same instant. Oldest first means none earlier than the one before it.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "b7417d92afd6fae08940743d25a3d6a4ffcd2f51a32dde288913e56e18842213",
+        "signature": "vlvd+J+hRY/9avn1Jsm2ExJvQqzlGR+ahlJ4r8Tfj68qlYCQIKW79injl5lkMzGy56qjE+SE3IACvBVE5tOrAg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-incident-at-the-moment-of-issue",
+      "description": "An incident dated exactly at `issuedAt`.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T15:00:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "e645ff4ad0a8bdff706b24a68bf318e1796fcb53eddb6816601cbccb43068552",
+        "signature": "PR0FsP7CWSD5lFw8XebUCrFkV9Arxr4Ejtaned5GZy4V7TkX/VzUgzCIraImkBahe/OdixE/sH/fRfvFnCExBw=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-incident-after-issue",
+      "description": "An incident one second after `issuedAt`. No clock skew applies inside a report.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T15:00:01Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "2c448ac981ab3fa2d27f7df0c82fd14a8d7b421b3357f5aa88dccbcccc5d36e2",
+        "signature": "nkT7/w5xL4+/UqrNfERWrOohj9LLT0bvmytht3/tA8V0VC5hOyXJrw2I3Fn70Ddtw09O6l8vUsjode+U1g1lBA=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_INCONSISTENT"
+      }
+    },
+    {
+      "name": "report-incident-id-twice",
+      "description": "The same incident id twice.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "a",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "a",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "b2dca3c50955ebf59b79a6b2300b68855c1b1bdd5341db46d5019caff8b6682f",
+        "signature": "6ofwgNYer+UVZ4IpVh+eAyYwFTYZIcmUN/DWGdlPYEJHviEdCPEx8W1QOzDACY1SEQ2cAXFQ3N+IKQ1721nDAg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_INCONSISTENT"
+      }
+    },
+    {
+      "name": "report-count-below-the-incidents-that-count",
+      "description": "Three incidents count and the posture says two. `count` is those inside the window; a verifier only checks that it is not above all that count.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "i1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "i2",
+              "at": "2026-12-26T14:20:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "i3",
+              "at": "2026-12-26T14:30:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "e55aca037e7c7f0393155d50422c84e9bf247a35ad22c05eacd3c0331acbef90",
+        "signature": "ujAePW1BS6icuOV5pCGyru8+Crs9eEVetDTboUUTueMPoFokg45vvAYGCWhncgwQjklGqmq2lmL6m+sHeE2fDw=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-count-leaves-out-an-old-incident",
+      "description": "One of two counting incidents is hours outside the window: a count of one, and normal.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "normal",
+            "count": 1
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "old",
+              "at": "2026-12-26T10:00:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "new",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "16a66806231429ba450da92f91d4e2566e21063f341abb6850ef512b757d7a0c",
+        "signature": "hiRz3/bt041VhJGwc782COdTTpp6b/GLVgYsZCSA/61uDrE/x7StwYgwZ89vhNdAmn3tEFBS4ZyfdkrT9U6+CQ=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-count-includes-an-old-incident",
+      "description": "The same incidents with a count of two. A verifier does not recompute the window.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "old",
+              "at": "2026-12-26T10:00:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "new",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "6a8e5f630963f639dd697d1a63eeab304e597c55e7bf775d73a668de27a664c9",
+        "signature": "brj+R7dUDlj1yH63UNwsACW9MfBKDNpdbmUxftSp5HI4ezgkZ3qcvBrKbg4PBka43B+0r+Dr3sdGhS1fGh5dDg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-confirmed-and-not-counting",
+      "description": "An incident the owner confirmed that does not count. Only `dismissed` and `counts` exclude each other.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "normal",
+            "count": 1
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": false,
+              "label": "confirmed"
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "7bcf1a5ee84c2fc05df9e1a68e61dd717b2b237848dafe71759bcb1882b66ac5",
+        "signature": "cq2uqSqDBBpdrGrBDgWBxVgKg7DBSw0DnTsnboqZSbm7Vbb8khurJH8HCawJ3O+JuVOXyezPPYnhoU5ro5bYAQ=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-normal-without-rule-and-a-count",
+      "description": "No rule: the posture is normal whatever the count.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "normal",
+            "count": 2
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "02db59f552dc19d9da2a6bf7fa8e989c11599ee0aaa63cf55e1bc74dd5e93062",
+        "signature": "1jqvT1WXcT8Z5hdJxDyzWnBV1nUYdYITBDukOpt3zP7QQyF9G+2f/VLuFUmxBWiITEGKacgUd3n+6lfIxP2qCw=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-watch-without-rule",
+      "description": "Under watch with no rule to be watched by.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "acbedfa2459ebb154b85fa673340ab72a7bf2b30aa003169f6f0f10eaf60f973",
+        "signature": "Cnf/zf9cn1RsV5UqNtuh8eA2NbuKUQVl2cm/XOKkBygbfs0sdxSd5F/iKqK0U58f/ggNMxCbuniC1qggPJRYAg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_INCONSISTENT"
+      }
+    },
+    {
+      "name": "report-stopped-below-the-rule",
+      "description": "Stopped with a count below `stopAfter`. A stop outlasts the window that caused it, so the count may have fallen since.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "stopped",
+            "count": 2,
+            "stoppedAt": "2026-12-26T14:40:00Z"
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "77d5042a639714052110822f84181004f17889bd02a52ee497aab30ea1d45b5f",
+        "signature": "CFPRnQnFZE2itCvkUXW8Y5q5w/QPfL2ube6+8Z184kAqZSfTQBuvjHgCkiW+rpLYuS3unHqihoINF1l2hsWADg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-stopped-days-ago",
+      "description": "Stopped six days ago, with nothing counting now.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "stopped",
+            "count": 0,
+            "stoppedAt": "2026-12-20T14:40:00Z"
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": []
+        },
+        "hash": "905732e3a2e06f7554b00bc74b4426bec42dcd10792c886f88b77d159d4d067a",
+        "signature": "b37Kv2iyBB2Ybr/upnPwCG0MXCwJC2Rg8U/v8JknZkrZYB1IDOubXtPBVKy4hsWKlzdtdN5qdVZROCcJCpM3DA=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-watch-at-the-stop-threshold",
+      "description": "Under watch with `stopAfter` incidents. v0 does not constrain the upper side of `watch`.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 4
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "i1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "i2",
+              "at": "2026-12-26T14:20:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "i3",
+              "at": "2026-12-26T14:30:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "i4",
+              "at": "2026-12-26T14:50:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "eb88873afef6423111a72bd2720da8cf790af3e54e8d23567de3b0ffb1ae28cf",
+        "signature": "DiodGcJY4qi1qu0Ver5oJv8twdGc0rrSq0Gg+Rjk1OZlaoKqOXJPlUbTwhGkmzOFBINCDqsG9N0jAS1g+foMAw=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-stopped-at-the-moment-of-issue",
+      "description": "`stoppedAt` equal to `issuedAt`.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "stopped",
+            "count": 4,
+            "stoppedAt": "2026-12-26T15:00:00Z"
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "i1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "i2",
+              "at": "2026-12-26T14:20:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "i3",
+              "at": "2026-12-26T14:30:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "i4",
+              "at": "2026-12-26T14:50:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "753e47174a3c0d139e2bca76696126f0365053fdfc5fb46adb9a3aebd0c2fb3b",
+        "signature": "JDSACMfCRXuMaR23UN5Ge8I/S8ui7oSKkxyY/iNwJYMDyPGV6Agw5MmEs6ywUIHO/+PMBITXNjQZ27ikN9HICg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-stopped-after-issue",
+      "description": "`stoppedAt` one second after `issuedAt`: a report cannot say what happened after it was written.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "stopped",
+            "count": 4,
+            "stoppedAt": "2026-12-26T15:00:01Z"
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "i1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "i2",
+              "at": "2026-12-26T14:20:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "i3",
+              "at": "2026-12-26T14:30:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "i4",
+              "at": "2026-12-26T14:50:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "1801696b9ad9dd2d0d5eecb0cfba9afefd78534fdfac26c8c7f8ef6d6de7e002",
+        "signature": "nCTR3wNgHW6JTUcuinBNeDDYFxq2e6N3H7RWlIMe/gtaVHN3CeHxUQbHZlS7tFTlnRAZMhlCJuuBupMcqS+ICA=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_INCONSISTENT"
+      }
+    },
+    {
+      "name": "report-stopped-at-on-a-watch",
+      "description": "`stoppedAt` on a payer that is not stopped.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2,
+            "stoppedAt": "2026-12-26T14:40:00Z"
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "2706b1ff9762f0da8e6099276e62d5f4661cedd72cded1f44b1548aa12ea4897",
+        "signature": "Q/As2NqWlvHDYWIgEsZOvq9YQ3t5FCBgjzBtfyoKw39aDr3WREV6yAxg75JKZ6c3hH0D78BKz+UCK8T1UbuWCw=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_INCONSISTENT"
+      }
+    },
+    {
+      "name": "report-rule-stops-before-it-watches",
+      "description": "`stopAfter` below `watchAfter`.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "normal",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 4,
+            "stopAfter": 2,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "282feab96b086e7f7da18fe36f1ef787109f69b4ee89426ef35fb45b7bdf9404",
+        "signature": "7ZqJreMEf4+rPAocK1zmDQhlaZ0VVZ2vkrfvKftfCXQweRckYugtjsguibJzjd3mWtsthbqq/Tn94msnC2xABQ=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_INCONSISTENT"
+      }
+    },
+    {
+      "name": "report-rule-stops-when-it-watches",
+      "description": "`stopAfter` equal to `watchAfter`: the payer is stopped at once, never watched.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "stopped",
+            "count": 2,
+            "stoppedAt": "2026-12-26T14:40:00Z"
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 2,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "b256dc7a1b3e2be765585d630eafc9f5761c29dbe1d075674e9e38573ee7931f",
+        "signature": "oL/Ji2N9EVzH6u1XHcAvrKwceLlPa/Mkbw5rNAOMSuR+Gkf7W9noHZD/6IzG9X9C0o84MGMqJzXtB7qxqk/PCg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-rule-watch-after-zero",
+      "description": "The numbers of a rule are at least 1.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 0,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "9498891f753a51cc4fb88ca475c649e0c755549df018dfdb08651e689a73c906",
+        "signature": "W6RTjZTj5IpX0qjsCT694DlWtFpyi3eCLURpmYKWE8CuHI+6cPRgdA6x9Vdkpfek/x1N/Z5+Hc/up/XwM847Cg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_MALFORMED"
+      }
+    },
+    {
+      "name": "report-rule-window-zero",
+      "description": "A window of zero minutes.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 0
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "0d09a218e7504ebc193a710308eaebab868a92b34cb5fe8a4de6dc4f7a2308bd",
+        "signature": "dCyb8xcx805nPOYoidKCgl8ppws/ikQTlSJ4zyiQAAgDfRuXbxlxZeDNJVdaEjwoH/PYuar6HbJXdiNG6oRoAw=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_MALFORMED"
+      }
+    },
+    {
+      "name": "report-count-negative",
+      "description": "A negative `posture.count`.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "normal",
+            "count": -1
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "2c6ee86a4c4dc05156731c6b0a1947c7dbe6779952dffc956d3bd676c7f018df",
+        "signature": "UlKu5oKWBxjyREJC9YPxeO6PHpG3Lj1PS81xQpRpF/hQWXweLAxoxAnUFliRNf/2NxvIR+N5aHdY6mtzbGcuDQ=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_MALFORMED"
+      }
+    },
+    {
+      "name": "report-without-incidents",
+      "description": "`incidents` is required, and is an empty list when there are none.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "normal",
+            "count": 0
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          }
+        },
+        "hash": "7d1a51fd19974845da44c925fdc60f7e7938371a40767652a4671a3c4d9e4ea5",
+        "signature": "mqCoQb+gaChMkNPoqZhxQs0Q76W7q+a0UlbAYEH3Ak1N2icuUayE8mYm+kSYhHgRiGnyV4fN0IZppN6tVT5qCw=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_MALFORMED"
+      }
+    },
+    {
+      "name": "report-incident-id-empty",
+      "description": "An empty incident id.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "90d34f48c54468a4fa97ee7e81b6cf95ff7740549d610db7f1beb04192f8e97f",
+        "signature": "7cOSFIdqfB86mem2wop2gnurzh9fm1wlxjPyTI/EhaMwZgLc7Hi5fgsjE/L8R+p5dkNaE1BEvqgaiqCxuFxADg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_MALFORMED"
+      }
+    },
+    {
+      "name": "report-code-not-upper-case",
+      "description": "In a report, `code` is upper case letters, digits and underscores, starting with a letter.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "too much",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "200b901eb072b92fe4e964e5f8bb91caba316fb59811155ce6d8c00a7da15032",
+        "signature": "riWrfSdEMH3+OKrXg1HhVZxddIdHxeyvmsAZ8Cj2ZiHB/7UpgD8nk5DyFrvXn4ERDZgnEaWwjiIxnEOxtKN9BA=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_MALFORMED"
+      }
+    },
+    {
+      "name": "report-kind-unknown",
+      "description": "A `kind` other than `stopped` or `deviation`.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "note",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "3173b643cd811ae65e9b65ffa6f987e1804ea14a17966461764c7ecfe4ef17ea",
+        "signature": "5iaeZfsg21tF8ZGIE8PqsnXLdkPu3D9P9wJcS58rkilOb8zymgep/kt5GMZa2ghqBYYiuMn4uiN9XpkQTlQOCg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_MALFORMED"
+      }
+    },
+    {
+      "name": "report-amount-leading-zero",
+      "description": "An incident amount with a leading zero.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true,
+              "amount": "010"
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "a36016cc76146e6c06b626652a5d2db430d32e0e4b04cb9a349fbedf0d15cb12",
+        "signature": "1NzWPvb9Z5E5i6ez/pjOb6YuehXiSau3sRTKJjw7LzmkR7d9oWKzckRJYyu+ymxcxfCupHNnbFcyeZMwgLtXAg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_MALFORMED"
+      }
+    },
+    {
+      "name": "report-verdict-not-a-hash",
+      "description": "`verdict` is the `hash` of a verdict.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true,
+              "verdict": "abc"
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "6eb109bb5d14179fb4e721f953fb32a35352831a9933b3d0b6a9e7f1449f951d",
+        "signature": "Sl4ZCQDpl494oOf3OxhNN6isdvmRu186nIjlavZ2hQn9wO2IPbw7Yuzv6Gqi6HdPeNI4ibeNMtydZk8+gE4SDg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_MALFORMED"
+      }
+    },
+    {
+      "name": "report-is-a-verdict",
+      "description": "A verdict body signed as a report.",
+      "report": {
+        "body": {
+          "v": "kyp-verdict-0",
+          "id": "EDGEAAAAAAAAAAAAAAAAAA",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "hash": "5a0c05b689b47476b1ef3a5a3d0047626978448d2fd9f9885922bdd15153b186",
+        "signature": "dv8HNScdK1XufTKau7kHzc4uTzJxKMm6pdyTKobGSwI/v4E1MUYglDaYHLTGRrLbMsKlijaayn/GN/F3JO5mBw=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_MALFORMED"
+      }
+    },
+    {
+      "name": "report-exactly-the-maximum-age",
+      "description": "Issued exactly `maxAgeSeconds` ago: not older.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "0d44dfff5cce8be7fd7c66363ae499e35095c89e434092d238595a0e7ac93d14",
+        "signature": "F4IZFos/7e+NnCSyxvq2T7l9jAJc7WaKPfTJAqsDEmd9in10Ee8KWTyeJEOnFS/DBifOAbOHHWi3VrtRyPF2CA=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ],
+        "maxAgeSeconds": 300
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-one-second-too-old",
+      "description": "One second older than the maximum age. No clock skew applies to age.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "0d44dfff5cce8be7fd7c66363ae499e35095c89e434092d238595a0e7ac93d14",
+        "signature": "F4IZFos/7e+NnCSyxvq2T7l9jAJc7WaKPfTJAqsDEmd9in10Ee8KWTyeJEOnFS/DBifOAbOHHWi3VrtRyPF2CA=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ],
+        "maxAgeSeconds": 299
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_EXPIRED"
+      }
+    },
+    {
+      "name": "report-maximum-age-zero",
+      "description": "A maximum age of zero accepts only a report issued at this instant or later.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "0d44dfff5cce8be7fd7c66363ae499e35095c89e434092d238595a0e7ac93d14",
+        "signature": "F4IZFos/7e+NnCSyxvq2T7l9jAJc7WaKPfTJAqsDEmd9in10Ee8KWTyeJEOnFS/DBifOAbOHHWi3VrtRyPF2CA=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ],
+        "maxAgeSeconds": 0
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_EXPIRED"
+      }
+    },
+    {
+      "name": "report-sixty-seconds-ahead",
+      "description": "Issued exactly 60 seconds ahead of the verifier's clock: inside the skew.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "0d44dfff5cce8be7fd7c66363ae499e35095c89e434092d238595a0e7ac93d14",
+        "signature": "F4IZFos/7e+NnCSyxvq2T7l9jAJc7WaKPfTJAqsDEmd9in10Ee8KWTyeJEOnFS/DBifOAbOHHWi3VrtRyPF2CA=="
+      },
+      "context": {
+        "now": "2026-12-26T14:59:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": true
+      }
+    },
+    {
+      "name": "report-sixty-one-seconds-ahead",
+      "description": "Issued 61 seconds ahead.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "0d44dfff5cce8be7fd7c66363ae499e35095c89e434092d238595a0e7ac93d14",
+        "signature": "F4IZFos/7e+NnCSyxvq2T7l9jAJc7WaKPfTJAqsDEmd9in10Ee8KWTyeJEOnFS/DBifOAbOHHWi3VrtRyPF2CA=="
+      },
+      "context": {
+        "now": "2026-12-26T14:58:59Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_NOT_YET_VALID"
+      }
+    },
+    {
+      "name": "report-other-version-unknown-field",
+      "description": "Another `v` and an unknown field: step 1 comes first.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-1",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ],
+          "extra": 1
+        },
+        "hash": "553ed8dd9a39c8dc076a7db54ae31d3033c131c9f20dd2def979d82af4ce8432",
+        "signature": "cw23IaFTHi4EErgAUazB0E4aZOAeX8c6B2Ti4RQvgcQyKBXOhENcxwLRNhZDygcec+XUEH5dcxMv73KWgWWFDw=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_MALFORMED"
+      }
+    },
+    {
+      "name": "report-other-version-inconsistent",
+      "description": "Another `v` on a body that contradicts itself: step 2 comes before step 3.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-1",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "normal",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "fba2dea906188d0c431ca944206782bbb17a2e25dc756a30225b3b0b8d4f0e3d",
+        "signature": "oWTkqyaXoPwDWklkGlPvhSWODhwCSHguHABFzCuRmOmJPfRqdaZYSTLi6zpBqAwWrbaxZV1MHuxM/pitRAf/Dg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "name": "report-other-version-wrong-hash",
+      "description": "Another `v` and a hash that is not the body's: step 2 comes before step 4.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-1",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "ee0874170b7f6f32b8c2ac9573c428d35b575270a66b757c2c0185d2bd09718d",
+        "signature": "Zj6RD1DSUvjosM6B43+8gSsXRW7HyUyh8e12TzbNb8gS9oP7nmtepv7oY0TNQyXP9GBwDh3gWELXEGIN3v4PBg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "name": "report-inconsistent-and-wrong-hash",
+      "description": "A body that contradicts itself under a hash that is not its own: step 3 comes before step 4.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "normal",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "ee0874170b7f6f32b8c2ac9573c428d35b575270a66b757c2c0185d2bd09718d",
+        "signature": "5R/Tg+zbteymp51c/Z2j+Sad+9lp+O2DQMzo0T6yRP41TW5GNWVq7W746cEJ8ojcJW1m7P/G//h+DQryf3ohCg=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_INCONSISTENT"
+      }
+    },
+    {
+      "name": "report-too-old-and-about-another-payer",
+      "description": "Two faults: step 8 is reached before step 9.",
+      "report": {
+        "body": {
+          "v": "kyp-incidents-0",
+          "evaluator": {
+            "id": "https://evaluator.example",
+            "alg": "ed25519",
+            "key": "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+          },
+          "issuedAt": "2026-12-26T15:00:00Z",
+          "payer": "stellar:pubnet:CPAYERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "posture": {
+            "state": "watch",
+            "count": 2
+          },
+          "rule": {
+            "watchAfter": 2,
+            "stopAfter": 4,
+            "windowMinutes": 60
+          },
+          "incidents": [
+            {
+              "id": "inc-1",
+              "at": "2026-12-26T14:10:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            },
+            {
+              "id": "inc-2",
+              "at": "2026-12-26T14:40:00Z",
+              "code": "ABOVE_PAYMENT_CAP",
+              "kind": "stopped",
+              "counts": true
+            }
+          ]
+        },
+        "hash": "0d44dfff5cce8be7fd7c66363ae499e35095c89e434092d238595a0e7ac93d14",
+        "signature": "F4IZFos/7e+NnCSyxvq2T7l9jAJc7WaKPfTJAqsDEmd9in10Ee8KWTyeJEOnFS/DBifOAbOHHWi3VrtRyPF2CA=="
+      },
+      "context": {
+        "now": "2026-12-26T15:05:00Z",
+        "trustedKeys": [
+          "vtXDWnzC0d56GFbmbU93yo6DKGImRNPyASYtj7LNJUE="
+        ],
+        "maxAgeSeconds": 60,
+        "payer": "stellar:pubnet:GPAYEEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "expect": {
+        "ok": false,
+        "code": "KYP_EXPIRED"
+      }
     }
   ]
 }

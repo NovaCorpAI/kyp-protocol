@@ -7,6 +7,7 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { hashBody, publicKeyFromSeed, sha256Hex, signIncidentReport, type IncidentReport, type IncidentReportBody } from "../src/index.ts";
 import { signHash } from "../src/crypto.ts";
+import { edgeReportCases } from "./edge-vectors.ts";
 
 const hexToBytes = (hex: string): Uint8Array => Uint8Array.from(hex.match(/../g) ?? [], (b) => parseInt(b, 16));
 
@@ -103,7 +104,7 @@ export async function buildIncidentVectors(): Promise<unknown> {
     spec: "kyp-incidents-0",
     warning: "Test keys derived from public strings. Never trust them outside these vectors.",
     keys: { evaluator1: { seedDerivation: 'sha256("kyp-verdict-0 test evaluator 1")', seedHex, publicKey: key }, evaluator2: { seedDerivation: 'sha256("kyp-verdict-0 test evaluator 2")', seedHex: otherSeedHex, publicKey: otherKey } },
-    cases,
+    cases: [...cases, ...(await edgeReportCases(seed, key))],
   };
 }
 

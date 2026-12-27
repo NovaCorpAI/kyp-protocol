@@ -82,8 +82,16 @@ describe("step 6: the verdict is about this payment, field by field", () => {
     expect(error?.hint).toBeUndefined();
   });
 
-  it("refuses to compare against a payment whose amount is not an integer string", async () => {
-    await expect(verify({}, { ...payment, amount: { ...payment.amount, value: "5.5" } })).rejects.toThrow(TypeError);
+  it.each(["5.5", "05000000", "", "-1", 5000000])("a presented amount written as %j matches nothing", async (value) => {
+    const error = errorOf(await verify({}, { ...payment, amount: { ...payment.amount, value: value as string } }));
+    expect(error?.code).toBe("KYP_PAYMENT_MISMATCH");
+    expect(error?.message).toBe("the payment presented has no readable amount");
+    expect(error?.hint).toContain("payment.amount.value");
+  });
+
+  it("an unreadable presented amount does not hide an earlier failure", async () => {
+    const error = errorOf(await verify({ decision: "block", checks: [{ type: "policy.limits", result: "fail", code: "X" }] }, { ...payment, amount: { ...payment.amount, value: "5.5" } }));
+    expect(error?.code).toBe("KYP_BLOCKED");
   });
 });
 

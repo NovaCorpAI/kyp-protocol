@@ -142,7 +142,8 @@ def sha256_hex(data: bytes) -> str:
 # Small helpers
 
 def is_text(x) -> bool:
-    return isinstance(x, str) and len(x) > 0
+    # Section 4.1: non-empty Unicode text. Half of a surrogate pair has no UTF-8 form.
+    return isinstance(x, str) and len(x) > 0 and not any(0xD800 <= ord(c) <= 0xDFFF for c in x)
 
 
 def is_int(x) -> bool:
@@ -190,13 +191,14 @@ def parse_time_ns(text, strict: bool):
 
 
 def b64_strict(text):
-    """Standard padded base64 -> bytes, or None."""
+    """Standard padded base64 -> bytes, or None. Canonical only (4.4): one text per byte string."""
     if not isinstance(text, str):
         return None
     try:
-        return base64.b64decode(text, validate=True)
+        data = base64.b64decode(text, validate=True)
     except (binascii.Error, ValueError):
         return None
+    return data if base64.b64encode(data).decode("ascii") == text else None
 
 
 # Step 0: well formed (4.1 + schema) and self consistent (section 6)
@@ -284,17 +286,12 @@ def is_inconsistent(b) -> bool:
 # Steps 3 and 5: trust, signature, presented payment
 
 def is_trusted(key_text: str, trusted) -> bool:
-    """The verdict's key is in the relying party's own list (never by id alone)."""
+    """The verdict's key is in the relying party's own list, compared as text (section 6, step 3)."""
     if not isinstance(trusted, list):
         return False
-    key_bytes = b64_strict(key_text)
     for entry in trusted:
         candidate = entry.get("key") if isinstance(entry, dict) else entry
-        if not isinstance(candidate, str):
-            continue
-        if candidate == key_text:
-            return True
-        if key_bytes is not None and len(key_bytes) == 32 and b64_strict(candidate) == key_bytes:
+        if isinstance(candidate, str) and candidate == key_text:
             return True
     return False
 
@@ -330,8 +327,6 @@ def payment_matches(b, payment, destination: str) -> bool:
         value, asset, decimals = amount.get("value"), amount.get("asset"), amount.get("decimals")
     else:
         value, asset, decimals = amount, payment.get("asset"), payment.get("decimals")
-    if isinstance(value, int) and not isinstance(value, bool):
-        value = str(value)
     rail = payment.get("rail")
     if isinstance(rail, dict):
         protocol, network = rail.get("protocol"), rail.get("network")

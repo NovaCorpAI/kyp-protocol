@@ -73,8 +73,13 @@ export interface ConformanceResult {
 /** The reference verifier, answering the same requests an external command gets. */
 export const reference: Implementation = async (request) => {
   if (request.kind === "canonicalize") {
-    const canonical = canonicalize(request.input);
-    return { canonical, sha256: await sha256Hex(canonical) };
+    try {
+      const canonical = canonicalize(request.input);
+      return { canonical, sha256: await sha256Hex(canonical) };
+    } catch {
+      // Spec 6.1: what has no canonical form (text that is not Unicode) is refused like any unreadable request.
+      return { ok: false, code: "KYP_MALFORMED" };
+    }
   }
   if (request.kind === "verify-report") {
     const { context } = request;

@@ -59,7 +59,10 @@ describe("conformance runner, incident reports", () => {
   describe("published JSON Schema of the report", () => {
     const valid = new Ajv2020({ allErrors: true }).compile(file("kyp-incidents-0.schema.json"));
     // Rules of section 8.1 that compare values: a schema cannot state them.
-    const BEYOND_SCHEMA = new Set(["report-count-above-incidents", "report-normal-above-the-rule", "report-newest-first"]);
+    const BEYOND_SCHEMA = new Set([
+      "report-count-above-incidents", "report-normal-above-the-rule", "report-newest-first", "report-incident-after-issue",
+      "report-incident-id-twice", "report-stopped-after-issue", "report-rule-stops-before-it-watches", "report-inconsistent-and-wrong-hash",
+    ]);
     const SHAPE = new Set(["KYP_MALFORMED", "KYP_INCONSISTENT", "KYP_UNSUPPORTED_VERSION"]);
 
     it.each(reports.cases.filter((c) => !BEYOND_SCHEMA.has(c.name)))("agrees with the verifier on the shape of $name", (c) => {
@@ -81,10 +84,21 @@ describe("published JSON Schema", () => {
   const SHAPE = new Set(["KYP_MALFORMED", "KYP_INCONSISTENT", "KYP_UNSUPPORTED_VERSION"]);
 
   // Rules of section 4 that compare two fields or need a calendar: a schema cannot state them.
-  const BEYOND_SCHEMA = new Set(["expires-not-after-issued", "duplicate-check-type", "impossible-date"]);
+  // Unicode well-formedness is also beyond it: a schema sees the text after it was decoded.
+  const BEYOND_SCHEMA = new Set([
+    "expires-not-after-issued", "duplicate-check-type", "impossible-date", "time-february-30", "time-february-29-common-year",
+    "time-same-instant-written-twice", "text-lone-surrogate",
+  ]);
+  // The schema fixes `v`, so it refuses another version outright, where a verifier reaches the hash first.
+  const VERSION_FIRST = new Set(["other-version-wrong-hash"]);
 
-  it.each(vectors.cases.filter((c) => !BEYOND_SCHEMA.has(c.name)))("agrees with the verifier on the shape of $name", (c) => {
+  it.each(vectors.cases.filter((c) => !BEYOND_SCHEMA.has(c.name) && !VERSION_FIRST.has(c.name)))("agrees with the verifier on the shape of $name", (c) => {
     expect(valid(c.verdict)).toBe(!SHAPE.has(c.expect.code ?? ""));
+  });
+
+  it.each(vectors.cases.filter((c) => VERSION_FIRST.has(c.name)))("refuses $name for its version, before a verifier would", (c) => {
+    expect(valid(c.verdict)).toBe(false);
+    expect(c.expect.code).toBe("KYP_HASH_MISMATCH");
   });
 
   it.each(vectors.cases.filter((c) => BEYOND_SCHEMA.has(c.name)))("passes $name, which only a verifier can refuse", (c) => {

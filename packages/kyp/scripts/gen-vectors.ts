@@ -19,6 +19,7 @@ import {
   type VerdictBody,
 } from "../src/index.ts";
 import { signHash } from "../src/crypto.ts";
+import { edgeVerdictCases } from "./edge-vectors.ts";
 
 const hexToBytes = (hex: string): Uint8Array =>
   Uint8Array.from(hex.match(/../g) ?? [], (b) => parseInt(b, 16));
@@ -436,7 +437,8 @@ export async function buildVectors(): Promise<unknown> {
     canonicalization: await Promise.all(
       canonical.map(async (c) => ({ ...c, canonical: canonicalize(c.input), sha256: await sha256Hex(canonicalize(c.input)) })),
     ),
-    cases,
+    // The chosen cases above, then the edges of the specification (scripts/edge-vectors.ts).
+    cases: [...cases, ...(await edgeVerdictCases(seed, key))],
   };
 }
 

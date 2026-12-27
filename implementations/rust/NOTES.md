@@ -15,10 +15,47 @@ which this program does not have.
 Two vectors were added after that run (`wrong-asset` and `wrong-rail-protocol`, found missing by
 mutation testing of the reference verifier). It passes them too: 59 of 59, still unchanged.
 
-Passing the vectors does not close the questions below. Each one is a place where the agent
+Passing the vectors did not close the questions below. Each one was a place where the agent
 had to choose, and where another implementer could choose differently and still read the
-document honestly. They are the list of what the next revision of the specification should
-state. None of them is covered by a vector today, which is itself a finding.
+document honestly. On the day this file was written none of them was covered by a vector, which
+was itself a finding.
+
+## What became of the list (2026-12-27)
+
+The list below is kept as the agent wrote it. The day after, the maintainer and an AI agent of
+the same team, this time with sight of all three implementations, did four things with it.
+
+1. **Put every point to the three verifiers.** 147 signed probes, one or more per point, sent
+   to the TypeScript reference, the Python verifier and this program. They agreed on 137 and
+   differed on 10.
+2. **Decided each difference in the specification**, and the points where the three already
+   agreed were written into it too, so that agreement no longer rests on luck. Sections 4.1 to
+   4.7, 6, 6.1 and 8.1 of `spec/kyp-v0.md` carry the text.
+3. **Changed the implementations to follow the text.** This program changed in five places,
+   which is the first time its code was touched after the first conformance run:
+   - an empty `v` is `KYP_MALFORMED`, not an unknown version;
+   - year `0000` is refused (point 12);
+   - the amount of the payment presented is compared as written: leading zeros are no longer
+     trimmed (point 25);
+   - a report whose `stopAfter` is below `watchAfter`, or whose `stoppedAt` is later than
+     `issuedAt`, is `KYP_INCONSISTENT`;
+   - a request that cannot be read is answered `KYP_MALFORMED`; this program's own
+     `KYP_BAD_REQUEST` is gone (point 1).
+
+   A `--lines` mode was also added so the random cross test can drive it. It changes how
+   requests arrive, not how they are answered. The reference changed too (timestamps compared
+   to the nanosecond instead of the millisecond, canonical base64, no exception on an unreadable
+   presented amount, text with half of a surrogate pair refused), and so did the Python verifier
+   (canonical base64, trust by text instead of by decoded bytes, the presented amount as
+   written, the same rule for text). On two of the ten differences this program had been right
+   and the reference wrong: the nanosecond, and base64 that must be canonical.
+4. **Fixed the answers as vectors.** `packages/kyp/scripts/edge-vectors.ts` holds 146 new cases.
+   The three verifiers pass all 205 vectors, and the reference was compared with each of the
+   other two on 200,000 random verdicts and reports with no disagreement. CI now runs that
+   comparison against this program on every push (`pnpm cross:rust`).
+
+Two points cannot be a vector and are stated in prose only: a member name written twice in one
+JSON object (4.4), and faults in the relying party's own input (6).
 
 ## The request, outside the verdict
 

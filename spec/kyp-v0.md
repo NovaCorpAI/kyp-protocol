@@ -90,10 +90,26 @@ was handed, not from a field the issuer chose.
 | `supersedes` | no       | `hash` of an earlier `hold` verdict this one resolves                           |
 
 A body carries these fields and no others: a verifier rejects a verdict with a field it does not
-know, in the envelope, the body or any object inside it. Timestamps are written exactly as
-`YYYY-MM-DDThh:mm:ssZ`, with an optional fraction of one to nine digits, uppercase `T` and `Z` and
-no numeric offset; they MUST name a date that exists, and `expiresAt` MUST be later than
-`issuedAt`. `id` is at least 22 characters of `A-Z a-z 0-9 _ -` and is unique per evaluator key.
+know, in the envelope, the body or any object inside it. `id` is at least 22 characters of
+`A-Z a-z 0-9 _ -`, with no upper bound, and is unique per evaluator key.
+
+Timestamps are written exactly as `YYYY-MM-DDThh:mm:ssZ`, with an optional fraction of one to nine
+digits, uppercase `T` and `Z` and no numeric offset. The year is `0001` to `9999`, the hour `00` to
+`23`, minute and second `00` to `59`: a verdict never names a leap second. They MUST name a date
+that exists. Two timestamps are compared as the instants they name, to the nanosecond: `expiresAt`
+MUST be later than `issuedAt`, so `15:00:00Z` and `15:00:00.000Z` are the same instant and
+`15:00:00.000000001Z` is later than both. A verifier whose clock type is coarser than a nanosecond
+MUST NOT compare through it.
+
+Every field that holds text holds at least one character: an empty string is a missing field. This
+includes `v`. Text is Unicode: a string with half of a surrogate pair has no UTF-8 form, so it has
+no canonical form either, and a body that carries one is malformed. `level` and `decimals` are JSON
+integers, compared by value (`1.0` is `1`); `"0"` is a string and is not a level. `policyHash`,
+`offerHash`, `supersedes` and `binding.payloadHash` are 64 lowercase hexadecimal characters.
+`binding` is exactly `{ "type", "payloadHash" }` with any non-empty `type`; section 6 compares it
+with nothing, which is the work of a profile (7.3). `mandateRef` is any text and is not resolved.
+`supersedes` is well formed on any decision: a verifier does not hold the earlier verdict and
+checks nothing about it.
 
 ### 4.2 Decisions
 
@@ -104,8 +120,12 @@ no numeric offset; they MUST name a date that exists, and `expiresAt` MUST be la
 | `block`  | The payment MUST NOT be made. A `block` verdict is evidence, never an authorization. |
 
 `hold` carries `{ "route": "human" | "escrow", "ref": "<opaque>", "account"?: "<CAIP-10>" }`.
-With `route: "escrow"` the funds MAY move to `hold.account` and nowhere else. A later verdict
-with `decision: "allow"` and `supersedes` set releases the hold.
+With `route: "escrow"` the funds MAY move to `hold.account` and nowhere else, and `hold.account`
+is required. With `route: "human"` it is allowed and means nothing. A later verdict with
+`decision: "allow"` and `supersedes` set releases the hold.
+
+Only an `allow` is constrained by the results of its checks (6). A `hold` needs no check that
+flags and a `block` needs no check that fails: an evaluator may hold where it could have blocked.
 
 An absent verdict is not an `allow`. A relying party that requires KYP treats a missing, expired
 or unverifiable verdict as `block`.
@@ -113,7 +133,8 @@ or unverifiable verdict as `block`.
 ### 4.3 Checks
 
 Each entry is `{ "type": "<name>", "result": "pass" | "flag" | "fail", "code"?: "<machine code>" }`.
-`code` is REQUIRED when `result` is not `pass`. A type MUST NOT appear twice in one verdict.
+`code` is REQUIRED when `result` is not `pass`, and allowed when it is. It is any non-empty text. A
+type MUST NOT appear twice in one verdict.
 
 Registered types in v0:
 
@@ -129,7 +150,10 @@ Registered types in v0:
 | `intent.match`   | 2     | The payment serves the task the operator delegated                 |
 
 Evaluators MAY add types under a reverse DNS prefix (`com.example.sanctions`). A verifier ignores
-types it does not know; it never treats an unknown type as a pass at a higher level.
+types it does not know; it never treats an unknown type as a pass at a higher level. Ignoring means
+exactly that the type counts toward no level, and a verifier does not police the prefix. The
+result of an unknown check still counts: an `allow` that lists a failed check of any type
+contradicts itself.
 
 ### 4.4 Signature
 
@@ -148,9 +172,18 @@ The version prefix domain separates the signature from any other message the key
 
 The signed message is the UTF-8 bytes of the literal text `kyp-verdict-0`, one byte `0x0A`, then
 the 64 ASCII characters of `hash` as written in the envelope: the hexadecimal text, not the 32 raw
-bytes of the digest. `signature` and `evaluator.key` are base64 with the standard alphabet and
-padding (RFC 4648, section 4). A signature or a key that does not decode, or decodes to the wrong
-length, fails step 3 of section 6 like any other signature that does not verify.
+bytes of the digest. `hash` is 64 lowercase hexadecimal characters; anything else, the right digest
+in upper case included, is not a verdict (`KYP_MALFORMED`) rather than a hash that differs.
+
+`signature` and `evaluator.key` are base64 with the standard alphabet and padding (RFC 4648,
+section 4), in canonical form: no whitespace, and the unused bits of the last character are zero,
+so that each byte string has exactly one text. A signature or a key that is a non-empty string
+and does not decode, or decodes to the wrong length, fails step 3 of section 6 like any other
+signature that does not verify. An empty or missing one is a missing field.
+
+JSON allows a member name to appear twice in one object and does not say which value counts. A
+verifier either rejects such a document or keeps the last value; either way `hash` is computed
+over the value it parsed, so a document read two ways never verifies two ways.
 
 ### 4.5 Evaluator
 
@@ -162,12 +195,16 @@ length, fails step 3 of section 6 like any other signature that does not verify.
   `<id>/.well-known/kyp-keys.json`.
 - A relying party MUST decide trust from its own configured list of evaluator keys or from a
   registry it chose. It MUST NOT trust a key merely because the verdict carries it.
+- A key is trusted when `evaluator.key` is, character for character, an entry of that list. A
+  verifier never decodes the two to compare bytes: a second spelling of a trusted key is not
+  trusted. An empty list trusts nobody.
 
 ### 4.6 Accounts
 
 On chain accounts are CAIP-10 (`stellar:pubnet:G…`, `eip155:8453:0x…`). For fiat rails the form is
 `<rail>:<identifier hash>`, for example `paypal:sha256:<hex>`, so a verdict never carries an email
-address or a bank account number in the clear.
+address or a bank account number in the clear. A verifier treats an account as opaque non-empty
+text: it compares accounts and does not parse them.
 
 ### 4.7 Amount
 
@@ -176,6 +213,11 @@ address or a bank account number in the clear.
 `value` is a decimal string of an integer in minor units. `decimals` is the asset's decimals **on
 that network** (USDC is 7 on Stellar and 6 on EVM chains). A verifier MUST NOT convert between
 networks by rounding.
+
+`value` is one or more ASCII digits with no sign and no leading zero, so an integer has one
+spelling; `"0"` is well formed, and whether to allow a payment of zero is the evaluator's policy.
+It has no upper bound and MUST NOT be read into a machine integer or a float. `decimals` is an
+integer from 0 to 38.
 
 ### 4.8 Offer binding
 
@@ -201,7 +243,7 @@ wallet that already enforces spend limits. Relying parties state the minimum lev
 A relying party MUST, in order:
 
 1. Recompute `hash` from `body` and compare.
-2. Check `v` is a version it supports.
+2. Check `v` is a version it supports. In v0 that is the exact text `kyp-verdict-0`.
 3. Check the evaluator key is one it trusts (4.5), then verify `signature`.
 4. Check the time, allowing 60 seconds of clock skew. With `now` the verifier's clock, the
    verdict is not yet valid when `issuedAt` is later than `now` + 60 s, and has expired when `now`
@@ -210,7 +252,8 @@ A relying party MUST, in order:
    payment it is shown with.
 6. Check `payer`, the destination, `amount` and `rail` equal the payment actually presented.
 7. If it holds the payee's offer, check `offerHash`. A verdict without `offerHash` fails this step.
-8. Check `level` meets its minimum.
+   An offer that is the empty text is still an offer held.
+8. Check `level` meets its minimum. A minimum above 2 is never met.
 9. Reject a verdict it has already seen settle, identified by evaluator key and `id`.
 
 The first step that fails decides the result. Any failure is treated as `block` and SHOULD be
@@ -224,12 +267,26 @@ the shape of the verdict: a missing, unknown or wrongly typed field, a timestamp
 carries no `code`, an escrow hold without `hold.account`. Inconsistent is exactly these four: an
 `allow` that lists a failed check, a `level` of 1 or 2 without `payee.verify`, or of 2 without
 `intent.match`, an `offerHash` without `offer.match`, a `hold` decision without `hold` or the
-reverse. A `v` the verifier does not implement is neither: it is reported at step 2.
+reverse. The level rules ask that the check is listed, not that it passed: `level` states what
+ran. A flag does not contradict an `allow`.
+
+A `v` the verifier does not implement is neither malformed nor inconsistent: it is reported at
+step 2. A v0 verifier reads every document by the rules of v0, so step 2 is only reached by a body
+that is otherwise a well formed, consistent v0 body whose hash matches. A document of another
+version that v0 cannot read is `KYP_MALFORMED`.
 
 In step 6 the destination is `payee.account`, or `hold.account` under a `hold` with
 `route: "escrow"`. Equal means the same text for accounts, `asset`, `rail.protocol` and
 `rail.network`, the same integer for `amount.value` and the same `decimals`: a verifier never
-rescales an amount to compare it. `payee.domain` is not compared.
+rescales an amount to compare it. `payee.domain` is not compared. The payment presented writes its
+amount as in 4.7; one that does not (a leading zero, a JSON number, a fraction) equals nothing and
+fails step 6 as `KYP_PAYMENT_MISMATCH`. It is not an error of the verifier, and it does not hide
+an earlier step: a `block` shown with an unreadable payment is still `KYP_BLOCKED`.
+
+The trusted keys, the clock, the payment presented, the offer held, the minimum level and the ids
+already settled are the relying party's own input, not part of the document. This section fixes
+what a verifier answers for well formed input of that kind and for the cases named above; what a
+library does with any other fault in its own caller's input is its own interface.
 
 ### 6.1 Codes
 
@@ -271,18 +328,32 @@ writes one JSON answer on stdout:
   or { "ok": false, "code": "KYP_…" }
 ```
 
+A command answers every request with one of the codes above. A request it cannot read (not JSON,
+an unknown `kind`, text that is not Unicode) is answered `{ "ok": false, "code": "KYP_MALFORMED" }`.
+
 An implementation conforms to v0 when every vector passes. Three do today: the reference verifier
 in TypeScript (`packages/kyp`), a second one in Python (`implementations/python`) and a third in
 Rust (`implementations/rust`), each written from this document without sight of the others or of
-the vectors. All three come from the same team. `implementations/rust/NOTES.md` lists 38 places
-where this document left the third implementer a choice; no vector covers them yet.
+the vectors. All three come from the same team.
+
+The third implementer was asked to list every place where this document left a choice, and found
+38 (`implementations/rust/NOTES.md`). Each was then put to the three verifiers. Where they
+answered alike, the answer is now written above. Where they differed, in ten cases, this document
+was made to say one thing and the implementations were changed to match: timestamps compared to
+the nanosecond, year `0000`, an empty `v`, canonical base64, trust by text, the amount of the
+payment presented, two rules of the incident report and the answer to an unreadable request. Every
+point a vector can express is now fixed by one (`packages/kyp/scripts/edge-vectors.ts`); the two
+that it cannot, a member name written twice and faults in the relying party's own input, are
+stated in 4.4 and in this section. The three verifiers are compared on random documents on every
+push.
 
 `spec/schema/kyp-verdict-0.schema.json` is a JSON Schema (draft 2020-12) of the envelope and body
 in section 4, with the consistency rules above that a schema can state. It is a convenience for
 tooling and never a substitute for this section: a verdict that passes the schema is well formed,
-not valid. Three rules of 4.1 and 4.3 compare two fields or need a calendar, and a schema cannot
-state them: `expiresAt` later than `issuedAt`, no check type twice, a date that exists. The schema
-also fixes `v` to this version, where a verifier reports another `v` at step 2.
+not valid. Four rules of 4.1 and 4.3 compare two fields, need a calendar or look below JSON, and a
+schema cannot state them: `expiresAt` later than `issuedAt`, no check type twice, a date that
+exists, text that is Unicode. The schema also fixes `v` to this version, where a verifier reports
+another `v` at step 2.
 
 ## 7. Transports and enforcement
 
@@ -433,17 +504,22 @@ It uses the verdict's envelope, `{ body, hash, signature }`, with this body:
 
 - `posture.state` is `normal`, `watch` or `stopped`; `count` is how many incidents count inside
   the rule's window ending at `issuedAt`. `stoppedAt` is present exactly when the state is
-  `stopped`.
+  `stopped`, and is not later than `issuedAt`. A stop outlasts the window that caused it, so a
+  stopped payer may show a `count` below `stopAfter`.
 - `rule` is the evaluator's rule: how many counted incidents inside `windowMinutes` put a payer
-  under watch and then stop it. Absent, the evaluator records incidents and the posture is
-  always `normal`.
+  under watch and then stop it. Its three numbers are integers of at least 1, and `stopAfter` is
+  not below `watchAfter`. Absent, the evaluator records incidents and the posture is always
+  `normal`, whatever the count.
 - `incidents` are listed oldest first. `kind` is `stopped` (a payment the evaluator refused) or
   `deviation` (the agent did something other than what was approved). `counts` says whether the
   incident counts toward the posture. `label` is the owner's word, `confirmed` or `dismissed`; a
   dismissed incident never counts. `verdict`, when present, is the `hash` of the verdict issued
   for that request, so a party that holds the verdict can match the two.
-- Amounts are integers written as strings, in the smallest unit of the asset. Unknown fields are
-  rejected, as in a verdict: a report carries no free text.
+- Amounts are integers written as strings, in the smallest unit of the asset, as `value` in 4.7.
+  Unknown fields are rejected, as in a verdict: a report carries no free text. For that reason
+  `code` is stricter here than in a verdict: an upper case letter followed by upper case letters,
+  digits and underscores.
+- Timestamps, text, keys, `hash` and `signature` follow the rules of section 4.
 
 ```
 hash      = sha256( JCS(body) )                       lowercase hex
@@ -459,14 +535,27 @@ A relying party verifies in this order and stops at the first failure:
 2. `v` is `kyp-incidents-0`, else `KYP_UNSUPPORTED_VERSION`.
 3. The body is consistent, else `KYP_INCONSISTENT`: no incident id twice, incidents oldest
    first and none later than `issuedAt`, no dismissed incident that counts, `posture.count` not
-   above the incidents that count, `stoppedAt` exactly when stopped, no `watch` or `stopped`
-   without a rule, `watch` only from `watchAfter` incidents and `normal` only below it.
+   above the incidents that count, `stoppedAt` exactly when stopped and not later than `issuedAt`,
+   `stopAfter` not below `watchAfter`, no `watch` or `stopped` without a rule, `watch` only from
+   `watchAfter` incidents and `normal` only below it.
 4. `hash` is the SHA-256 of the canonical body, else `KYP_HASH_MISMATCH`.
 5. `evaluator.key` is on the relying party's own list, else `KYP_UNTRUSTED_EVALUATOR`.
 6. The signature verifies, else `KYP_BAD_SIGNATURE`.
 7. `issuedAt` is not in the future beyond the clock skew of section 6, else `KYP_NOT_YET_VALID`.
 8. When the relying party sets a maximum age, the report is not older, else `KYP_EXPIRED`.
 9. When the relying party names a payer, the report is about it, else `KYP_PAYMENT_MISMATCH`.
+
+The order differs from a verdict's in one place: here the version is asked at step 2, before
+consistency and the hash, so a report of another version that is well formed by these rules is
+`KYP_UNSUPPORTED_VERSION` even when it contradicts itself or its hash is wrong.
+
+Step 3 is exactly that list. Oldest first means no incident earlier than the one before it: two
+at the same instant are in order, and one dated exactly at `issuedAt` is allowed. No clock skew
+applies inside a report. A verifier does not recompute the window: it checks that `count` is not
+above all the incidents that count, not that it equals those inside `windowMinutes`. `watch` has
+no upper side in v0: a payer under watch may show `stopAfter` incidents or more. A report is too
+old at step 8 when `now` minus `issuedAt` is more than the maximum age, with no skew: a report
+exactly that old passes.
 
 What a report proves and what it does not:
 
@@ -484,9 +573,10 @@ What a report proves and what it does not:
 Conformance vectors are in `vectors/kyp-incidents-0.json`. The reference implementation is
 `signIncidentReport` and `verifyIncidentReport` in the TypeScript package, and the Python
 verifier reads reports too (`verify-report`). The shape is published as a JSON Schema,
-`spec/schema/kyp-incidents-0.schema.json`. Both verifiers pass the vectors and are compared on
-random reports on every push. For reports the Python verifier was written by the author of the
-reference, after this section: it is a second implementation, not an independent reading.
+`spec/schema/kyp-incidents-0.schema.json`. The three verifiers pass the vectors and are compared
+on random reports on every push. For reports the Python verifier was written by the author of the
+reference, after this section: it is a second implementation, not an independent reading. The
+Rust one was written from this section alone.
 
 ## 9. Security considerations
 

@@ -16,12 +16,15 @@ specification), then exits 0:
 - `verify-report`: section 8.1, steps 1 to 9, for an incident report.
 
 A request that cannot be read (not JSON, unknown `kind`, a `now` that is not a time) answers
-`{ "ok": false, "code": "KYP_BAD_REQUEST" }`. That code is this program's own, not the
-specification's.
+`{ "ok": false, "code": "KYP_MALFORMED" }`, as section 6.1 says. With `--lines` it reads one
+request per line and answers one per line, which is what the random cross test uses.
 
 **How it did.** Run against the 57 conformance vectors for the first time after it was written:
-57 of 57, with no change (59 of 59 today, after two vectors were added). It was written by an AI agent of the same team, so it is not an outside
-review. [NOTES.md](NOTES.md) lists the 38 places where the specification left a choice.
+57 of 57, with no change. It was written by an AI agent of the same team, so it is not an outside
+review. [NOTES.md](NOTES.md) lists the 38 places where the specification left a choice, and what
+became of each: the specification now decides them, this program was changed in five places to
+follow it, and it passes the 205 vectors of today and agrees with the reference on 200,000
+random cases.
 
 Cryptography comes from `ed25519-dalek`, `sha2` and `base64`; number formatting for RFC 8785
 from `ryu-js`. Status: unaudited, experimental.

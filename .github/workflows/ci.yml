@@ -49,6 +49,8 @@ jobs:
       - run: cargo build --release --manifest-path implementations/rust/Cargo.toml
       - run: cargo test --release --manifest-path implementations/rust/Cargo.toml
       - run: pnpm conformance:rust
+      # Random verdicts and reports, mutated and re-signed: the Rust verifier must answer as the reference does.
+      - run: pnpm cross:rust --count 5000
 
   contract:
     runs-on: ubuntu-latest

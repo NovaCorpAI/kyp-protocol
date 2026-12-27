@@ -25,7 +25,8 @@ const OFFER_MISMATCH: &str = "KYP_OFFER_MISMATCH";
 const LEVEL_TOO_LOW: &str = "KYP_LEVEL_TOO_LOW";
 const REPLAYED: &str = "KYP_REPLAYED";
 /// Not a code of the specification: the request itself (not the verdict) cannot be used.
-const BAD_REQUEST: &str = "KYP_BAD_REQUEST";
+// Section 6.1: a request this program cannot read is answered as malformed.
+const BAD_REQUEST: &str = "KYP_MALFORMED";
 
 const VERDICT_V: &str = "kyp-verdict-0";
 const INCIDENTS_V: &str = "kyp-incidents-0";
@@ -300,7 +301,8 @@ fn parse_time(s: &str, lenient: bool) -> Option<Instant> {
     } else {
         return None;
     };
-    if !(1..=12).contains(&mo) || d < 1 || d > days_in_month(y, mo) || h > 23 || mi > 59 || se > 59 {
+    // Section 4.1: years 0001 to 9999.
+    if y < 1 || !(1..=12).contains(&mo) || d < 1 || d > days_in_month(y, mo) || h > 23 || mi > 59 || se > 59 {
         return None;
     }
     let secs = days_from_civil(y, mo, d) * 86_400 + h * 3600 + mi * 60 + se - offset;
@@ -398,8 +400,8 @@ fn parse_verdict_body(body: &Value) -> Option<Verdict<'_>> {
         &["offerHash", "mandateRef", "binding", "hold", "supersedes"],
     )?;
 
-    // Any string is a well formed `v`; one this verifier does not implement is step 2's.
-    let v = b["v"].as_str()?;
+    // Any non-empty string is a well formed `v`; one this verifier does not implement is step 2's.
+    let v = text(&b["v"])?;
 
     let id = b["id"].as_str()?;
     if id.len() < 22 || !id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-') {
@@ -522,15 +524,9 @@ fn payment_matches(v: &Verdict, destination: &str, payment: &Value) -> bool {
     };
     let amount = payment.get("amount");
     let rail = payment.get("rail");
-    // The same integer: the verdict's value is already in its shortest form, the payment's
-    // may carry leading zeros. Never a float, never rescaled.
-    let same_value = match field(amount, "value") {
-        Some(p) if !p.is_empty() && p.bytes().all(|c| c.is_ascii_digit()) => {
-            let trimmed = p.trim_start_matches('0');
-            (if trimmed.is_empty() { "0" } else { trimmed }) == v.amount_value
-        }
-        _ => false,
-    };
+    // Section 6: the presented amount is written as in 4.7, so the same integer is the same
+    // text. Leading zeros or a JSON number match nothing. Never a float, never rescaled.
+    let same_value = field(amount, "value").as_deref() == Some(v.amount_value);
     field(Some(payment), "payer").as_deref() == Some(v.payer)
         && field(Some(payment), "payee").as_deref() == Some(destination)
         && same_value
@@ -640,16 +636,16 @@ struct Report<'a> {
     payer: &'a str,
     state: &'a str,
     count: u64,
-    has_stopped_at: bool,
-    /// `watchAfter` when a rule is present.
-    watch_after: Option<u64>,
+    stopped_at: Option<Instant>,
+    /// `watchAfter` and `stopAfter` when a rule is present.
+    rule: Option<(u64, u64)>,
     incidents: Vec<Incident<'a>>,
 }
 
 /// Step 1 of 8.1 for the body. `None` is `KYP_MALFORMED`.
 fn parse_report_body(body: &Value) -> Option<Report<'_>> {
     let b = closed(body, &["v", "evaluator", "issuedAt", "payer", "posture", "incidents"], &["rule"])?;
-    let v = b["v"].as_str()?;
+    let v = text(&b["v"])?;
     let key = evaluator_key(&b["evaluator"])?;
     let issued_at = timestamp(&b["issuedAt"])?;
     let payer = text(&b["payer"])?;
@@ -657,22 +653,18 @@ fn parse_report_body(body: &Value) -> Option<Report<'_>> {
     let posture = closed(&b["posture"], &["state", "count"], &["stoppedAt"])?;
     let state = one_of(&posture["state"], &["normal", "watch", "stopped"])?;
     let count = safe_uint(&posture["count"])?;
-    let has_stopped_at = match posture.get("stoppedAt") {
-        None => false,
-        Some(t) => {
-            timestamp(t)?;
-            true
-        }
+    let stopped_at = match posture.get("stoppedAt") {
+        None => None,
+        Some(t) => Some(timestamp(t)?),
     };
 
-    let watch_after = match b.get("rule") {
+    let rule = match b.get("rule") {
         None => None,
         Some(r) => {
             let r = closed(r, &["watchAfter", "stopAfter", "windowMinutes"], &[])?;
             let positive = |k: &str| safe_uint(&r[k]).filter(|n| *n >= 1);
-            positive("stopAfter")?;
             positive("windowMinutes")?;
-            Some(positive("watchAfter")?)
+            Some((positive("watchAfter")?, positive("stopAfter")?))
         }
     };
 
@@ -707,7 +699,7 @@ fn parse_report_body(body: &Value) -> Option<Report<'_>> {
         incidents.push(Incident { id, at, counts, dismissed });
     }
 
-    Some(Report { v, key, issued_at, payer, state, count, has_stopped_at, watch_after, incidents })
+    Some(Report { v, key, issued_at, payer, state, count, stopped_at, rule, incidents })
 }
 
 /// Step 3 of 8.1.
@@ -733,13 +725,17 @@ fn report_is_consistent(r: &Report) -> bool {
     if r.count > counting {
         return false;
     }
-    if (r.state == "stopped") != r.has_stopped_at {
+    if (r.state == "stopped") != r.stopped_at.is_some() {
         return false;
     }
-    match (r.state, r.watch_after) {
+    if r.stopped_at.map(|t| t > r.issued_at).unwrap_or(false) {
+        return false; // stopped after the report was issued
+    }
+    match (r.state, r.rule) {
+        (_, Some((w, s))) if s < w => false, // a rule that stops before it watches
         ("watch", None) | ("stopped", None) => false,
-        ("watch", Some(w)) => r.count >= w,
-        ("normal", Some(w)) => r.count < w,
+        ("watch", Some((w, _))) => r.count >= w,
+        ("normal", Some((w, _))) => r.count < w,
         _ => true,
     }
 }
@@ -830,7 +826,29 @@ fn answer(input: &[u8]) -> Value {
     }
 }
 
+/// `--lines`: one request per line in, one answer per line out, in the same order.
+/// Added after the first conformance run, for the random cross test; it changes how
+/// requests arrive, not how they are answered.
+fn lines() {
+    use std::io::BufRead;
+    let stdin = std::io::stdin();
+    let mut out = std::io::stdout().lock();
+    for line in stdin.lock().split(b'\n') {
+        let Ok(line) = line else { break };
+        if line.iter().all(|b| b.is_ascii_whitespace()) {
+            continue;
+        }
+        let result = std::panic::catch_unwind(|| answer(&line)).unwrap_or_else(|_| fail(BAD_REQUEST));
+        let _ = out.write_all(result.to_string().as_bytes());
+        let _ = out.write_all(b"\n");
+    }
+    let _ = out.flush();
+}
+
 fn main() {
+    if std::env::args().any(|a| a == "--lines") {
+        return lines();
+    }
     let mut input = Vec::new();
     let read_ok = std::io::stdin().lock().read_to_end(&mut input).is_ok();
     // Nothing above is meant to panic; if something does, the answer is still JSON.

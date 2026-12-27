@@ -52,6 +52,9 @@ const STRINGS = [
   "stellar:pubnet:GPAYEEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "stellar:testnet:GPAYEEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   "AAAAAAAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAAAAAA=", "a".repeat(64), "A".repeat(64), "a".repeat(63),
   "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "not base64!",
+  // Edges found when a third verifier was written from the document alone (implementations/rust/NOTES.md).
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB=", "\ud800", "x\udc00y", "0000-01-01T00:00:00Z", "2026-12-10T15:05:00.000000001Z",
+  "2026-12-10T15:00:00.000000001Z", "2026-12-10T15:10:00.999999999Z", "2026-02-29T15:05:00Z", "012500000", "kyp-incidents-0",
 ];
 const NUMBERS = [0, -0, 1, -1, 2, 3, 7, 0.5, 1.5, 1e21, 1e-7, 123456789012345680000, 9007199254740991, -9007199254740991, 4.35, 0.1 + 0.2, 1e300, 5e-324];
 
@@ -176,7 +179,11 @@ function mutateContext(context: Obj, rand: () => number): string {
   if (r < 0.32) return (payment.payer = pick(rand, ACCOUNTS)), "another payer";
   if (r < 0.44) return (payment.payee = pick(rand, ACCOUNTS)), "another payee";
   if (r < 0.56) {
-    const n = BigInt(String(amount.value)) + BigInt(pick(rand, [-1, 1, 10, 1000000]));
+    // A presented amount that is not written as in 4.7 matches nothing (section 6): both sides must say so.
+    if (typeof amount.value !== "string" || !/^[0-9]+$/.test(amount.value) || rand() < 0.2) {
+      return (amount.value = pick<Json>(rand, ["012500000", "1.5", "", "-1", " 1", "1e3", 12500000, 0, true])), "an amount badly written";
+    }
+    const n = BigInt(amount.value) + BigInt(pick(rand, [-1, 1, 10, 1000000]));
     return (amount.value = String(n < 0n ? 0n : n)), "another amount";
   }
   if (r < 0.62) return (amount.decimals = pick(rand, [0, 2, 6, 7, 18])), "other decimals";

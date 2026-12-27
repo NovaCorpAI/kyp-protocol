@@ -21,7 +21,11 @@ export function toBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-/** Strict base64 (standard alphabet, padded). Returns `undefined` when malformed. */
+/**
+ * Strict base64 (standard alphabet, padded, canonical: spec 4.4). Returns `undefined`
+ * when malformed. Canonical means the unused bits of the last character are zero, so
+ * every byte string has exactly one text.
+ */
 export function fromBase64(text: string): Uint8Array<ArrayBuffer> | undefined {
   if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(text)) {
     return undefined;
@@ -29,7 +33,7 @@ export function fromBase64(text: string): Uint8Array<ArrayBuffer> | undefined {
   const binary = atob(text);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes;
+  return toBase64(bytes) === text ? bytes : undefined;
 }
 
 /** Lowercase hex SHA-256 of a string (as UTF-8) or of raw bytes. */

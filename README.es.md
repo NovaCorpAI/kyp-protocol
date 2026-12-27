@@ -199,6 +199,7 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-26 | El dueño responde un pago retenido en el teclado; los catálogos de dos tiendas de Impulsa (mismo equipo) comprados con KYP en testnet | `examples/agentpos-buyer/public.ts`, `impulsa.ts` |
 | 12-26 | Un reporte de incidencias firmado (`kyp-incidents-0`, especificación 8.1): el revisor exporta lo que registró de un pagador y su postura, y quien confía en su llave lo verifica sin conexión, en TypeScript o en Python. 18 vectores de conformidad, un esquema JSON y reportes al azar en la prueba cruzada | `packages/kyp`, `apps/evaluator-mcp`, `implementations/python`, `vectors/kyp-incidents-0.json`, `spec/schema/kyp-incidents-0.schema.json` |
 | 12-26 | Un fetch que protege cualquier cliente x402 (`kypX402Fetch`): ningún pago firmado sale sin un allow verificado. Con él, el comprador publicado de AgentPOS compra en tiendas AgentPOS en testnet, sin modificarlo, bajo la política del dueño: 18 de 18 comprobaciones; y una compra de 1 USDC en mainnet en la tienda demo pública de AgentPOS, tx `ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303`. `kyp-agent` 0.0.2 en npm | `packages/agent`, `examples/agentpos-buyer` |
+| 12-27 | La especificación cerrada donde estaba abierta, y el código llevado al límite. Cada uno de los 38 puntos que anotó quien implementó en Rust se le presentó a los tres verificadores: diferían en 10, el documento ahora dice una sola cosa para cada uno y los tres se cambiaron para coincidir (fechas comparadas al nanosegundo, base64 canónico, confianza por texto, monto presentado ilegible, texto que no es Unicode, dos reglas del reporte de incidencias). 146 vectores de conformidad agregados: 205 en total, que pasan los tres. 200.000 veredictos y reportes al azar contra cada uno de los otros dos verificadores: ninguna diferencia. Una prueba por cada regla del formato (156): la prueba de mutación del paquete del protocolo sube de 73 % a 94,6 %, cobertura 99,7 % de líneas. El revisor bajo carga: 8.000 solicitudes, hasta 128 a la vez, cada veredicto verificado, ninguno incorrecto, y 17 tipos de basura respondidos sin caerse | `spec/kyp-v0.md`, `packages/kyp/scripts/edge-vectors.ts`, `packages/kyp/test/rules.test.ts`, `apps/evaluator-mcp/scripts/load.ts`, `implementations/rust/NOTES.md` |
 
 ## Lo que viene
 
@@ -346,11 +347,13 @@ pnpm conformance:python    # los mismos vectores contra el verificador en Python
 pnpm conformance:rust      # los mismos vectores contra el verificador en Rust (compilarlo antes: cargo build --release en implementations/rust)
 pnpm coverage              # cobertura de líneas y ramas del paquete del protocolo
 pnpm mutation              # prueba de mutación del paquete del protocolo (unos tres minutos)
+pnpm load                  # el revisor bajo carga y bajo basura: 8.000 solicitudes, cada veredicto verificado
 pnpm check:evaluator       # el revisor propio de un solo archivo, interrogado y verificado con kyp-agent
 pnpm check:safepay         # un revisor de nivel 2 que consulta a SafePay, contra un doble local (sin cuenta ni red)
 pnpm attacks               # 25 ataques de tiendas que mienten y un agente engañado, con y sin KYP (sin cuenta ni red)
 pnpm demo:impulsa          # dos catálogos de tiendas de Impulsa comprados con KYP en testnet: retenido y aprobado, retenido y rechazado
-pnpm cross:python          # 1.000 veredictos y reportes de incidencias al azar: los verificadores de TypeScript y Python deben responder lo mismo; --seed repite una corrida
+pnpm cross:python          # 1.000 veredictos y reportes de incidencias al azar: los verificadores de TypeScript y Python deben responder lo mismo; --seed repite una corrida, --count fija cuántos
+pnpm cross:rust            # lo mismo contra el verificador en Rust
 cargo test -p kyp-policy -p kyp-daily-limit   # en Windows usa la cadena MSVC: cargo +stable-x86_64-pc-windows-msvc
 ```
 
