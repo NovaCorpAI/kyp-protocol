@@ -191,6 +191,20 @@ export async function buildVectors(): Promise<unknown> {
     expect: { ok: false, code: "KYP_PAYMENT_MISMATCH" },
   });
   add({
+    name: "wrong-asset",
+    description: "Same digits and decimals, another token. A lookalike asset is not the asset the verdict approved.",
+    verdict: allow,
+    context: { ...ctx, payment: { ...payment, amount: { ...amount, asset: amount.asset.slice(0, -1) + (amount.asset.endsWith("A") ? "B" : "A") } } },
+    expect: { ok: false, code: "KYP_PAYMENT_MISMATCH" },
+  });
+  add({
+    name: "wrong-rail-protocol",
+    description: "A verdict issued for x402 presented over another payment protocol on the same network.",
+    verdict: allow,
+    context: { ...ctx, payment: { ...payment, rail: { ...rail, protocol: "mpp" } } },
+    expect: { ok: false, code: "KYP_PAYMENT_MISMATCH" },
+  });
+  add({
     name: "offer-changed",
     description: "The store changed the price between quote and payment: the offer no longer hashes to offerHash.",
     verdict: allow,

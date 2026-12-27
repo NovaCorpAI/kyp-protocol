@@ -34,6 +34,22 @@ jobs:
       # Random verdicts, a new seed on every run and printed: the two verifiers must agree on all of them.
       - run: pnpm cross:python --count 5000
 
+  # The verifier written in Rust from the specification alone, against the same vectors.
+  rust-verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo build --release --manifest-path implementations/rust/Cargo.toml
+      - run: cargo test --release --manifest-path implementations/rust/Cargo.toml
+      - run: pnpm conformance:rust
+
   contract:
     runs-on: ubuntu-latest
     steps:

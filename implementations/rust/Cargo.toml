@@ -1,0 +1,25 @@
+[package]
+name = "kyp-verify-rs"
+version = "0.0.1"
+edition = "2021"
+license = "Apache-2.0"
+description = "Independent KYP v0 verifier, written from spec/kyp-v0.md only"
+publish = false
+
+[[bin]]
+name = "kyp-verify-rs"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.22"
+ed25519-dalek = "2"
+ryu-js = "1"
+# float_roundtrip: without it serde_json may read a double one ULP off, which breaks RFC 8785.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"
+
+[profile.release]
+panic = "unwind"
+
+# Standalone: never absorbed by a workspace higher up in the repository.
+[workspace]

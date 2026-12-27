@@ -19,7 +19,7 @@ vectores de conformidad, ni sus resultados esperados.
   ventana de validez, y una fecha que no existe (30 de febrero), que la referencia aceptaba.
 - Se corrigió la especificación (secciones 4.1, 4.3, 4.4, 4.8 y 6), la referencia dejó de aceptar
   fechas imposibles, se agregaron seis vectores, y quien mantiene el repositorio actualizó este
-  archivo al texto corregido. Hoy las dos implementaciones pasan los 39 vectores y coinciden en
+  archivo al texto corregido. Hoy las dos implementaciones pasan los 41 vectores de veredicto y coinciden en
   los 60 casos.
 
 Esto es evidencia de que el texto se puede implementar, no una revisión de un tercero. Nadie

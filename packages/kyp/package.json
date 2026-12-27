@@ -46,12 +46,17 @@
     "prepare": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "coverage": "vitest run --coverage --coverage.include=src/** --coverage.reporter=text",
+    "mutation": "stryker run",
     "vectors": "node scripts/gen-vectors.ts && node scripts/gen-incident-vectors.ts",
     "conformance": "node scripts/conformance.ts",
     "cross": "node scripts/cross.ts"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^3.2.7",
     "ajv": "^8.20.0",
     "typescript": "^5.9.0",
     "vitest": "^3.2.0"

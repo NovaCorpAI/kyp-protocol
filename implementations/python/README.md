@@ -19,7 +19,7 @@ vectors or their expected results.
   that does not exist (30 February), which the reference accepted.
 - The specification was amended (sections 4.1, 4.3, 4.4, 4.8 and 6), the reference stopped
   accepting impossible dates, six vectors were added, and this file was updated to the amended
-  text by the maintainer. Both implementations now pass the 39 vectors and agree on the 60 cases.
+  text by the maintainer. Both implementations now pass the 41 verdict vectors and agree on the 60 cases.
 
 This is evidence that the text can be implemented, not a review by a third party. Nobody outside
 the project has reviewed the specification.

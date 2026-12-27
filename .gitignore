@@ -8,6 +8,9 @@ target/
 .DS_Store
 .turbo/
 coverage/
+# mutation testing output
+reports/
+.stryker-tmp/
 # keys and identities never belong in the repo
 *.pem
 *.key

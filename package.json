@@ -19,6 +19,9 @@
     "attacks": "node examples/lying-stores/run.ts",
     "cross:python": "pnpm --filter kyp-protocol cross --cmd \"python ../../implementations/python/kyp_verify.py --lines\"",
     "conformance:python": "pnpm --filter kyp-protocol conformance --cmd \"python ../../implementations/python/kyp_verify.py\"",
+    "conformance:rust": "pnpm --filter kyp-protocol conformance --cmd ../../implementations/rust/target/release/kyp-verify-rs",
+    "mutation": "pnpm --filter kyp-protocol mutation",
+    "coverage": "pnpm --filter kyp-protocol coverage",
     "demo:mpp": "node examples/mpp-charge/run.ts",
     "demo:agentpos": "node --disable-warning=ExperimentalWarning examples/agentpos-buyer/run.ts",
     "demo:impulsa": "node --disable-warning=ExperimentalWarning examples/agentpos-buyer/impulsa.ts"

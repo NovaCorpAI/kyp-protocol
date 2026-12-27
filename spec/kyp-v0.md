@@ -271,9 +271,11 @@ writes one JSON answer on stdout:
   or { "ok": false, "code": "KYP_…" }
 ```
 
-An implementation conforms to v0 when every vector passes. Two do today: the reference verifier
-in TypeScript (`packages/kyp`) and a second one in Python (`implementations/python`), written
-from this document without sight of the first or of the vectors.
+An implementation conforms to v0 when every vector passes. Three do today: the reference verifier
+in TypeScript (`packages/kyp`), a second one in Python (`implementations/python`) and a third in
+Rust (`implementations/rust`), each written from this document without sight of the others or of
+the vectors. All three come from the same team. `implementations/rust/NOTES.md` lists 38 places
+where this document left the third implementer a choice; no vector covers them yet.
 
 `spec/schema/kyp-verdict-0.schema.json` is a JSON Schema (draft 2020-12) of the envelope and body
 in section 4, with the consistency rules above that a schema can state. It is a convenience for

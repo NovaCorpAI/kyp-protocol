@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": ["src/verify.ts", "src/validate.ts", "src/canonical.ts", "src/crypto.ts", "src/incidents.ts", "src/issue.ts", "src/x402.ts"],
+  "inPlace": true,
+  "coverageAnalysis": "perTest",
+  "reporters": ["clear-text", "json"],
+  "jsonReporter": { "fileName": "reports/mutation.json" },
+  "clearTextReporter": { "logTests": false, "reportTests": false, "allowColor": false },
+  "tempDirName": ".stryker-tmp",
+  "timeoutMS": 20000
+}
