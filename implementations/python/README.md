@@ -25,8 +25,8 @@ vectors or their expected results.
   this file was changed to match it, by the maintainer: base64 must be canonical, a key is
   trusted by its text and never by its decoded bytes, the amount of the payment presented is
   compared as written, and text with half of a surrogate pair is malformed. It passes the 149
-  verdict vectors. These changes are in the repository and not yet in the package on PyPI
-  (0.0.3).
+  verdict vectors and the 56 report vectors. These changes are version 0.0.4 of this package;
+  0.0.3, the version before them, accepts what the list above names.
 
 This is evidence that the text can be implemented, not a review by a third party. Nobody outside
 the project has reviewed the specification.

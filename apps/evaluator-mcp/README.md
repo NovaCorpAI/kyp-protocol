@@ -23,6 +23,12 @@ It serves MCP over Streamable HTTP at `http://127.0.0.1:4810/mcp` (`KYP_MCP_HOST
 `KYP_EVALUATOR_ID` is how relying parties name the evaluator, usually its URL. Give the public key
 to whoever verifies the verdicts: a store, a facilitator, the account's policy.
 
+One client address may send 600 requests a minute (`KYP_RATE_LIMIT`, from version 0.0.6; `0`
+turns the limit off). Above it the answer is `429` with a `Retry-After` header and
+`{ "code": "RATE_LIMITED", ... }`, and no verdict is issued. A client may spend its whole minute
+at once and then gets one request back every tenth of a second. Behind a reverse proxy every
+request has the proxy's address: limit there and set `KYP_RATE_LIMIT=0`.
+
 Run it on a machine the agent does not control. `kyp-evaluator --stdio` exists to try the tool,
 but under stdio the agent's host starts the process and can read the key, and a key the agent can
 reach makes every verdict meaningless.
@@ -309,10 +315,13 @@ out, and nobody outside is asked to consume it yet.
   does is `apps/site/src/api/evaluator.ts`.
 - No authentication on the HTTP endpoint. Verdicts are only issued for the payers in the policy,
   but anyone who can reach the port can ask. Put it behind your own access control.
+- The request limit counts by the address of the connection and lives in the memory of one
+  process (the last 10,000 addresses). It does not read `X-Forwarded-For`, and many addresses
+  together are not limited as one.
 
 ## Tests
 
-`pnpm test`: 184 tests, 68 of them on incidents, posture and proposals, 22 on the signed report, 25 on the daily budget and 18 on giving back what was never paid. The policy alone, the tool called through an MCP client with each verdict
+`pnpm test`: 262 tests, 78 of them on the request limit, 68 on incidents, posture and proposals, 22 on the signed report, 25 on the daily budget and 18 on giving back what was never paid. The policy alone, the tool called through an MCP client with each verdict
 checked by `verifyVerdict`, the authorization path (what is co-signed, and each way an
 authorization is refused) and held payments: approved, rejected, used twice, used for another
 payment, lapsed, and two questions arriving together.

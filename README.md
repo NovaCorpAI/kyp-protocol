@@ -117,13 +117,13 @@ at v0 and will change.
 | Piece | State |
 | ----- | ----- |
 | Specification v0 (`spec/kyp-v0.md`) | Draft |
-| Conformance vectors (`vectors/`) | 35 cases, passed by two implementations, which CI also compares on 5,000 random verdicts |
-| TypeScript verifier and issuer (`packages/kyp`) | 154 tests, including every vector; signs and verifies incident reports (spec 8.1) from 0.0.2 |
+| Conformance vectors (`vectors/`) | 205 (149 for verdicts, 56 for incident reports), passed by three implementations: TypeScript, Python and Rust. CI also compares them on 5,000 random verdicts and reports each on every push; 200,000 were run against each on 2026-12-27 |
+| TypeScript verifier and issuer (`packages/kyp`) | 628 tests, including every vector and one per rule of the format; mutation score 94.6%, 99.7% of lines covered; signs and verifies incident reports (spec 8.1) from 0.0.2 |
 | The paying side (`packages/agent`) | `kyp-agent`: asks, verifies and pays only on a verified allow, and a fetch that guards any x402 client; 108 tests |
 | Soroban policy contract (`contracts/kyp-policy`) | 28 unit tests; deployed on testnet and mainnet |
 | Daily ceiling contract (`contracts/kyp-daily-limit`) | OpenZeppelin's spending limit policy without the event x402 facilitators refuse; 26 unit tests; on testnet only |
 | KYP facilitator (`apps/facilitator`) | x402 service (`/verify`, `/settle`, `/supported`); 37 tests; settled on testnet and mainnet |
-| Evaluator over MCP (`apps/evaluator-mcp`) | The `kyp_check_payment` tool over a level 0 policy file (allowed payees, a cap per payment, a budget per day, a review threshold); binds and co-signs smart account transfers; records held payments for the owner to approve or reject; gives back to the day what was allowed and never paid; names what it had to stop, and from enough of it puts the agent under watch or stops it until the owner resumes it; 162 tests; settled on testnet from a real agent (`examples/agent-mcp`) |
+| Evaluator over MCP (`apps/evaluator-mcp`) | The `kyp_check_payment` tool over a level 0 policy file (allowed payees, a cap per payment, a budget per day, a review threshold); binds and co-signs smart account transfers; records held payments for the owner to approve or reject; gives back to the day what was allowed and never paid; names what it had to stop, and from enough of it puts the agent under watch or stops it until the owner resumes it; refuses a client over its request limit with 429 and `Retry-After`; 262 tests; settled on testnet from a real agent (`examples/agent-mcp`) |
 | KYP on MPP (`packages/mpp`) | Client hook and seller gate for the Stellar charge method; 116 tests; two payments settled on testnet (2026-12-22). Not on mainnet, and not enforced on chain: see its README |
 | Owner console and hosted demo (`apps/site`) | Live on testnet |
 
@@ -193,7 +193,8 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | 12-26 | The owner answers a held payment at the keyboard; the catalogs of two Impulsa stores (same team) bought through KYP on testnet | `examples/agentpos-buyer/public.ts`, `impulsa.ts` |
 | 12-26 | A signed incident report (`kyp-incidents-0`, spec 8.1): the evaluator exports what it recorded about a payer and its posture, and anyone who trusts its key verifies it offline, in TypeScript or in Python. 18 conformance vectors, a JSON Schema, and random reports in the cross test | `packages/kyp`, `apps/evaluator-mcp`, `implementations/python`, `vectors/kyp-incidents-0.json`, `spec/schema/kyp-incidents-0.schema.json` |
 | 12-26 | A fetch that guards any x402 client (`kypX402Fetch`): no signed payment leaves without a verified allow. With it, the published AgentPOS buyer shops at AgentPOS stores on testnet, unmodified, under the owner's policy: 18 of 18 checks; and one purchase of 1 USDC on mainnet at the public AgentPOS demo store, tx `ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303`. `kyp-agent` 0.0.2 on npm | `packages/agent`, `examples/agentpos-buyer` |
-| 12-27 | The specification closed where it was open, and the code pushed to its limits. Each of the 38 places the Rust implementer listed was put to the three verifiers: they differed in 10, the document now says one thing for each, and the three were changed to match (timestamps compared to the nanosecond, canonical base64, trust by text, an unreadable presented amount, text that is not Unicode, two rules of the incident report). 146 conformance vectors added: 205 in all, passed by the three. 200,000 random verdicts and reports against each of the other two verifiers: no disagreement. One test per rule of the format (156): mutation score of the protocol package from 73% to 94.6%, coverage 99.7% of lines. The evaluator under load: 8,000 requests at up to 128 at once, every verdict verified, none wrong, and 17 kinds of garbage answered without a crash | `spec/kyp-v0.md`, `packages/kyp/scripts/edge-vectors.ts`, `packages/kyp/test/rules.test.ts`, `apps/evaluator-mcp/scripts/load.ts`, `implementations/rust/NOTES.md` |
+| 12-27 | The specification closed where it was open, and the code pushed to its limits. Each of the 38 places the Rust implementer listed was put to the three verifiers: they differed in 10, the document now says one thing for each, and the three were changed to match (timestamps compared to the nanosecond, canonical base64, trust by text, an unreadable presented amount, text that is not Unicode, two rules of the incident report). 146 conformance vectors added: 205 in all, passed by the three. 200,000 random verdicts and reports against each of the other two verifiers: no disagreement. One test per rule of the format (156): mutation score of the protocol package from 73% to 94.6%, coverage 99.7% of lines. The evaluator under load: 8,000 requests at up to 128 at once, every verdict verified, none wrong, and 17 kinds of garbage answered without a crash. A request limit per client address in the evaluator (`KYP_RATE_LIMIT`, 600 a minute unless set): above it, 429 with `Retry-After` and no verdict; 78 tests, and the load run checks it on a second evaluator | `spec/kyp-v0.md`, `packages/kyp/scripts/edge-vectors.ts`, `packages/kyp/test/rules.test.ts`, `apps/evaluator-mcp/scripts/load.ts`, `apps/evaluator-mcp/src/limit.ts`, `implementations/rust/NOTES.md` |
+| 12-27 | `kyp-protocol` 0.0.3 and `kyp-evaluator` 0.0.6 on npm, `kyp-verify` 0.0.4 on PyPI: the published verifiers are the ones that pass the 205 vectors, and the published evaluator has the request limit | `packages/kyp`, `apps/evaluator-mcp`, `implementations/python` |
 
 ## What comes next
 
@@ -240,7 +241,7 @@ npm install kyp-protocol     # verify a verdict
 The three TypeScript packages are on npm since 2026-12-22 (version 0.0.1, a v0 draft with no
 external review). `kyp-verify` 0.0.1 is on PyPI since 2026-12-24 (`pip install kyp-verify`). CI packs all four on every push, installs them in an empty folder, starts the
 evaluator and makes the paying side ask it. `kyp-mpp` and the evaluator that reads MPP
-offers (`kyp-evaluator` 0.0.2) are on npm since 2026-12-24.
+offers (`kyp-evaluator` 0.0.2) are on npm since 2026-12-24. The versions that follow the specification as it stands since 2026-12-27 are `kyp-protocol` 0.0.3, `kyp-evaluator` 0.0.6 and `kyp-verify` 0.0.4.
 
 ## How to run
 
@@ -338,7 +339,7 @@ pnpm conformance:python    # the same vectors against the Python verifier (needs
 pnpm conformance:rust      # the same vectors against the Rust verifier (build it first: cargo build --release in implementations/rust)
 pnpm coverage              # line and branch coverage of the protocol package
 pnpm mutation              # mutation testing of the protocol package (about three minutes)
-pnpm load                  # the evaluator under load and under garbage: 8,000 requests, every verdict verified
+pnpm load                  # the evaluator under load, under garbage and over its request limit: every verdict verified
 pnpm check:evaluator       # the one-file custom evaluator, questioned and verified through kyp-agent
 pnpm check:safepay         # a level 2 evaluator that asks SafePay, against a local stand-in (no account, no network)
 pnpm attacks               # 25 attacks by lying stores and a fooled agent, with and without KYP (no account, no network)

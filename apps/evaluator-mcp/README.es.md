@@ -24,6 +24,13 @@ Sirve MCP por Streamable HTTP en `http://127.0.0.1:4810/mcp` (`KYP_MCP_HOST`, `K
 Entrega la llave pública a quien verifica los veredictos: una tienda, un facilitador, la política
 de la cuenta.
 
+Una dirección de cliente puede mandar 600 solicitudes por minuto (`KYP_RATE_LIMIT`, desde la
+versión 0.0.6; `0` apaga el límite). Sobre eso la respuesta es `429` con el encabezado
+`Retry-After` y `{ "code": "RATE_LIMITED", ... }`, y no se emite ningún veredicto. Un cliente
+puede gastar su minuto entero de una vez y después recupera una solicitud cada décima de
+segundo. Detrás de un proxy inverso todas las solicitudes llegan con la dirección del proxy:
+limita ahí y deja `KYP_RATE_LIMIT=0`.
+
 Córrelo en una máquina que el agente no controle. `kyp-evaluator --stdio` existe para probar
 la herramienta, pero con stdio es el anfitrión del agente quien inicia el proceso y puede leer la
 llave, y una llave al alcance del agente deja sin valor todos los veredictos.
@@ -317,10 +324,13 @@ nada, y todavía nadie de afuera lo consume.
   revisor que lo hace es `apps/site/src/api/evaluator.ts`.
 - El punto HTTP no tiene autenticación. Solo emite veredictos para los pagadores de la política,
   pero cualquiera que llegue al puerto puede preguntar. Ponlo detrás de tu propio control de acceso.
+- El límite de solicitudes cuenta por la dirección de la conexión y vive en la memoria de un
+  solo proceso (las últimas 10.000 direcciones). No lee `X-Forwarded-For`, y muchas direcciones
+  juntas no se limitan como una sola.
 
 ## Pruebas
 
-`pnpm test`: 184 pruebas, 68 de ellas sobre incidencias, postura y propuestas, 22 sobre el reporte firmado, 25 sobre el presupuesto diario y 18 sobre devolver lo que nunca se pagó. La política sola, la herramienta llamada desde un cliente MCP con cada
+`pnpm test`: 262 pruebas, 78 de ellas sobre el límite de solicitudes, 68 sobre incidencias, postura y propuestas, 22 sobre el reporte firmado, 25 sobre el presupuesto diario y 18 sobre devolver lo que nunca se pagó. La política sola, la herramienta llamada desde un cliente MCP con cada
 veredicto comprobado por `verifyVerdict`, el camino de la autorización (qué se firma, y cada forma
 en que una autorización se rechaza) y los pagos retenidos: aprobado, rechazado, usado dos veces,
 usado para otro pago, vencido, y dos preguntas que llegan juntas.

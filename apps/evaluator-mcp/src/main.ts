@@ -33,6 +33,9 @@
  * KYP_OWNER_PORT adds a page for the same decisions, on 127.0.0.1 only and behind a token
  * printed at start. KYP_HOLD_WEBHOOK_URL (and optionally KYP_HOLD_WEBHOOK_SECRET) makes the
  * evaluator call that address when it holds a payment.
+ * KYP_RATE_LIMIT is how many requests a minute one client address may send (600 when not set,
+ * 0 for no limit): above it the answer is 429 with Retry-After. Behind a reverse proxy every
+ * request has the proxy's address: limit there and set this to 0.
  *
  * Run it over HTTP, on a machine the agent does not control. Over stdio the
  * agent's host starts this process and can read its key, which makes every
@@ -51,6 +54,7 @@ import { accept, fileIncidents, IncidentError, label, resume, type IncidentStore
 import { incidentExport, ReportError } from "./report.ts";
 import { holdWebhook, incidentReport, incidentWebhook, newOwnerToken, ownerConsole } from "./owner.ts";
 import { decide, fileReviews, ReviewError, type ReviewStore } from "./reviews.ts";
+import { LimitError, parseRateLimit, rateLimiter } from "./limit.ts";
 import { fileAllowances, memoryAllowances, stellarSettlementProbe } from "./settlement.ts";
 import { fileSpending } from "./spending.ts";
 import { createEvaluatorServer } from "./server.ts";
@@ -298,6 +302,14 @@ if (command === "init") {
   const settings = await config();
   const host = process.env.KYP_MCP_HOST ?? "127.0.0.1";
   const port = Number(process.env.KYP_MCP_PORT ?? 4810);
+  let perMinute = 0;
+  try {
+    perMinute = parseRateLimit(process.env.KYP_RATE_LIMIT);
+  } catch (error) {
+    if (!(error instanceof LimitError)) throw error;
+    fail("CONFIG_INVALID", error.message, error.hint);
+  }
+  const limiter = perMinute > 0 ? rateLimiter(perMinute) : undefined;
   if (process.env.KYP_OWNER_PORT !== undefined) {
     const ownerPort = Number(process.env.KYP_OWNER_PORT);
     if (!settings.reviews) fail("CONFIG_MISSING", "KYP_OWNER_PORT needs KYP_REVIEWS_FILE", "the page shows the holds that file records");
@@ -311,6 +323,17 @@ if (command === "init") {
     });
   }
   createServer(async (req, res) => {
+    // Before anything else is read or parsed: a client over its limit costs this process one lookup.
+    const taken = limiter?.take(req.socket.remoteAddress ?? "unknown");
+    if (taken && !taken.allowed) {
+      // Reported once per client and burst, not once per refused request.
+      if (taken.first) console.error(JSON.stringify({ process: "evaluator-mcp", event: "rate_limited", client: req.socket.remoteAddress ?? "unknown", perMinute }));
+      req.resume();
+      res
+        .writeHead(429, { "content-type": "application/json", "retry-after": String(taken.retryAfterSeconds) })
+        .end(JSON.stringify({ code: "RATE_LIMITED", message: `more than ${perMinute} requests a minute from this address`, hint: `wait ${taken.retryAfterSeconds} s and ask again; no verdict was issued for this request` }));
+      return;
+    }
     if (req.url !== "/mcp") {
       res.writeHead(404, { "content-type": "application/json" }).end(JSON.stringify({ code: "NOT_FOUND", message: "the MCP endpoint is /mcp", hint: "POST to /mcp" }));
       return;
@@ -327,6 +350,6 @@ if (command === "init") {
       if (!res.headersSent) res.writeHead(500, { "content-type": "application/json" }).end(JSON.stringify({ code: "EVALUATOR_ERROR", message: "the request could not be served", hint: "try again" }));
     }
   }).listen(port, host, () => {
-    console.error(JSON.stringify({ process: "evaluator-mcp", event: "listening", url: `http://${host}:${port}/mcp`, evaluatorKey: settings.key }));
+    console.error(JSON.stringify({ process: "evaluator-mcp", event: "listening", url: `http://${host}:${port}/mcp`, evaluatorKey: settings.key, requestsPerMinute: perMinute === 0 ? "unlimited" : perMinute }));
   });
 }

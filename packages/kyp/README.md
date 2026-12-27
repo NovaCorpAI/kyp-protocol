@@ -15,6 +15,11 @@ Node 22.5 or newer, or any runtime with WebCrypto and Ed25519. ES modules only.
 No dependencies. CI packs this package, installs it in an empty folder and runs
 the example below on every push.
 
+Version 0.0.3 follows the specification as it stands since 2026-12-27: timestamps are compared
+to the nanosecond, base64 must be canonical, text that is not Unicode is malformed, and a
+presented amount that cannot be read is a payment mismatch and no longer an exception. It
+passes the 205 conformance vectors. 0.0.2 accepts some verdicts that 0.0.3 refuses.
+
 ## Five minute start
 
 Save this as `quickstart.ts` ([examples/quickstart.ts](https://github.com/NovaCorpAI/kyp-protocol/blob/main/packages/kyp/examples/quickstart.ts)) and run `node quickstart.ts` (Node 22.18 or newer runs TypeScript

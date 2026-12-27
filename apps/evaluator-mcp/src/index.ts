@@ -12,3 +12,4 @@ export { incidentExport, ReportError, type ReportSigner } from "./report.ts";
 export { type Authorization, type StellarConfig } from "./stellar.ts";
 export { evaluate, parsePolicy, PolicyError, servesPayer, type AssetRule, type Outcome, type PaymentRequest, type Policy, type PostureRule } from "./policy.ts";
 export { createEvaluatorServer, TOOL_NAME } from "./server.ts";
+export { DEFAULT_MAX_CLIENTS, DEFAULT_PER_MINUTE, LimitError, MAX_PER_MINUTE, parseRateLimit, rateLimiter, type RateLimiter, type Taken } from "./limit.ts";

@@ -1,6 +1,6 @@
 {
   "name": "kyp-protocol",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "KYP (Know Your Payment): issue and verify signed pre-payment verdicts for AI agent payments.",
   "license": "Apache-2.0",
   "author": "NovaCorpAI SpA",

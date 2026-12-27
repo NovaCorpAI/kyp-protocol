@@ -119,13 +119,13 @@ especificación está en v0 y va a cambiar.
 | Pieza | Estado |
 | ----- | ------ |
 | Especificación v0 (`spec/kyp-v0.md`) | Borrador |
-| Vectores de conformidad (`vectors/`) | 35 casos, que pasan dos implementaciones, comparadas además por CI con 5.000 veredictos al azar |
-| Verificador y emisor en TypeScript (`packages/kyp`) | 154 pruebas, incluidos todos los vectores; firma y verifica reportes de incidencias (especificación 8.1) desde la 0.0.2 |
+| Vectores de conformidad (`vectors/`) | 205 (149 de veredictos, 56 de reportes de incidencias), que pasan tres implementaciones: TypeScript, Python y Rust. CI además las compara en cada push con 5.000 veredictos y reportes al azar cada una; el 2026-12-27 se corrieron 200.000 contra cada una |
+| Verificador y emisor en TypeScript (`packages/kyp`) | 628 pruebas, incluidos todos los vectores y una por cada regla del formato; prueba de mutación 94,6 %, 99,7 % de las líneas cubiertas; firma y verifica reportes de incidencias (especificación 8.1) desde la 0.0.2 |
 | El lado que paga (`packages/agent`) | `kyp-agent`: pregunta, verifica y paga solo con un allow verificado, y un fetch que protege cualquier cliente x402; 108 pruebas |
 | Contrato de política Soroban (`contracts/kyp-policy`) | 28 pruebas unitarias; desplegado en testnet y mainnet |
 | Contrato del techo diario (`contracts/kyp-daily-limit`) | La política de límite de gasto de OpenZeppelin sin el evento que los facilitadores x402 rechazan; 26 pruebas unitarias; solo en testnet |
 | Facilitador KYP (`apps/facilitator`) | Servicio x402 (`/verify`, `/settle`, `/supported`); 37 pruebas; liquidó en testnet y mainnet |
-| Revisor sobre MCP (`apps/evaluator-mcp`) | La herramienta `kyp_check_payment` sobre un archivo de política de nivel 0 (destinatarios permitidos, tope por pago, presupuesto por día, umbral de revisión); ata el veredicto y agrega la segunda firma en transferencias de cuentas inteligentes; registra los pagos retenidos para que el dueño los apruebe o rechace; devuelve al día lo que permitió y nunca se pagó; le pone nombre a lo que tuvo que frenar y, con suficiente, deja al agente bajo vigilancia o lo detiene hasta que el dueño lo reanude; 162 pruebas; liquidó en testnet desde un agente real (`examples/agent-mcp`) |
+| Revisor sobre MCP (`apps/evaluator-mcp`) | La herramienta `kyp_check_payment` sobre un archivo de política de nivel 0 (destinatarios permitidos, tope por pago, presupuesto por día, umbral de revisión); ata el veredicto y agrega la segunda firma en transferencias de cuentas inteligentes; registra los pagos retenidos para que el dueño los apruebe o rechace; devuelve al día lo que permitió y nunca se pagó; le pone nombre a lo que tuvo que frenar y, con suficiente, deja al agente bajo vigilancia o lo detiene hasta que el dueño lo reanude; a un cliente que pasa su límite de solicitudes le responde 429 con `Retry-After`; 262 pruebas; liquidó en testnet desde un agente real (`examples/agent-mcp`) |
 | KYP sobre MPP (`packages/mpp`) | Gancho del cliente y puerta del vendedor para el método de cobro de Stellar; 116 pruebas; dos pagos liquidados en testnet (2026-12-22). No está en mainnet ni se exige en la cadena: ver su README |
 | Consola del dueño y demo alojada (`apps/site`) | En vivo sobre testnet |
 
@@ -199,7 +199,8 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-26 | El dueño responde un pago retenido en el teclado; los catálogos de dos tiendas de Impulsa (mismo equipo) comprados con KYP en testnet | `examples/agentpos-buyer/public.ts`, `impulsa.ts` |
 | 12-26 | Un reporte de incidencias firmado (`kyp-incidents-0`, especificación 8.1): el revisor exporta lo que registró de un pagador y su postura, y quien confía en su llave lo verifica sin conexión, en TypeScript o en Python. 18 vectores de conformidad, un esquema JSON y reportes al azar en la prueba cruzada | `packages/kyp`, `apps/evaluator-mcp`, `implementations/python`, `vectors/kyp-incidents-0.json`, `spec/schema/kyp-incidents-0.schema.json` |
 | 12-26 | Un fetch que protege cualquier cliente x402 (`kypX402Fetch`): ningún pago firmado sale sin un allow verificado. Con él, el comprador publicado de AgentPOS compra en tiendas AgentPOS en testnet, sin modificarlo, bajo la política del dueño: 18 de 18 comprobaciones; y una compra de 1 USDC en mainnet en la tienda demo pública de AgentPOS, tx `ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303`. `kyp-agent` 0.0.2 en npm | `packages/agent`, `examples/agentpos-buyer` |
-| 12-27 | La especificación cerrada donde estaba abierta, y el código llevado al límite. Cada uno de los 38 puntos que anotó quien implementó en Rust se le presentó a los tres verificadores: diferían en 10, el documento ahora dice una sola cosa para cada uno y los tres se cambiaron para coincidir (fechas comparadas al nanosegundo, base64 canónico, confianza por texto, monto presentado ilegible, texto que no es Unicode, dos reglas del reporte de incidencias). 146 vectores de conformidad agregados: 205 en total, que pasan los tres. 200.000 veredictos y reportes al azar contra cada uno de los otros dos verificadores: ninguna diferencia. Una prueba por cada regla del formato (156): la prueba de mutación del paquete del protocolo sube de 73 % a 94,6 %, cobertura 99,7 % de líneas. El revisor bajo carga: 8.000 solicitudes, hasta 128 a la vez, cada veredicto verificado, ninguno incorrecto, y 17 tipos de basura respondidos sin caerse | `spec/kyp-v0.md`, `packages/kyp/scripts/edge-vectors.ts`, `packages/kyp/test/rules.test.ts`, `apps/evaluator-mcp/scripts/load.ts`, `implementations/rust/NOTES.md` |
+| 12-27 | La especificación cerrada donde estaba abierta, y el código llevado al límite. Cada uno de los 38 puntos que anotó quien implementó en Rust se le presentó a los tres verificadores: diferían en 10, el documento ahora dice una sola cosa para cada uno y los tres se cambiaron para coincidir (fechas comparadas al nanosegundo, base64 canónico, confianza por texto, monto presentado ilegible, texto que no es Unicode, dos reglas del reporte de incidencias). 146 vectores de conformidad agregados: 205 en total, que pasan los tres. 200.000 veredictos y reportes al azar contra cada uno de los otros dos verificadores: ninguna diferencia. Una prueba por cada regla del formato (156): la prueba de mutación del paquete del protocolo sube de 73 % a 94,6 %, cobertura 99,7 % de líneas. El revisor bajo carga: 8.000 solicitudes, hasta 128 a la vez, cada veredicto verificado, ninguno incorrecto, y 17 tipos de basura respondidos sin caerse. Un límite de solicitudes por dirección de cliente en el revisor (`KYP_RATE_LIMIT`, 600 por minuto si no se indica): sobre él, 429 con `Retry-After` y ningún veredicto; 78 pruebas, y la corrida de carga lo comprueba en un segundo revisor | `spec/kyp-v0.md`, `packages/kyp/scripts/edge-vectors.ts`, `packages/kyp/test/rules.test.ts`, `apps/evaluator-mcp/scripts/load.ts`, `apps/evaluator-mcp/src/limit.ts`, `implementations/rust/NOTES.md` |
+| 12-27 | `kyp-protocol` 0.0.3 y `kyp-evaluator` 0.0.6 en npm, `kyp-verify` 0.0.4 en PyPI: los verificadores publicados son los que pasan los 205 vectores, y el revisor publicado tiene el límite de solicitudes | `packages/kyp`, `apps/evaluator-mcp`, `implementations/python` |
 
 ## Lo que viene
 
@@ -246,7 +247,7 @@ npm install kyp-protocol     # verificar un veredicto
 
 Los tres paquetes de TypeScript están en npm desde el 2026-12-22 (versión 0.0.1, borrador v0 sin
 revisión externa). `kyp-verify` 0.0.1 está en PyPI desde el 2026-12-24 (`pip install kyp-verify`). CI empaqueta los cuatro en cada subida, los instala en una carpeta vacía, levanta el
-revisor y hace que el lado que paga le pregunte.
+revisor y hace que el lado que paga le pregunte. Las versiones que siguen la especificación tal como quedó el 2026-12-27 son `kyp-protocol` 0.0.3, `kyp-evaluator` 0.0.6 y `kyp-verify` 0.0.4.
 
 ## Cómo correrlo
 
@@ -347,7 +348,7 @@ pnpm conformance:python    # los mismos vectores contra el verificador en Python
 pnpm conformance:rust      # los mismos vectores contra el verificador en Rust (compilarlo antes: cargo build --release en implementations/rust)
 pnpm coverage              # cobertura de líneas y ramas del paquete del protocolo
 pnpm mutation              # prueba de mutación del paquete del protocolo (unos tres minutos)
-pnpm load                  # el revisor bajo carga y bajo basura: 8.000 solicitudes, cada veredicto verificado
+pnpm load                  # el revisor bajo carga, bajo basura y sobre su límite de solicitudes: cada veredicto verificado
 pnpm check:evaluator       # el revisor propio de un solo archivo, interrogado y verificado con kyp-agent
 pnpm check:safepay         # un revisor de nivel 2 que consulta a SafePay, contra un doble local (sin cuenta ni red)
 pnpm attacks               # 25 ataques de tiendas que mienten y un agente engañado, con y sin KYP (sin cuenta ni red)

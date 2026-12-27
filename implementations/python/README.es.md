@@ -21,6 +21,13 @@ vectores de conformidad, ni sus resultados esperados.
   fechas imposibles, se agregaron seis vectores, y quien mantiene el repositorio actualizó este
   archivo al texto corregido. Hoy las dos implementaciones pasan los vectores de veredicto (149 al 2026-12-27) y coinciden en
   los 60 casos.
+- El 2026-12-27 un tercer verificador, en Rust, se comparó con los dos en casos dirigidos y en
+  200.000 al azar. Donde los tres diferían se hizo que la especificación dijera una sola cosa y
+  quien mantiene el repositorio cambió este archivo para coincidir: el base64 debe ser canónico,
+  se confía en una llave por su texto y nunca por sus bytes decodificados, el monto del pago
+  presentado se compara tal como está escrito, y un texto con la mitad de un par sustituto está
+  mal formado. Pasa los 149 vectores de veredicto y los 56 de reporte. Estos cambios son la
+  versión 0.0.4 de este paquete; la 0.0.3, la anterior, acepta lo que esta lista nombra.
 
 Esto es evidencia de que el texto se puede implementar, no una revisión de un tercero. Nadie
 fuera del proyecto ha revisado la especificación.

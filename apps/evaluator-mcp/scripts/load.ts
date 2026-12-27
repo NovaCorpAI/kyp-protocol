@@ -14,13 +14,18 @@
  *      noise, a tool that does not exist, amounts that are not amounts) and checks that each
  *      gets an answer, that none of them is a verdict that authorizes, that a field the tool
  *      does not know buys nothing, and that the server still serves after.
+ *   3. starts a second evaluator with a limit of 60 requests a minute and sends it 300 at
+ *      once: the ones inside the limit get verified verdicts, every other one gets 429 with
+ *      Retry-After and no verdict, and after waiting what Retry-After says it serves again.
+ *
+ * The first evaluator runs with KYP_RATE_LIMIT=0, or steps 1 and 2 would measure the limit.
  *
  * What it does not measure: a network between agent and evaluator, more than one machine, or
  * the settlement lookups and the files a production setup adds (KYP_SPENDING_FILE and others).
  * The numbers are for one process on the machine that runs the script.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -106,14 +111,15 @@ async function round(concurrency: number, total: number, firstId: number, key: s
 
 const percentile = (sorted: number[], p: number): number => sorted[Math.min(sorted.length - 1, Math.floor((sorted.length * p) / 100))] ?? 0;
 
-function startServer(folder: string): Promise<{ child: ChildProcess; key: string }> {
+function startServer(folder: string, port = PORT, perMinute = 0): Promise<{ child: ChildProcess; key: string }> {
+  mkdirSync(folder, { recursive: true });
   const seedFile = join(folder, "evaluator.seed");
   const policyFile = join(folder, "policy.json");
   const made = spawnSync(process.execPath, [MAIN, "keygen", seedFile], { encoding: "utf8" });
   if (made.status !== 0) throw new Error(`keygen failed: ${made.stderr}`);
   writeFileSync(policyFile, JSON.stringify({ payers: [PAYER], rails: [rail], assets: [{ asset: USDC, decimals: 7, cap: String(CAP) }], payees: [STORE] }));
   const child = spawn(process.execPath, [MAIN], {
-    env: { ...process.env, KYP_EVALUATOR_SEED_FILE: seedFile, KYP_POLICY_FILE: policyFile, KYP_EVALUATOR_ID: "urn:kyp:evaluator:load", KYP_MCP_PORT: String(PORT) },
+    env: { ...process.env, KYP_EVALUATOR_SEED_FILE: seedFile, KYP_POLICY_FILE: policyFile, KYP_EVALUATOR_ID: "urn:kyp:evaluator:load", KYP_MCP_PORT: String(port), KYP_RATE_LIMIT: String(perMinute) },
     stdio: ["ignore", "ignore", "pipe"],
   });
   return new Promise((resolve, reject) => {
@@ -139,6 +145,7 @@ function startServer(folder: string): Promise<{ child: ChildProcess; key: string
 
 const folder = mkdtempSync(join(tmpdir(), "kyp-load-"));
 let server: ChildProcess | undefined;
+let limited: ChildProcess | undefined;
 let failed = false;
 try {
   const started = await startServer(folder);
@@ -213,8 +220,54 @@ try {
   const after = await ask(0, started.key);
   if (after.problem !== undefined || exited) failed = true;
   console.log(`\nafter all of it the evaluator ${exited ? "HAD EXITED" : after.problem === undefined ? "still serves: one more allow, verified" : `answered wrong: ${after.problem}`}`);
+
+  // The limit: a second evaluator that allows 60 requests a minute from one address.
+  const LIMIT = 60;
+  const SENT = 300;
+  const limitedPort = PORT + 1;
+  const limitedStart = await startServer(join(folder, "limited"), limitedPort, LIMIT);
+  limited = limitedStart.child;
+  limited.removeAllListeners("exit");
+  const payment60 = { payer: PAYER, payee: STORE, amount: { value: "1000000", asset: USDC, decimals: 7 }, rail };
+  const knock = async (id: number): Promise<{ status: number; retryAfter: string | null; code?: string; verified: boolean }> => {
+    const response = await fetch(`http://127.0.0.1:${limitedPort}/mcp`, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: toolCall(id, payment60),
+    });
+    const text = await response.text();
+    const data = text.split("\n").find((line) => line.startsWith("data: "))?.slice(6) ?? text;
+    let message: Record<string, unknown> | undefined;
+    try {
+      message = JSON.parse(data) as Record<string, unknown>;
+    } catch {
+      message = undefined;
+    }
+    const verdict = response.status === 200 ? verdictOf(message) : undefined;
+    const verified = verdict !== undefined && (await verifyVerdict(verdict, { trustedKeys: [limitedStart.key], payment: payment60 })).ok;
+    return { status: response.status, retryAfter: response.headers.get("retry-after"), ...(typeof message?.code === "string" && { code: message.code }), verified };
+  };
+  const began = performance.now();
+  const knocks = await Promise.all(Array.from({ length: SENT }, (_, i) => knock(i + 1)));
+  const elapsed = (performance.now() - began) / 1000;
+  const served = knocks.filter((k) => k.status === 200 && k.verified).length;
+  const refused = knocks.filter((k) => k.status === 429);
+  const wellRefused = refused.filter((k) => k.code === "RATE_LIMITED" && k.retryAfter !== null && /^[1-9]\d*$/.test(k.retryAfter)).length;
+  // One more request is allowed per second that the burst took.
+  const most = LIMIT + Math.ceil(elapsed);
+  const limitHeld = served >= LIMIT && served <= most && served + refused.length === SENT && wellRefused === refused.length;
+  if (!limitHeld) failed = true;
+  console.log(`\na second evaluator with a limit of ${LIMIT} requests a minute, sent ${SENT} at once`);
+  console.log(`  ${limitHeld ? "ok    " : "WRONG "} ${served} verdicts served and verified (the limit allows ${LIMIT} to ${most}), ${refused.length} refused with 429, ${wellRefused} of them with RATE_LIMITED and Retry-After`);
+  const wait = Math.max(...refused.map((k) => Number(k.retryAfter ?? 0)), 1);
+  await new Promise((done) => setTimeout(done, wait * 1000 + 100));
+  const again = await knock(SENT + 1);
+  const back = again.status === 200 && again.verified;
+  if (!back) failed = true;
+  console.log(`  ${back ? "ok    " : "WRONG "} after waiting the ${wait} s Retry-After asked for: ${back ? "an allow, verified" : `HTTP ${again.status}`}`);
 } finally {
   server?.kill();
+  limited?.kill();
   rmSync(folder, { recursive: true, force: true });
 }
 console.log(failed ? "\nFAILED" : "\nevery answer was the right one");
