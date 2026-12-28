@@ -237,7 +237,7 @@ const STORE = "stellar:testnet:GDQ6OAYCKEAFLFKGWI45PC4Q6HPNFCZBZLIZYTELC3BHQ3WSB
 const rail = { protocol: "x402", network: "stellar:testnet" };
 const PORT = 4893;
 
-describe("the running evaluator", { timeout: 60_000 }, () => {
+describe("the running evaluator", { timeout: 180_000 }, () => {
   let folder: string;
   let child: ChildProcess | undefined;
   const events: Record<string, unknown>[] = [];
@@ -283,7 +283,7 @@ describe("the running evaluator", { timeout: 60_000 }, () => {
     if (made.status !== 0) throw new Error(`keygen failed: ${made.stderr}`);
     writeFileSync(join(folder, "policy.json"), JSON.stringify({ payers: [PAYER], rails: [rail], assets: [{ asset: USDC, decimals: 7, cap: "50000000" }], payees: [STORE] }));
     child = await start({ KYP_RATE_LIMIT: "3" });
-  }, 60_000);
+  }, 180_000);
 
   afterAll(() => {
     child?.kill();

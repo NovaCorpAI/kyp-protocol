@@ -12,6 +12,8 @@ del día se usó. Cada decisión es una respuesta firmada que cualquiera puede v
 
 [Read in English](README.md)
 
+**Video de la demo (3 min, audio en español, subtítulos en inglés):** <https://youtu.be/5SgvnSxArRI>
+
 **Demo en vivo (testnet):** <https://kyp-protocol.agentposhq.com/es>. Crea una cuenta con passkey, dale a
 un agente permiso para gastar hasta 5 USD, míralo pagar, ser bloqueado, y quítale el permiso.
 

@@ -12,6 +12,8 @@ Each decision is a signed answer anyone can verify.
 
 [Leer en español](README.es.md)
 
+**Demo video (3 min, audio in Spanish, subtitles in English):** <https://youtu.be/5SgvnSxArRI>
+
 **Live demo (testnet):** <https://kyp-protocol.agentposhq.com>. Create an account with a passkey, give an
 agent permission to spend up to 5 USD, watch it pay, get blocked, and revoke it.
 
