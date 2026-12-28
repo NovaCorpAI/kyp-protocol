@@ -32,7 +32,8 @@
       "lede": "KYP (Know Your Payment) is an open protocol: an independent evaluator looks at one exact payment and signs allow, hold or block. Without that signature, the payment does not go through.",
       "kya": "x402 tells an agent how to pay. Know Your Agent tells you who the agent is. KYP tells you whether this payment should happen.",
       "cta1": "Try it live",
-      "cta2": "Connect it"
+      "cta2": "Connect it",
+      "cta3": "Watch the 3-minute demo"
     },
     "demo": {
       "pick": "Pick a payment to try",
@@ -959,7 +960,8 @@
       "lede": "KYP (Know Your Payment) es un protocolo abierto: un evaluador independiente mira un pago exacto y firma allow, hold o block. Sin esa firma, el pago no pasa.",
       "kya": "x402 le dice al agente cómo pagar. Know Your Agent dice quién es el agente. KYP dice si este pago debe ocurrir.",
       "cta1": "Pruébalo en vivo",
-      "cta2": "Conéctalo"
+      "cta2": "Conéctalo",
+      "cta3": "Mira la demo de 3 minutos"
     },
     "demo": {
       "pick": "Elige un pago para probar",
