@@ -1,13 +1,17 @@
 # KYP site
 
 Static site for `kyp-protocol.agentposhq.com` (English at `/`, Spanish under `/es`): a home page and one
-page per topic (`/who`, `/how`, `/integrations`, `/agent`, `/attacks`, `/connect`, `/status`, `/next`), plus `/owner`. The
+page per topic (`/how`, `/try`, `/connect`, `/status`, `/who`, `/integrations`, `/agent`, `/attacks`, `/next`), plus `/owner`. The
+home page is short on purpose (one sentence, one small demo, links); the detail lives on the topic pages. The
 pages are generated: every section lives in `src/template.html`, the `PAGES` list in `build.mjs`
 says which sections make each page, and the text is in `src/strings.json`. Edit those, run
 `node build.mjs` (no dependencies) and commit the output. Vercel serves the folder as is. Every claim in the
 "What exists today" table (`st.rows` in the strings) must match the repository's README before a deploy.
 
-## The home page (`app.js`, source in `src/hero/hero.ts`)
+## The verdict desk and the bench (`app.js`, source in `src/hero/hero.ts`)
+
+The desk markup is `src/desk.html`: `/try` shows it whole, the home page shows only the picker, the
+track and the answer. The bench is on `/try`.
 
 The desk asks `/api/probe` for a verdict on one of three payments (inside the policy, above the
 review line, to an unknown payee), signed with a key made for that request, and runs the real

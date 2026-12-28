@@ -1,0 +1,44 @@
+          <div class="desk" id="desk" data-outcome="idle">
+            <div class="picker" role="group" aria-label="{{demo.pick}}">
+              <button type="button" data-s="allow" aria-pressed="true">{{demo.s.allow.tab}}</button>
+              <button type="button" data-s="hold" aria-pressed="false">{{demo.s.hold.tab}}</button>
+              <button type="button" data-s="block" aria-pressed="false">{{demo.s.block.tab}}</button>
+            </div>
+
+            <div class="slip">
+              <dl>
+                <div><dt>{{demo.payer}}</dt><dd>{{demo.payerValue}}</dd></div>
+                <div><dt>{{demo.payee}}</dt><dd id="f-payee"></dd></div>
+                <div><dt>{{demo.amount}}</dt><dd id="f-amount"></dd></div>
+                <div><dt>{{demo.key}}</dt><dd id="f-key"></dd></div>
+                <div><dt>{{demo.policy}}</dt><dd>{{demo.policyValue}}</dd></div>
+              </dl>
+              <div class="stamp" id="stamp" aria-hidden="true"><span id="stamp-word"></span><small id="stamp-sub"></small></div>
+            </div>
+
+            <svg class="track" viewBox="0 0 420 150" aria-hidden="true">
+              <path class="rail" d="M14 75H150"/>
+              <path class="rail" id="p-allow" d="M14 75H150C200 75 210 24 260 24H360"/>
+              <path class="rail" id="p-hold" d="M14 75H360"/>
+              <path class="rail" id="p-block" d="M14 75H150C200 75 210 126 260 126H360"/>
+              <rect class="gate" x="136" y="47" width="28" height="56" rx="8"/>
+              <circle class="end allow" cx="372" cy="24" r="9"/>
+              <circle class="end hold" cx="372" cy="75" r="9"/>
+              <circle class="end block" cx="372" cy="126" r="9"/>
+              <text x="14" y="58">{{demo.agent}}</text>
+              <text x="150" y="38" text-anchor="middle">{{demo.evaluator}}</text>
+              <text class="lab" x="356" y="12" text-anchor="end">allow</text>
+              <text class="lab" x="356" y="63" text-anchor="end">hold</text>
+              <text class="lab" x="356" y="145" text-anchor="end">block</text>
+              <circle id="coin" cx="14" cy="75" r="7"/>
+            </svg>
+
+            <ul class="checks" id="checks"></ul>
+            <p class="result" id="result" aria-live="polite"></p>
+            <p class="sig"><span>{{demo.hash}}</span> <code id="hash">…</code></p>
+            <p class="source" id="source" aria-live="polite"></p>
+            <div class="desk-foot">
+              <button type="button" class="go" id="go">{{demo.go}}</button>
+              <span>{{demo.note}} <a href="#break">{{demo.cheat}}</a></span>
+            </div>
+          </div>

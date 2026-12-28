@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KYP: Pruébalo</title>
+    <meta name="description" content="Pídele al evaluador publicado un veredicto firmado, compruébalo en tu navegador y después intenta hacer trampa con él." />
+    <link rel="canonical" href="https://kyp-protocol.agentposhq.com/es/try" />
+    <link rel="alternate" hreflang="en" href="https://kyp-protocol.agentposhq.com/try" />
+    <link rel="alternate" hreflang="es" href="https://kyp-protocol.agentposhq.com/es/try" />
+    <meta property="og:title" content="KYP: Pruébalo" />
+    <meta property="og:description" content="Un veredicto firmado antes de que un agente de IA pague: permitir, retener o bloquear." />
+    <meta property="og:url" content="https://kyp-protocol.agentposhq.com/es/try" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="top wrap">
+      <a class="brand" href="/es" aria-label="KYP">
+        <img src="/logo.svg" width="40" height="40" alt="" />
+        <span>KYP</span>
+      </a>
+      <nav>
+        <a href="/es/how">Cómo funciona</a>
+        <a href="/es/try" aria-current="page">Pruébalo</a>
+        <a href="/es/connect">Conectar</a>
+        <a href="/es/status">Qué existe</a>
+        <a href="https://github.com/NovaCorpAI/kyp-protocol" rel="noopener">GitHub</a>
+        <a class="lang" href="/try" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="wrap live" id="live">
+        <h1 class="title">Pide un veredicto real y después intenta hacer trampa con él</h1>
+        <p class="lede">Elige un pago. El evaluador publicado firma un veredicto para ese pago y tu navegador lo comprueba con el verificador que corre una tienda. Política de testnet, no se mueve dinero.</p>
+          <div class="desk" id="desk" data-outcome="idle">
+            <div class="picker" role="group" aria-label="Elige un pago para probar">
+              <button type="button" data-s="allow" aria-pressed="true">Un café</button>
+              <button type="button" data-s="hold" aria-pressed="false">Una compra mayor</button>
+              <button type="button" data-s="block" aria-pressed="false">Una tienda que el dueño no listó</button>
+            </div>
+
+            <div class="slip">
+              <dl>
+                <div><dt>Pagador</dt><dd>Agente de compras, sobre la cuenta de su dueño</dd></div>
+                <div><dt>Beneficiario</dt><dd id="f-payee"></dd></div>
+                <div><dt>Monto</dt><dd id="f-amount"></dd></div>
+                <div><dt>Llave del evaluador</dt><dd id="f-key"></dd></div>
+                <div><dt>Política del dueño</dt><dd>Solo tiendas conocidas. Hasta 5 USD por pago. El dueño revisa todo lo que supere 2 USD.</dd></div>
+              </dl>
+              <div class="stamp" id="stamp" aria-hidden="true"><span id="stamp-word"></span><small id="stamp-sub"></small></div>
+            </div>
+
+            <svg class="track" viewBox="0 0 420 150" aria-hidden="true">
+              <path class="rail" d="M14 75H150"/>
+              <path class="rail" id="p-allow" d="M14 75H150C200 75 210 24 260 24H360"/>
+              <path class="rail" id="p-hold" d="M14 75H360"/>
+              <path class="rail" id="p-block" d="M14 75H150C200 75 210 126 260 126H360"/>
+              <rect class="gate" x="136" y="47" width="28" height="56" rx="8"/>
+              <circle class="end allow" cx="372" cy="24" r="9"/>
+              <circle class="end hold" cx="372" cy="75" r="9"/>
+              <circle class="end block" cx="372" cy="126" r="9"/>
+              <text x="14" y="58">agente</text>
+              <text x="150" y="38" text-anchor="middle">evaluador</text>
+              <text class="lab" x="356" y="12" text-anchor="end">allow</text>
+              <text class="lab" x="356" y="63" text-anchor="end">hold</text>
+              <text class="lab" x="356" y="145" text-anchor="end">block</text>
+              <circle id="coin" cx="14" cy="75" r="7"/>
+            </svg>
+
+            <ul class="checks" id="checks"></ul>
+            <p class="result" id="result" aria-live="polite"></p>
+            <p class="sig"><span>Hash del veredicto</span> <code id="hash">…</code></p>
+            <p class="source" id="source" aria-live="polite"></p>
+            <div class="desk-foot">
+              <button type="button" class="go" id="go">Pedir el veredicto otra vez</button>
+              <span>El veredicto lo firma el evaluador publicado y se comprueba en tu navegador. Política de testnet, no se mueve dinero. <a href="#break">Ahora intenta hacer trampa con él</a></span>
+            </div>
+          </div>
+      </section>
+
+      <section class="wrap cheat" id="break">
+        <h2>Aquí hay un veredicto firmado. Intenta hacer trampa con él.</h2>
+        <p class="lede">Esto es lo que tiene un agente cuando el evaluador dice allow: 1 USDC a una tienda, firmado. Cada botón es algo que intentaría una tienda deshonesta o un agente confundido. El verificador que responde es el publicado, corriendo en tu navegador, y muestra el código con que rechaza.</p>
+        <div class="bench">
+          <div class="moves">
+            <h3>Lo que intentaría un tramposo</h3>
+            <button type="button" class="run" data-move="amount">Subir el monto dentro del veredicto</button>
+            <button type="button" class="run" data-move="more">Dejar el veredicto intacto y pagar cuatro veces más</button>
+            <button type="button" class="run" data-move="redirect">Pagar el mismo monto a otra cuenta</button>
+            <button type="button" class="run" data-move="rehash">Editar el veredicto y calcular su hash de nuevo</button>
+            <button type="button" class="run" data-move="own">Firmar un veredicto propio, con tu propia llave</button>
+            <button type="button" class="run" data-move="late">Presentarlo diez minutos después de vencer</button>
+            <button type="button" class="run" data-move="twice">Presentarlo por segunda vez</button>
+            <button type="button" class="run" data-move="hold">Presentar un hold como si dejara pasar el pago</button>
+            <button type="button" class="run" data-move="honest">Presentarlo tal cual, para el pago por el que se dio</button>
+          </div>
+          <div class="paper">
+            <label for="lab-json">El veredicto, en JSON. Edita lo que quieras.</label>
+            <textarea id="lab-json" spellcheck="false" rows="15" placeholder="Aprieta cualquier botón de la izquierda y el veredicto firmado aparece aquí."></textarea>
+            <div class="lab-foot">
+              <button type="button" class="go" id="lab-verify">Verificar lo que hay en la caja</button>
+              <button type="button" class="run" id="lab-reset">Pedir un veredicto nuevo</button>
+            </div>
+          </div>
+        </div>
+        <div class="log" id="lab-log" role="log" aria-live="polite"></div>
+        <p class="aside">Editar un archivo es la mitad fácil. La otra mitad es lo que hace una tienda, una billetera o un agente bajo ataque: <a href="/es/attacks">25 ataques grabados, con y sin KYP</a></p>
+        <p class="aside">Para ir más lejos, crea una cuenta con una passkey y deja que un agente pague desde ella: <a href="/es/owner">Pruébalo con una passkey</a></p>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <img src="/logo.svg" width="28" height="28" alt="" />
+      <p>Iniciado por NovaCorpAI SpA como KYP Labs. Parte de la familia <a href="https://agentposhq.com/">AgentPOS</a>. Las implementaciones que compitan son bienvenidas.</p>
+      <nav aria-label="Más páginas">
+        <a href="/es/who">Para quién</a>
+        <a href="/es/integrations">Qué conecta</a>
+        <a href="/es/agent">Agente real</a>
+        <a href="/es/attacks">Atácalo</a>
+        <a href="/es/next">Lo que abre</a>
+        <a href="/es/owner">Pruébalo con una passkey</a>
+      </nav>
+    </footer>
+
+    <script type="application/json" id="kyp-demo">{"labels":{"pass":"cumple","flag":"requiere revisión","fail":"no cumple"},"checks":{"policy.limits":"Dentro de los límites del dueño","policy.payee":"El beneficiario está en la lista del dueño"},"live":"Firmado recién por el evaluador publicado, con una llave creada para esta solicitud.","offline":"El evaluador no respondió, así que esto es una ilustración y no un veredicto. Aprieta el botón para pedirlo otra vez.","verified":"Tu navegador corrió el verificador que corre una tienda: {answer}, en {ms} ms.","allow":{"payee":"Tienda de demostración","amount":"1,00 USDC","sub":"firmado","checks":[["policy.limits","pass"],["policy.payee","pass"]],"result":"Permitido. El pago se liquida como cualquier pago x402."},"hold":{"payee":"Tienda de demostración","amount":"3,00 USDC","sub":"decide el dueño","checks":[["policy.limits","flag"],["policy.payee","pass"]],"result":"Retenido. Nada se mueve hasta que el dueño aprueba o rechaza."},"block":{"payee":"Una cuenta que el dueño no listó","amount":"1,00 USDC","sub":"sin pago","checks":[["policy.payee","fail"],["policy.limits","pass"]],"result":"Bloqueado. El beneficiario no está en la lista del dueño, así que no se mueven fondos."},"lab":{"firstUse":"Un allow firmado para trabajar","fetched":"firmado por el evaluador publicado, por 1 USDC a la tienda de demostración","local":"el evaluador publicado no respondió, así que este se firmó en tu navegador con una llave creada aquí","refused":"rechazado,","accepted":"aceptado","acceptedBad":"aceptado, y no debió serlo","notJson":"ese texto no es JSON","box":"El veredicto de la caja, para el pago por el que se dio el original","holdUnreachable":"el evaluador publicado no respondió con un hold; inténtalo otra vez"}}</script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

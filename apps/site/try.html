@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KYP: Try it</title>
+    <meta name="description" content="Ask the hosted evaluator for a signed verdict, check it in your browser, then try to cheat with it." />
+    <link rel="canonical" href="https://kyp-protocol.agentposhq.com/try" />
+    <link rel="alternate" hreflang="en" href="https://kyp-protocol.agentposhq.com/try" />
+    <link rel="alternate" hreflang="es" href="https://kyp-protocol.agentposhq.com/es/try" />
+    <meta property="og:title" content="KYP: Try it" />
+    <meta property="og:description" content="A signed verdict before an AI agent pays: allow, hold or block." />
+    <meta property="og:url" content="https://kyp-protocol.agentposhq.com/try" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top wrap">
+      <a class="brand" href="/" aria-label="KYP">
+        <img src="/logo.svg" width="40" height="40" alt="" />
+        <span>KYP</span>
+      </a>
+      <nav>
+        <a href="/how">How it works</a>
+        <a href="/try" aria-current="page">Try it</a>
+        <a href="/connect">Connect</a>
+        <a href="/status">What exists</a>
+        <a href="https://github.com/NovaCorpAI/kyp-protocol" rel="noopener">GitHub</a>
+        <a class="lang" href="/es/try" hreflang="es" lang="es">Español</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="wrap live" id="live">
+        <h1 class="title">Ask for a real verdict, then try to cheat with it</h1>
+        <p class="lede">Pick a payment. The hosted evaluator signs a verdict for it and your browser checks that verdict with the verifier a store runs. Testnet policy, no money moves.</p>
+          <div class="desk" id="desk" data-outcome="idle">
+            <div class="picker" role="group" aria-label="Pick a payment to try">
+              <button type="button" data-s="allow" aria-pressed="true">A coffee order</button>
+              <button type="button" data-s="hold" aria-pressed="false">A bigger order</button>
+              <button type="button" data-s="block" aria-pressed="false">A store the owner never listed</button>
+            </div>
+
+            <div class="slip">
+              <dl>
+                <div><dt>Payer</dt><dd>Shopping agent, on its owner's account</dd></div>
+                <div><dt>Payee</dt><dd id="f-payee"></dd></div>
+                <div><dt>Amount</dt><dd id="f-amount"></dd></div>
+                <div><dt>Evaluator's key</dt><dd id="f-key"></dd></div>
+                <div><dt>Owner's policy</dt><dd>Known stores only. Up to 5 USD per payment. The owner reviews anything above 2 USD.</dd></div>
+              </dl>
+              <div class="stamp" id="stamp" aria-hidden="true"><span id="stamp-word"></span><small id="stamp-sub"></small></div>
+            </div>
+
+            <svg class="track" viewBox="0 0 420 150" aria-hidden="true">
+              <path class="rail" d="M14 75H150"/>
+              <path class="rail" id="p-allow" d="M14 75H150C200 75 210 24 260 24H360"/>
+              <path class="rail" id="p-hold" d="M14 75H360"/>
+              <path class="rail" id="p-block" d="M14 75H150C200 75 210 126 260 126H360"/>
+              <rect class="gate" x="136" y="47" width="28" height="56" rx="8"/>
+              <circle class="end allow" cx="372" cy="24" r="9"/>
+              <circle class="end hold" cx="372" cy="75" r="9"/>
+              <circle class="end block" cx="372" cy="126" r="9"/>
+              <text x="14" y="58">agent</text>
+              <text x="150" y="38" text-anchor="middle">evaluator</text>
+              <text class="lab" x="356" y="12" text-anchor="end">allow</text>
+              <text class="lab" x="356" y="63" text-anchor="end">hold</text>
+              <text class="lab" x="356" y="145" text-anchor="end">block</text>
+              <circle id="coin" cx="14" cy="75" r="7"/>
+            </svg>
+
+            <ul class="checks" id="checks"></ul>
+            <p class="result" id="result" aria-live="polite"></p>
+            <p class="sig"><span>Verdict hash</span> <code id="hash">…</code></p>
+            <p class="source" id="source" aria-live="polite"></p>
+            <div class="desk-foot">
+              <button type="button" class="go" id="go">Request verdict again</button>
+              <span>The verdict is signed by the hosted evaluator and checked in your browser. Testnet policy, no money moves. <a href="#break">Now try to cheat with it</a></span>
+            </div>
+          </div>
+      </section>
+
+      <section class="wrap cheat" id="break">
+        <h2>Here is a signed verdict. Try to cheat with it.</h2>
+        <p class="lede">This is what an agent holds after the evaluator says allow: 1 USDC to one store, signed. Each button is something a dishonest store or a confused agent would try next. The verifier that answers is the published one, running in your browser, and it prints the code it refuses with.</p>
+        <div class="bench">
+          <div class="moves">
+            <h3>What a cheat would try</h3>
+            <button type="button" class="run" data-move="amount">Raise the amount inside the verdict</button>
+            <button type="button" class="run" data-move="more">Leave the verdict alone and pay four times as much</button>
+            <button type="button" class="run" data-move="redirect">Pay the same amount to another account</button>
+            <button type="button" class="run" data-move="rehash">Edit the verdict and compute its hash again</button>
+            <button type="button" class="run" data-move="own">Sign a verdict of your own, with your own key</button>
+            <button type="button" class="run" data-move="late">Present it ten minutes after it expired</button>
+            <button type="button" class="run" data-move="twice">Present it a second time</button>
+            <button type="button" class="run" data-move="hold">Present a hold as if it let the payment through</button>
+            <button type="button" class="run" data-move="honest">Present it as it is, for the payment it was given for</button>
+          </div>
+          <div class="paper">
+            <label for="lab-json">The verdict, as JSON. Edit anything.</label>
+            <textarea id="lab-json" spellcheck="false" rows="15" placeholder="Press any button on the left and the signed verdict appears here."></textarea>
+            <div class="lab-foot">
+              <button type="button" class="go" id="lab-verify">Verify what is in the box</button>
+              <button type="button" class="run" id="lab-reset">Ask for a fresh verdict</button>
+            </div>
+          </div>
+        </div>
+        <div class="log" id="lab-log" role="log" aria-live="polite"></div>
+        <p class="aside">Editing a file is the easy half. The other half is what a store, a wallet or an agent actually does under attack: <a href="/attacks">25 recorded attacks, with and without KYP</a></p>
+        <p class="aside">To go further, create an account with a passkey and let an agent pay from it: <a href="/owner">Try it with a passkey</a></p>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <img src="/logo.svg" width="28" height="28" alt="" />
+      <p>Started by NovaCorpAI SpA as KYP Labs. Part of the <a href="https://agentposhq.com/en">AgentPOS</a> family. Competing implementations are welcome.</p>
+      <nav aria-label="More pages">
+        <a href="/who">Who it is for</a>
+        <a href="/integrations">What it connects</a>
+        <a href="/agent">Agent run</a>
+        <a href="/attacks">Attack it</a>
+        <a href="/next">What it opens</a>
+        <a href="/owner">Try it with a passkey</a>
+      </nav>
+    </footer>
+
+    <script type="application/json" id="kyp-demo">{"labels":{"pass":"pass","flag":"needs review","fail":"fail"},"checks":{"policy.limits":"Within the owner's limits","policy.payee":"Payee is on the owner's list"},"live":"Signed just now by the hosted evaluator, with a key made for this request.","offline":"The evaluator did not answer, so this is an illustration and not a verdict. Press the button to ask again.","verified":"Your browser ran the verifier a store runs: {answer}, in {ms} ms.","allow":{"payee":"Demo store","amount":"1.00 USDC","sub":"signed","checks":[["policy.limits","pass"],["policy.payee","pass"]],"result":"Allowed. The payment settles like any x402 payment."},"hold":{"payee":"Demo store","amount":"3.00 USDC","sub":"owner decides","checks":[["policy.limits","flag"],["policy.payee","pass"]],"result":"Held. Nothing moves until the owner approves or rejects."},"block":{"payee":"An account the owner never listed","amount":"1.00 USDC","sub":"no payment","checks":[["policy.payee","fail"],["policy.limits","pass"]],"result":"Blocked. The payee is not on the owner's list, so no funds move."},"lab":{"firstUse":"A signed allow to work with","fetched":"signed by the hosted evaluator for 1 USDC to the demo store","local":"the hosted evaluator did not answer, so this one was signed in your browser with a key made here","refused":"refused,","accepted":"accepted","acceptedBad":"accepted, and it should not have been","notJson":"that text is not JSON","box":"The verdict in the box, for the payment the original was given for","holdUnreachable":"the hosted evaluator did not answer with a hold; try again"}}</script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

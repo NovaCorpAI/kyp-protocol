@@ -386,3 +386,25 @@ h2.sub { margin-top: 56px; }
   .battery .group th { padding: 11px 18px; }
   .battery td::before { content: attr(data-l); font-family: var(--body); color: var(--soft); }
 }
+
+/* The short home page: one sentence, two ways in, one small demo. */
+.hero-grid { align-items: center; }
+.hero .lede { font-size: 20px; margin-bottom: 26px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+a.go { display: inline-block; text-decoration: none; padding: 14px 22px; font-size: 16px; }
+.desk.mini .slip, .desk.mini .checks, .desk.mini .sig, .desk.mini .desk-foot { display: none; }
+.desk.mini .picker { margin-bottom: 4px; }
+.desk.mini .result { font-size: 15.5px; min-height: 4.8em; margin: 6px 0 2px; }
+.desk.mini .source { margin: 0; }
+.live .lede { max-width: 40em; margin-bottom: 26px; }
+.live .desk { max-width: 700px; }
+.stack .lede { max-width: 40em; margin-bottom: 26px; }
+.logos { list-style: none; margin: 0; padding: 22px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 14px; }
+.logos li { display: flex; align-items: center; gap: 8px; font: 600 16px/1 var(--display); }
+.logos img { display: block; height: 26px; width: auto; }
+.close .cmd { max-width: 520px; font-size: 15px; margin: 0 0 18px; }
+.close .facts.three { margin: 40px 0 0; }
+.close { padding-bottom: 32px; }
+footer { flex-wrap: wrap; }
+footer nav { width: 100%; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+footer nav a { color: var(--soft); }

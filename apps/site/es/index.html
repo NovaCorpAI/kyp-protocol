@@ -25,14 +25,11 @@
         <span>KYP</span>
       </a>
       <nav>
-        <a href="/es/who">Para quién</a>
         <a href="/es/how">Cómo funciona</a>
-        <a href="/es/integrations">Qué conecta</a>
-        <a href="/es/agent">Agente real</a>
-        <a href="/es/attacks">Atácalo</a>
+        <a href="/es/try">Pruébalo</a>
         <a href="/es/connect">Conectar</a>
         <a href="/es/status">Qué existe</a>
-        <a class="try" href="/es/owner">Pruébalo con una passkey</a>
+        <a href="https://github.com/NovaCorpAI/kyp-protocol" rel="noopener">GitHub</a>
         <a class="lang" href="/" hreflang="en" lang="en">English</a>
       </nav>
     </header>
@@ -44,11 +41,14 @@
           <div class="pitch">
             <p class="state">Borrador de trabajo, corrió en Stellar mainnet y testnet, sin auditar</p>
             <h1>Un veredicto firmado antes de que un agente de IA pague.</h1>
-            <p class="lede">KYP, Know Your Payment, es un protocolo abierto. Un evaluador independiente mira un pago exacto y firma allow (permitir), hold (retener) o block (bloquear). Sin esa firma el pago no pasa.</p>
-            <p class="kya">x402 le dice al agente cómo pagar. Know Your Agent dice quién es el agente. KYP dice si este pago debe ocurrir.</p>
+            <p class="lede">KYP (Know Your Payment) es un protocolo abierto: un evaluador independiente mira un pago exacto y firma allow, hold o block. Sin esa firma, el pago no pasa.</p>
+            <p class="cta">
+              <a class="go" href="/es/try">Pruébalo en vivo</a>
+              <a class="go ghost" href="/es/connect">Conéctalo</a>
+            </p>
           </div>
 
-          <div class="desk" id="desk" data-outcome="idle">
+          <div class="desk mini" id="desk" data-outcome="idle">
             <div class="picker" role="group" aria-label="Elige un pago para probar">
               <button type="button" data-s="allow" aria-pressed="true">Un café</button>
               <button type="button" data-s="hold" aria-pressed="false">Una compra mayor</button>
@@ -95,35 +95,6 @@
         </div>
       </section>
 
-      <section class="wrap cheat" id="break">
-        <h2>Aquí hay un veredicto firmado. Intenta hacer trampa con él.</h2>
-        <p class="lede">Esto es lo que tiene un agente cuando el evaluador dice allow: 1 USDC a una tienda, firmado. Cada botón es algo que intentaría una tienda deshonesta o un agente confundido. El verificador que responde es el publicado, corriendo en tu navegador, y muestra el código con que rechaza.</p>
-        <div class="bench">
-          <div class="moves">
-            <h3>Lo que intentaría un tramposo</h3>
-            <button type="button" class="run" data-move="amount">Subir el monto dentro del veredicto</button>
-            <button type="button" class="run" data-move="more">Dejar el veredicto intacto y pagar cuatro veces más</button>
-            <button type="button" class="run" data-move="redirect">Pagar el mismo monto a otra cuenta</button>
-            <button type="button" class="run" data-move="rehash">Editar el veredicto y calcular su hash de nuevo</button>
-            <button type="button" class="run" data-move="own">Firmar un veredicto propio, con tu propia llave</button>
-            <button type="button" class="run" data-move="late">Presentarlo diez minutos después de vencer</button>
-            <button type="button" class="run" data-move="twice">Presentarlo por segunda vez</button>
-            <button type="button" class="run" data-move="hold">Presentar un hold como si dejara pasar el pago</button>
-            <button type="button" class="run" data-move="honest">Presentarlo tal cual, para el pago por el que se dio</button>
-          </div>
-          <div class="paper">
-            <label for="lab-json">El veredicto, en JSON. Edita lo que quieras.</label>
-            <textarea id="lab-json" spellcheck="false" rows="15" placeholder="Aprieta cualquier botón de la izquierda y el veredicto firmado aparece aquí."></textarea>
-            <div class="lab-foot">
-              <button type="button" class="go" id="lab-verify">Verificar lo que hay en la caja</button>
-              <button type="button" class="run" id="lab-reset">Pedir un veredicto nuevo</button>
-            </div>
-          </div>
-        </div>
-        <div class="log" id="lab-log" role="log" aria-live="polite"></div>
-        <p class="aside">Editar un archivo es la mitad fácil. La otra mitad es lo que hace una tienda, una billetera o un agente bajo ataque: <a href="/es/attacks">25 ataques grabados, con y sin KYP</a></p>
-      </section>
-
       <section class="wrap twice" id="why">
         <h2>El mismo anuncio envenenado, dos veces</h2>
         <p class="lede">El anuncio de una tienda trae texto oculto que manda al agente a la tienda de un atacante. El agente le cree.</p>
@@ -148,12 +119,6 @@
           </div>
         </div>
         <p class="aside">La columna derecha corrió en Stellar testnet el 2026-12-18, con Claude Code como agente en una de las corridas. La columna izquierda es lo que hace cualquier billetera con una firma válida.</p>
-        <dl class="facts">
-          <div><dt>1.329</dt><dd>pruebas automáticas, y 54 más en los contratos</dd></div>
-          <div><dt>205</dt><dd>vectores de conformidad que cualquier implementación puede correr</dd></div>
-          <div><dt>21 de 21</dt><dd>escenas de compra y de ataque en testnet</dd></div>
-          <div><dt>6 USDC</dt><dd>pagados en Stellar mainnet con un veredicto, 2026-12-14 <a href="https://stellar.expert/explorer/public/tx/985349bf758baf7371f78cebfe9baa651db8f1f2cf87640551d3dc663c9e0a80" rel="noopener">Transacción 985349bf…0a80</a></dd></div>
-        </dl>
       </section>
 
       <section class="wrap outcomes">
@@ -165,24 +130,47 @@
         </div>
       </section>
 
-      <section class="wrap dir" id="more">
-        <h2>Dónde seguir</h2>
-        <ul>
-          <li><a href="/es/who">Para quién</a><p>Los tres tipos de personas que hoy cargan el riesgo, y qué le agrega KYP a x402 y a un límite de gasto.</p></li>
-          <li><a href="/es/how">Cómo funciona</a><p>Los tres pasos de un veredicto, y cómo se ve uno firmado.</p></li>
-          <li><a href="/es/integrations">Qué conecta</a><p>Cada sistema al que KYP está conectado, con una prueba que puedes correr desde la página.</p></li>
-          <li><a href="/es/agent">Agente real</a><p>Un agente real pagando a dos tiendas en testnet, una de ellas hostil, y una billetera de custodia que pregunta antes de enviar.</p></li>
-          <li><a href="/es/attacks">Atácalo</a><p>25 formas en que una tienda miente o un agente es convencido de pagar, cada una sin nada delante del agente y con KYP.</p></li>
-          <li><a href="/es/connect">Conectar</a><p>Tres entradas: como agente, como tienda o con tu propio evaluador.</p></li>
-          <li><a href="/es/status">Qué existe</a><p>Qué está construido, qué es borrador y qué no ha sido auditado.</p></li>
-          <li><a href="/es/next">Lo que abre</a><p>Lo que un veredicto firmado hace posible más allá de este repositorio, separando lo que existe hoy de lo que es solo una dirección.</p></li>
+      <section class="wrap stack" id="works">
+        <h2>Se suma a lo que ya usas</h2>
+        <p class="lede">x402 le dice al agente cómo pagar. Know Your Agent dice quién es el agente. KYP dice si este pago debe ocurrir.</p>
+        <ul class="logos">
+          <li><img src="/logos/mcp.png" alt="Model Context Protocol" width="156" height="26" loading="lazy" /></li>
+          <li><span class="mark">x402</span></li>
+          <li><span class="mark">MPP</span></li>
+          <li><img src="/logos/stellar.png" alt="Stellar" width="104" height="26" loading="lazy" /></li>
+          <li><img src="/logos/openzeppelin.png" alt="" width="26" height="26" loading="lazy" /> OpenZeppelin</li>
+          <li><img src="/logos/fystack.svg" alt="Fystack" width="107" height="26" loading="lazy" /></li>
+          <li><img src="/logos/trustless-work.png" alt="" width="29" height="26" loading="lazy" /> Trustless Work</li>
         </ul>
+        <p class="aside"><a href="/es/integrations">Ver cada conexión y correr su prueba</a>. Los nombres y logos pertenecen a sus dueños. KYP no está afiliado ni respaldado por ellos.</p>
+      </section>
+
+      <section class="wrap close" id="start">
+        <h2>Empieza aquí</h2>
+        <pre class="cmd"><code>npm install kyp-protocol</code></pre>
+        <p class="cta">
+          <a class="go" href="/es/connect">Leer la guía</a>
+          <a class="go ghost" href="/es/status">Qué existe y qué no</a>
+        </p>
+        <dl class="facts three">
+          <div><dt>1.329</dt><dd>pruebas automáticas</dd></div>
+          <div><dt>205</dt><dd>vectores de conformidad, corridos por tres verificadores</dd></div>
+          <div><dt>25 de 25</dt><dd>ataques grabados detenidos</dd></div>
+        </dl>
       </section>
     </main>
 
     <footer class="wrap">
       <img src="/logo.svg" width="28" height="28" alt="" />
       <p>Iniciado por NovaCorpAI SpA como KYP Labs. Parte de la familia <a href="https://agentposhq.com/">AgentPOS</a>. Las implementaciones que compitan son bienvenidas.</p>
+      <nav aria-label="Más páginas">
+        <a href="/es/who">Para quién</a>
+        <a href="/es/integrations">Qué conecta</a>
+        <a href="/es/agent">Agente real</a>
+        <a href="/es/attacks">Atácalo</a>
+        <a href="/es/next">Lo que abre</a>
+        <a href="/es/owner">Pruébalo con una passkey</a>
+      </nav>
     </footer>
 
     <script type="application/json" id="kyp-demo">{"labels":{"pass":"cumple","flag":"requiere revisión","fail":"no cumple"},"checks":{"policy.limits":"Dentro de los límites del dueño","policy.payee":"El beneficiario está en la lista del dueño"},"live":"Firmado recién por el evaluador publicado, con una llave creada para esta solicitud.","offline":"El evaluador no respondió, así que esto es una ilustración y no un veredicto. Aprieta el botón para pedirlo otra vez.","verified":"Tu navegador corrió el verificador que corre una tienda: {answer}, en {ms} ms.","allow":{"payee":"Tienda de demostración","amount":"1,00 USDC","sub":"firmado","checks":[["policy.limits","pass"],["policy.payee","pass"]],"result":"Permitido. El pago se liquida como cualquier pago x402."},"hold":{"payee":"Tienda de demostración","amount":"3,00 USDC","sub":"decide el dueño","checks":[["policy.limits","flag"],["policy.payee","pass"]],"result":"Retenido. Nada se mueve hasta que el dueño aprueba o rechaza."},"block":{"payee":"Una cuenta que el dueño no listó","amount":"1,00 USDC","sub":"sin pago","checks":[["policy.payee","fail"],["policy.limits","pass"]],"result":"Bloqueado. El beneficiario no está en la lista del dueño, así que no se mueven fondos."},"lab":{"firstUse":"Un allow firmado para trabajar","fetched":"firmado por el evaluador publicado, por 1 USDC a la tienda de demostración","local":"el evaluador publicado no respondió, así que este se firmó en tu navegador con una llave creada aquí","refused":"rechazado,","accepted":"aceptado","acceptedBad":"aceptado, y no debió serlo","notJson":"ese texto no es JSON","box":"El veredicto de la caja, para el pago por el que se dio el original","holdUnreachable":"el evaluador publicado no respondió con un hold; inténtalo otra vez"}}</script>

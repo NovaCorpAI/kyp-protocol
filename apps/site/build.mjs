@@ -1,5 +1,6 @@
 // Builds the site from the templates in src/ and src/strings.json, in English and Spanish:
-// the home page, one page per topic (who, how, integrations, agent, attacks, connect, status, next) and the owner page.
+// the home page, one page per topic (how, try, connect, status, who, integrations, agent, attacks, next) and the owner page.
+// The home page is short on purpose: one sentence, one small demo, and links. The detail lives on the topic pages.
 // Numbers that would go stale are not typed into the text: `[[name]]` in a string is filled from the repository
 // (vector files, package versions, the recorded attack battery) and from src/facts.json.
 // No dependencies: run `node build.mjs` and commit the output.
@@ -12,7 +13,8 @@ const strings = JSON.parse(readFileSync(new URL("src/strings.json", here), "utf8
 // Each page is a list of the sections of src/template.html, named by the class after "wrap"
 // (or "hero"). `nav` is the key of its label in strings.nav and of its summary in strings.dir.
 const PAGES = [
-  { file: "index", sections: ["hero", "cheat", "twice", "outcomes", "dir"] },
+  { file: "index", sections: ["hero", "twice", "outcomes", "stack", "close"] },
+  { file: "try", nav: "try", sections: ["live", "cheat"] },
   { file: "who", nav: "who", sections: ["who", "compare"] },
   { file: "how", nav: "how", sections: ["how", "principles"] },
   { file: "integrations", nav: "connected", sections: ["connected"] },
@@ -75,6 +77,8 @@ function render(template, tree, raw = {}) {
 
 // Split the one template into head, sections and tail.
 const template = read("template.html");
+// The verdict desk: whole on the "Try it" page, reduced to the picker, the track and the answer on the home page.
+const desk = read("desk.html");
 const [head, rest] = template.split(/(?<=<main id="main">\r?\n)/);
 const [body, tail] = rest.split(/(?= {4}<\/main>)/);
 const sections = new Map();
@@ -131,11 +135,12 @@ function page(def, tree) {
     if (!found) throw new Error(`No section "${name}" in the template`);
     return found;
   });
-  let main = blocks.join("\n");
+  const small = def.sections.includes("hero");
+  let main = blocks.join("\n").replace("{{desk}}", () => (small ? desk.replace('class="desk"', 'class="desk mini"') : desk));
   // A topic page opens with its own heading: the first h2 becomes the h1.
   if (def.nav) main = main.replace(/<h2>([\s\S]*?)<\/h2>/, '<h1 class="title">$1</h1>');
   let end = tail;
-  if (!def.sections.includes("hero")) end = end.replace(DEMO, "");
+  if (!def.sections.includes("hero") && !def.sections.includes("live")) end = end.replace(DEMO, "");
   if (!def.sections.includes("connected")) end = end.replace(BENCH, "");
 
   const raw = {

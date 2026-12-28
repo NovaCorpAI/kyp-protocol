@@ -22,13 +22,16 @@
       "agent": "Agent run",
       "start": "Connect",
       "attacks": "Attack it",
-      "next": "What it opens"
+      "next": "What it opens",
+      "try": "Try it"
     },
     "hero": {
       "state": "Working draft, run on Stellar mainnet and testnet, not audited",
       "h1": "A signed verdict before an AI agent pays.",
-      "lede": "KYP, Know Your Payment, is an open protocol. An independent evaluator looks at one exact payment and signs allow, hold or block. Without that signature the payment does not go through.",
-      "kya": "x402 tells an agent how to pay. Know Your Agent tells you who the agent is. KYP tells you whether this payment should happen."
+      "lede": "KYP (Know Your Payment) is an open protocol: an independent evaluator looks at one exact payment and signs allow, hold or block. Without that signature, the payment does not go through.",
+      "kya": "x402 tells an agent how to pay. Know Your Agent tells you who the agent is. KYP tells you whether this payment should happen.",
+      "cta1": "Try it live",
+      "cta2": "Connect it"
     },
     "demo": {
       "pick": "Pick a payment to try",
@@ -278,7 +281,8 @@
     "foot": {
       "a": "Started by NovaCorpAI SpA as KYP Labs. Part of the",
       "href": "https://agentposhq.com/en",
-      "b": " family. Competing implementations are welcome."
+      "b": " family. Competing implementations are welcome.",
+      "more": "More pages"
     },
     "owner": {
       "path": "/owner",
@@ -656,14 +660,7 @@
       },
       "note": "The right-hand column ran on Stellar testnet on 2026-12-18, with Claude Code as the agent in one of the runs. The left-hand column is what any wallet does with a valid signature.",
       "f1": "[[tests]]",
-      "f1l": "automated tests, and [[contractTests]] more on the contracts",
-      "f2": "[[vectors]]",
-      "f2l": "conformance vectors any implementation can run",
-      "f3": "21 of 21",
-      "f3l": "purchase and attack scenes on testnet",
-      "f4": "6 USDC",
-      "f4l": "paid on Stellar mainnet with a verdict, 2026-12-14",
-      "f4tx": "Transaction 985349bf…0a80"
+      "f2": "[[vectors]]"
     },
     "go": {
       "h2": "Connect on the side of the payment you own",
@@ -709,7 +706,6 @@
       }
     },
     "dir": {
-      "h2": "Where to look next",
       "who": "The three kinds of people who carry the risk today, and what KYP adds to x402 and to a spending limit.",
       "how": "The three steps of a verdict, and what a signed one looks like.",
       "connected": "Every system KYP is wired to, with a check you can run from the page.",
@@ -717,7 +713,8 @@
       "start": "Three ways in: as an agent, as a store, or running your own evaluator.",
       "status": "What is built, what is a draft and what has not been audited.",
       "attacks": "[[attacks]] ways a store lies or an agent is talked into paying, each one with nothing in front of the agent and with KYP.",
-      "next": "What a signed verdict makes possible beyond this repository, with what exists today kept apart from what is only a direction."
+      "next": "What a signed verdict makes possible beyond this repository, with what exists today kept apart from what is only a direction.",
+      "try": "Ask the hosted evaluator for a signed verdict, check it in your browser, then try to cheat with it."
     },
     "who": {
       "h2": "Who needs a check before the payment",
@@ -899,6 +896,25 @@
         "c": "Other evaluators are welcome. Competing evaluators are what make this a standard."
       },
       "note": "The same list, with the order we intend to work in, is in the README of the repository under “What comes next” and “How KYP sustains itself”."
+    },
+    "try": {
+      "h2": "Ask for a real verdict, then try to cheat with it",
+      "lede": "Pick a payment. The hosted evaluator signs a verdict for it and your browser checks that verdict with the verifier a store runs. Testnet policy, no money moves.",
+      "owner": "To go further, create an account with a passkey and let an agent pay from it:"
+    },
+    "works": {
+      "h2": "It adds to what you already use",
+      "link": "See every connection and run its check",
+      "marks": "Names and logos belong to their owners. KYP is not affiliated with or endorsed by them."
+    },
+    "close": {
+      "h2": "Start here",
+      "a": "Read the guide",
+      "b": "What exists and what does not",
+      "f1l": "automated tests",
+      "f2l": "conformance vectors, run by three verifiers",
+      "f3": "[[attacksOk]] of [[attacks]]",
+      "f3l": "recorded attacks stopped"
     }
   },
   "es": {
@@ -924,13 +940,16 @@
       "agent": "Agente real",
       "start": "Conectar",
       "attacks": "Atácalo",
-      "next": "Lo que abre"
+      "next": "Lo que abre",
+      "try": "Pruébalo"
     },
     "hero": {
       "state": "Borrador de trabajo, corrió en Stellar mainnet y testnet, sin auditar",
       "h1": "Un veredicto firmado antes de que un agente de IA pague.",
-      "lede": "KYP, Know Your Payment, es un protocolo abierto. Un evaluador independiente mira un pago exacto y firma allow (permitir), hold (retener) o block (bloquear). Sin esa firma el pago no pasa.",
-      "kya": "x402 le dice al agente cómo pagar. Know Your Agent dice quién es el agente. KYP dice si este pago debe ocurrir."
+      "lede": "KYP (Know Your Payment) es un protocolo abierto: un evaluador independiente mira un pago exacto y firma allow, hold o block. Sin esa firma, el pago no pasa.",
+      "kya": "x402 le dice al agente cómo pagar. Know Your Agent dice quién es el agente. KYP dice si este pago debe ocurrir.",
+      "cta1": "Pruébalo en vivo",
+      "cta2": "Conéctalo"
     },
     "demo": {
       "pick": "Elige un pago para probar",
@@ -1180,7 +1199,8 @@
     "foot": {
       "a": "Iniciado por NovaCorpAI SpA como KYP Labs. Parte de la familia",
       "href": "https://agentposhq.com/",
-      "b": ". Las implementaciones que compitan son bienvenidas."
+      "b": ". Las implementaciones que compitan son bienvenidas.",
+      "more": "Más páginas"
     },
     "owner": {
       "path": "/es/owner",
@@ -1558,14 +1578,7 @@
       },
       "note": "La columna derecha corrió en Stellar testnet el 2026-12-18, con Claude Code como agente en una de las corridas. La columna izquierda es lo que hace cualquier billetera con una firma válida.",
       "f1": "[[tests]]",
-      "f1l": "pruebas automáticas, y [[contractTests]] más en los contratos",
-      "f2": "[[vectors]]",
-      "f2l": "vectores de conformidad que cualquier implementación puede correr",
-      "f3": "21 de 21",
-      "f3l": "escenas de compra y de ataque en testnet",
-      "f4": "6 USDC",
-      "f4l": "pagados en Stellar mainnet con un veredicto, 2026-12-14",
-      "f4tx": "Transacción 985349bf…0a80"
+      "f2": "[[vectors]]"
     },
     "go": {
       "h2": "Conéctate por el lado del pago que te toca",
@@ -1611,7 +1624,6 @@
       }
     },
     "dir": {
-      "h2": "Dónde seguir",
       "who": "Los tres tipos de personas que hoy cargan el riesgo, y qué le agrega KYP a x402 y a un límite de gasto.",
       "how": "Los tres pasos de un veredicto, y cómo se ve uno firmado.",
       "connected": "Cada sistema al que KYP está conectado, con una prueba que puedes correr desde la página.",
@@ -1619,7 +1631,8 @@
       "start": "Tres entradas: como agente, como tienda o con tu propio evaluador.",
       "status": "Qué está construido, qué es borrador y qué no ha sido auditado.",
       "attacks": "[[attacks]] formas en que una tienda miente o un agente es convencido de pagar, cada una sin nada delante del agente y con KYP.",
-      "next": "Lo que un veredicto firmado hace posible más allá de este repositorio, separando lo que existe hoy de lo que es solo una dirección."
+      "next": "Lo que un veredicto firmado hace posible más allá de este repositorio, separando lo que existe hoy de lo que es solo una dirección.",
+      "try": "Pídele al evaluador publicado un veredicto firmado, compruébalo en tu navegador y después intenta hacer trampa con él."
     },
     "who": {
       "h2": "Quién necesita una revisión antes del pago",
@@ -1838,6 +1851,25 @@
         "c": "Otros evaluadores son bienvenidos. Que compitan es lo que vuelve esto un estándar."
       },
       "note": "La misma lista, con el orden en que pensamos trabajar, está en el README del repositorio, en “What comes next” y “How KYP sustains itself”."
+    },
+    "try": {
+      "h2": "Pide un veredicto real y después intenta hacer trampa con él",
+      "lede": "Elige un pago. El evaluador publicado firma un veredicto para ese pago y tu navegador lo comprueba con el verificador que corre una tienda. Política de testnet, no se mueve dinero.",
+      "owner": "Para ir más lejos, crea una cuenta con una passkey y deja que un agente pague desde ella:"
+    },
+    "works": {
+      "h2": "Se suma a lo que ya usas",
+      "link": "Ver cada conexión y correr su prueba",
+      "marks": "Los nombres y logos pertenecen a sus dueños. KYP no está afiliado ni respaldado por ellos."
+    },
+    "close": {
+      "h2": "Empieza aquí",
+      "a": "Leer la guía",
+      "b": "Qué existe y qué no",
+      "f1l": "pruebas automáticas",
+      "f2l": "vectores de conformidad, corridos por tres verificadores",
+      "f3": "[[attacksOk]] de [[attacks]]",
+      "f3l": "ataques grabados detenidos"
     }
   }
 }

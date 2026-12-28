@@ -25,14 +25,11 @@
         <span>KYP</span>
       </a>
       <nav>
-        <a href="{{href.who}}"{{cur.who}}>{{nav.who}}</a>
         <a href="{{href.how}}"{{cur.how}}>{{nav.how}}</a>
-        <a href="{{href.connected}}"{{cur.connected}}>{{nav.connected}}</a>
-        <a href="{{href.agent}}"{{cur.agent}}>{{nav.agent}}</a>
-        <a href="{{href.attacks}}"{{cur.attacks}}>{{nav.attacks}}</a>
+        <a href="{{href.try}}"{{cur.try}}>{{nav.try}}</a>
         <a href="{{href.start}}"{{cur.start}}>{{nav.start}}</a>
         <a href="{{href.status}}"{{cur.status}}>{{nav.status}}</a>
-        <a class="try" href="{{ownerHref}}">{{nav.owner}}</a>
+        <a href="https://github.com/NovaCorpAI/kyp-protocol" rel="noopener">GitHub</a>
         <a class="lang" href="{{page.other}}" hreflang="{{other.lang}}" lang="{{other.lang}}">{{other.label}}</a>
       </nav>
     </header>
@@ -45,55 +42,19 @@
             <p class="state">{{hero.state}}</p>
             <h1>{{hero.h1}}</h1>
             <p class="lede">{{hero.lede}}</p>
-            <p class="kya">{{hero.kya}}</p>
+            <p class="cta">
+              <a class="go" href="{{href.try}}">{{hero.cta1}}</a>
+              <a class="go ghost" href="{{href.start}}">{{hero.cta2}}</a>
+            </p>
           </div>
 
-          <div class="desk" id="desk" data-outcome="idle">
-            <div class="picker" role="group" aria-label="{{demo.pick}}">
-              <button type="button" data-s="allow" aria-pressed="true">{{demo.s.allow.tab}}</button>
-              <button type="button" data-s="hold" aria-pressed="false">{{demo.s.hold.tab}}</button>
-              <button type="button" data-s="block" aria-pressed="false">{{demo.s.block.tab}}</button>
-            </div>
-
-            <div class="slip">
-              <dl>
-                <div><dt>{{demo.payer}}</dt><dd>{{demo.payerValue}}</dd></div>
-                <div><dt>{{demo.payee}}</dt><dd id="f-payee"></dd></div>
-                <div><dt>{{demo.amount}}</dt><dd id="f-amount"></dd></div>
-                <div><dt>{{demo.key}}</dt><dd id="f-key"></dd></div>
-                <div><dt>{{demo.policy}}</dt><dd>{{demo.policyValue}}</dd></div>
-              </dl>
-              <div class="stamp" id="stamp" aria-hidden="true"><span id="stamp-word"></span><small id="stamp-sub"></small></div>
-            </div>
-
-            <svg class="track" viewBox="0 0 420 150" aria-hidden="true">
-              <path class="rail" d="M14 75H150"/>
-              <path class="rail" id="p-allow" d="M14 75H150C200 75 210 24 260 24H360"/>
-              <path class="rail" id="p-hold" d="M14 75H360"/>
-              <path class="rail" id="p-block" d="M14 75H150C200 75 210 126 260 126H360"/>
-              <rect class="gate" x="136" y="47" width="28" height="56" rx="8"/>
-              <circle class="end allow" cx="372" cy="24" r="9"/>
-              <circle class="end hold" cx="372" cy="75" r="9"/>
-              <circle class="end block" cx="372" cy="126" r="9"/>
-              <text x="14" y="58">{{demo.agent}}</text>
-              <text x="150" y="38" text-anchor="middle">{{demo.evaluator}}</text>
-              <text class="lab" x="356" y="12" text-anchor="end">allow</text>
-              <text class="lab" x="356" y="63" text-anchor="end">hold</text>
-              <text class="lab" x="356" y="145" text-anchor="end">block</text>
-              <circle id="coin" cx="14" cy="75" r="7"/>
-            </svg>
-
-            <ul class="checks" id="checks"></ul>
-            <p class="result" id="result" aria-live="polite"></p>
-            <p class="sig"><span>{{demo.hash}}</span> <code id="hash">…</code></p>
-            <p class="source" id="source" aria-live="polite"></p>
-            <div class="desk-foot">
-              <button type="button" class="go" id="go">{{demo.go}}</button>
-              <span>{{demo.note}} <a href="#break">{{demo.cheat}}</a></span>
-            </div>
-          </div>
-        </div>
+{{desk}}        </div>
       </section>
+
+      <section class="wrap live" id="live">
+        <h2>{{try.h2}}</h2>
+        <p class="lede">{{try.lede}}</p>
+{{desk}}      </section>
 
       <section class="wrap cheat" id="break">
         <h2>{{lab.h2}}</h2>
@@ -122,6 +83,7 @@
         </div>
         <div class="log" id="lab-log" role="log" aria-live="polite"></div>
         <p class="aside">{{lab.note}} <a href="{{href.attacks}}">{{lab.more}}</a></p>
+        <p class="aside">{{try.owner}} <a href="{{ownerHref}}">{{nav.owner}}</a></p>
       </section>
 
       <section class="wrap twice" id="why">
@@ -148,12 +110,6 @@
           </div>
         </div>
         <p class="aside">{{tw.note}}</p>
-        <dl class="facts">
-          <div><dt>{{tw.f1}}</dt><dd>{{tw.f1l}}</dd></div>
-          <div><dt>{{tw.f2}}</dt><dd>{{tw.f2l}}</dd></div>
-          <div><dt>{{tw.f3}}</dt><dd>{{tw.f3l}}</dd></div>
-          <div><dt>{{tw.f4}}</dt><dd>{{tw.f4l}} <a href="https://stellar.expert/explorer/public/tx/985349bf758baf7371f78cebfe9baa651db8f1f2cf87640551d3dc663c9e0a80" rel="noopener">{{tw.f4tx}}</a></dd></div>
-        </dl>
       </section>
 
       <section class="wrap outcomes">
@@ -165,18 +121,33 @@
         </div>
       </section>
 
-      <section class="wrap dir" id="more">
-        <h2>{{dir.h2}}</h2>
-        <ul>
-          <li><a href="{{href.who}}">{{nav.who}}</a><p>{{dir.who}}</p></li>
-          <li><a href="{{href.how}}">{{nav.how}}</a><p>{{dir.how}}</p></li>
-          <li><a href="{{href.connected}}">{{nav.connected}}</a><p>{{dir.connected}}</p></li>
-          <li><a href="{{href.agent}}">{{nav.agent}}</a><p>{{dir.agent}}</p></li>
-          <li><a href="{{href.attacks}}">{{nav.attacks}}</a><p>{{dir.attacks}}</p></li>
-          <li><a href="{{href.start}}">{{nav.start}}</a><p>{{dir.start}}</p></li>
-          <li><a href="{{href.status}}">{{nav.status}}</a><p>{{dir.status}}</p></li>
-          <li><a href="{{href.next}}">{{nav.next}}</a><p>{{dir.next}}</p></li>
+      <section class="wrap stack" id="works">
+        <h2>{{works.h2}}</h2>
+        <p class="lede">{{hero.kya}}</p>
+        <ul class="logos">
+          <li><img src="/logos/mcp.png" alt="Model Context Protocol" width="156" height="26" loading="lazy" /></li>
+          <li><span class="mark">x402</span></li>
+          <li><span class="mark">MPP</span></li>
+          <li><img src="/logos/stellar.png" alt="Stellar" width="104" height="26" loading="lazy" /></li>
+          <li><img src="/logos/openzeppelin.png" alt="" width="26" height="26" loading="lazy" /> OpenZeppelin</li>
+          <li><img src="/logos/fystack.svg" alt="Fystack" width="107" height="26" loading="lazy" /></li>
+          <li><img src="/logos/trustless-work.png" alt="" width="29" height="26" loading="lazy" /> Trustless Work</li>
         </ul>
+        <p class="aside"><a href="{{href.connected}}">{{works.link}}</a>. {{works.marks}}</p>
+      </section>
+
+      <section class="wrap close" id="start">
+        <h2>{{close.h2}}</h2>
+        <pre class="cmd"><code>npm install kyp-protocol</code></pre>
+        <p class="cta">
+          <a class="go" href="{{href.start}}">{{close.a}}</a>
+          <a class="go ghost" href="{{href.status}}">{{close.b}}</a>
+        </p>
+        <dl class="facts three">
+          <div><dt>{{tw.f1}}</dt><dd>{{close.f1l}}</dd></div>
+          <div><dt>{{tw.f2}}</dt><dd>{{close.f2l}}</dd></div>
+          <div><dt>{{close.f3}}</dt><dd>{{close.f3l}}</dd></div>
+        </dl>
       </section>
 
       <section class="wrap who" id="who">
@@ -508,7 +479,7 @@ pnpm check:evaluator</pre>
         <pre class="cmd"><code>git clone https://github.com/NovaCorpAI/kyp-protocol && cd kyp-protocol
 pnpm install
 pnpm attacks</code></pre>
-        <p class="aside">{{atk.try}} <a href="{{home}}#break">{{atk.tryLink}}</a></p>
+        <p class="aside">{{atk.try}} <a href="{{href.try}}#break">{{atk.tryLink}}</a></p>
       </section>
 
       <section class="wrap next" id="next">
@@ -541,6 +512,14 @@ pnpm attacks</code></pre>
     <footer class="wrap">
       <img src="/logo.svg" width="28" height="28" alt="" />
       <p>{{foot.a}} <a href="{{foot.href}}">AgentPOS</a>{{foot.b}}</p>
+      <nav aria-label="{{foot.more}}">
+        <a href="{{href.who}}">{{nav.who}}</a>
+        <a href="{{href.connected}}">{{nav.connected}}</a>
+        <a href="{{href.agent}}">{{nav.agent}}</a>
+        <a href="{{href.attacks}}">{{nav.attacks}}</a>
+        <a href="{{href.next}}">{{nav.next}}</a>
+        <a href="{{ownerHref}}">{{nav.owner}}</a>
+      </nav>
     </footer>
 
     <script type="application/json" id="kyp-demo">{{demoJson}}</script>
