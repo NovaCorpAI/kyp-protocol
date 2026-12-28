@@ -23,7 +23,8 @@
       "start": "Connect",
       "attacks": "Attack it",
       "next": "What it opens",
-      "try": "Try it"
+      "try": "Try it",
+      "home": "Home"
     },
     "hero": {
       "state": "Working draft, run on Stellar mainnet and testnet, not audited",
@@ -945,7 +946,8 @@
       "start": "Conectar",
       "attacks": "Atácalo",
       "next": "Lo que abre",
-      "try": "Pruébalo"
+      "try": "Pruébalo",
+      "home": "Inicio"
     },
     "hero": {
       "state": "Borrador de trabajo, corrió en Stellar mainnet y testnet, sin auditar",

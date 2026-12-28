@@ -154,6 +154,7 @@ function page(def, tree) {
     statusRows: def.sections.includes("status") ? statusRows(tree) : "",
     nextRows: def.sections.includes("next") ? nextRows(tree) : "",
   };
+  raw["cur.home"] = def.file === "index" ? ' aria-current="page"' : "";
   for (const other of PAGES.filter((p) => p.nav)) {
     raw[`href.${other.nav}`] = url(lang, other.file);
     raw[`cur.${other.nav}`] = other === def ? ' aria-current="page"' : "";
