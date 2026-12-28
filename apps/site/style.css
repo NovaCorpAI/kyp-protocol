@@ -408,3 +408,8 @@ a.go { display: inline-block; text-decoration: none; padding: 14px 22px; font-si
 footer { flex-wrap: wrap; }
 footer nav { width: 100%; display: flex; flex-wrap: wrap; gap: 6px 22px; }
 footer nav a { color: var(--soft); }
+
+/* The footer is a .wrap, whose margin and padding shorthand cancelled the footer's own spacing. */
+footer.wrap { margin-top: 72px; padding-top: 28px; padding-bottom: 72px; row-gap: 18px; }
+.close .lede { max-width: 40em; margin-bottom: 22px; }
+.close .chain { margin: 28px 0 0; font-size: 15px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 18px; }

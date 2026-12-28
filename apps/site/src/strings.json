@@ -914,7 +914,11 @@
       "f1l": "automated tests",
       "f2l": "conformance vectors, run by three verifiers",
       "f3": "[[attacksOk]] of [[attacks]]",
-      "f3l": "recorded attacks stopped"
+      "f3l": "recorded attacks stopped",
+      "lede": "For people who build agents or wallets, people who sign or settle payments, and people who write the spending rules.",
+      "chain": "On Stellar mainnet:",
+      "c1": "the policy contract, unaudited",
+      "c2": "a 6 USDC payment made with a verdict, 2026-12-14"
     }
   },
   "es": {
@@ -1869,7 +1873,11 @@
       "f1l": "pruebas automáticas",
       "f2l": "vectores de conformidad, corridos por tres verificadores",
       "f3": "[[attacksOk]] de [[attacks]]",
-      "f3l": "ataques grabados detenidos"
+      "f3l": "ataques grabados detenidos",
+      "lede": "Para quien construye agentes o billeteras, para quien firma o liquida pagos y para quien escribe las reglas de gasto.",
+      "chain": "En Stellar mainnet:",
+      "c1": "el contrato de política, sin auditar",
+      "c2": "un pago de 6 USDC hecho con un veredicto, 2026-12-14"
     }
   }
 }
