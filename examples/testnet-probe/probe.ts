@@ -118,8 +118,8 @@ const POLICY_WASM = fileURLToPath(
 );
 /**
  * The build of kyp-daily-limit installed on testnet: a ceiling per rolling day
- * that the smart account enforces next to kyp-policy. It is not on mainnet,
- * and nothing here installs it there.
+ * that the smart account enforces next to kyp-policy. On mainnet setup installs
+ * it only when asked to (KYP_DAILY_LIMIT=yes), and only this same build.
  */
 const DAILY_LIMIT_WASM_HASH = "ecbf676af3e27193a7d41a9c1943d80f43a8497b245cc398cbbd08160f34975e";
 const DAILY_LIMIT_WASM = fileURLToPath(
@@ -128,7 +128,11 @@ const DAILY_LIMIT_WASM = fileURLToPath(
 /** The window of the ceiling: 17,280 ledgers, about one day. */
 const DAY_IN_LEDGERS = 17_280;
 /** What each rule may move in one window, in whole units of its asset, until the owner changes it. */
-const DAILY_CEILING: Record<"xlm" | "usdc", bigint> = { xlm: 500n, usdc: 20n };
+const DAILY_CEILING: Record<"xlm" | "usdc", bigint> = { xlm: 500n, usdc: BigInt(process.env.KYP_DAILY_CEILING_USDC ?? (MAINNET ? "1" : "20")) };
+/** Mainnet installs the ceiling only on request: uploading its code costs about 15 XLM of real funds. */
+const DAILY_LIMIT_ON = !MAINNET || process.env.KYP_DAILY_LIMIT === "yes";
+/** XLM the operator needs on mainnet to upload kyp-daily-limit, deploy it and add it to the rule. */
+const MAINNET_DAILY_MIN_XLM = 19;
 // KYP_STATE_FILE runs a second, independent deployment on testnet (a rehearsal) next to the main one.
 const STATE_PATH = fileURLToPath(
   new URL(!MAINNET && process.env.KYP_STATE_FILE ? process.env.KYP_STATE_FILE : NET.stateFile, import.meta.url),
@@ -153,7 +157,7 @@ interface State {
   account?: string;
   /** Payment rule id per asset. */
   rules?: Partial<Record<AssetKey, number>>;
-  /** Testnet: the kyp-daily-limit contract, and the rules that carry it. */
+  /** The kyp-daily-limit contract, and the rules that carry it. */
   dailyLimit?: string;
   ceilings?: Partial<Record<AssetKey, boolean>>;
   usdcFunded?: boolean;
@@ -535,9 +539,20 @@ async function setup(): Promise<void> {
   log("payment rules", state.rules);
 
   // A second policy on each rule: a ceiling per rolling day, enforced by the network.
-  if (!MAINNET) {
+  if (DAILY_LIMIT_ON) {
     if (!state.dailyLimit) {
       let wasmHash = Buffer.from(DAILY_LIMIT_WASM_HASH, "hex");
+      if (MAINNET) {
+        // Mainnet gets the build that ran on testnet, byte for byte, or nothing.
+        if (!existsSync(DAILY_LIMIT_WASM) || Buffer.from(hash(readFileSync(DAILY_LIMIT_WASM))).toString("hex") !== DAILY_LIMIT_WASM_HASH) {
+          throw new Error(`mainnet needs the local build of kyp-daily-limit with hash ${DAILY_LIMIT_WASM_HASH}: run \`stellar contract build\` and compare`);
+        }
+        const xlm = (await balances(operator.publicKey()))?.xlm ?? 0;
+        if (xlm < MAINNET_DAILY_MIN_XLM) {
+          log(`WAITING: the operator needs ${MAINNET_DAILY_MIN_XLM} XLM to install the daily ceiling and has ${xlm}: send the difference from your own wallet, then run setup again`);
+          return;
+        }
+      }
       if (existsSync(DAILY_LIMIT_WASM)) {
         const wasm = readFileSync(DAILY_LIMIT_WASM);
         await submit(Operation.uploadContractWasm({ wasm }), operator);
@@ -618,7 +633,6 @@ const whole = (stroops: bigint): string => {
  * cannot make, because its rule only reaches the token.
  */
 async function ceiling(key: AssetKey, left?: bigint): Promise<void> {
-  if (MAINNET) throw new Error("the daily ceiling is on testnet only");
   if (left !== undefined) {
     const operator = Keypair.fromSecret(state.operator!);
     const before = await ceilingWindow(key);
@@ -873,6 +887,30 @@ async function sweep(): Promise<void> {
   log("SWEPT to the payee", payee);
 }
 
+/**
+ * Moves whole USDC from the operator to the smart account: how the owner puts
+ * money back under the rule after a sweep. Nothing leaves the owner's hands.
+ */
+async function topUp(units: bigint): Promise<void> {
+  if (!state.account) throw new Error("run setup first");
+  if (units <= 0n) throw new Error("--amount must be a whole number above zero");
+  const operator = Keypair.fromSecret(state.operator!);
+  const have = await usdcBalance(operator.publicKey());
+  if (have < units * STROOPS) {
+    log(`WAITING: the operator holds ${whole(have)} USDC and ${units} were asked for: send the difference from your own wallet to`, operator.publicKey());
+    return;
+  }
+  await submit(
+    Operation.invokeContractFunction({
+      contract: USDC_SAC,
+      function: "transfer",
+      args: [addr(operator.publicKey()), addr(state.account), nativeToScVal(units * STROOPS, { type: "i128" })],
+    }),
+    operator,
+  );
+  log(`smart account topped up with ${units} USDC`, explorer(lastHash));
+}
+
 /** USDC balance of any address (account or contract), in units of 0.0000001. */
 async function usdcBalance(address: string): Promise<bigint> {
   const sim = await simulate(
@@ -1015,8 +1053,9 @@ if (PASSKEY_OWNER) log("paying from the passkey account", state.account);
 if (command === "setup") await setup();
 else if (command === "pay") await pay(flags, units, assetKey);
 else if (command === "sweep") await sweep();
+else if (command === "topup") await topUp(units);
 else if (command === "ceiling") await ceiling(assetKey, rest.includes("--left") ? BigInt(rest[rest.indexOf("--left") + 1] ?? "0") : undefined);
 else if (command === "hold") await hold(flags, units);
 else if (command === "release") await release();
 else if (command === "refund") await refund();
-else console.log("usage: node probe.ts setup | sweep | ceiling [--asset xlm|usdc] [--left N] | hold [--amount N] [--own] | release | refund | pay [--asset xlm|usdc] [--amount N] [--no-evaluator] [--local] [--force] [--replay] [--own [--strip-verdict|--foreign-verdict|--untrusted]]");
+else console.log("usage: node probe.ts setup | sweep | topup --amount N | ceiling [--asset xlm|usdc] [--left N] | hold [--amount N] [--own] | release | refund | pay [--asset xlm|usdc] [--amount N] [--no-evaluator] [--local] [--force] [--replay] [--own [--strip-verdict|--foreign-verdict|--untrusted]]");

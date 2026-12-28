@@ -44,7 +44,7 @@
           <tr><td>Verificadores en TypeScript, Python y Rust</td><td><span class="dot on"></span>Comparados de a dos con 200.000 casos al azar sin ninguna diferencia, y con 5.000 más en cada subida. El de Rust lo escribió, solo desde la especificación, un agente de IA de este mismo equipo: no es una revisión externa</td></tr>
           <tr><td>Pruebas automáticas</td><td><span class="dot on"></span>1.329, y 54 más en los contratos. En el paquete del protocolo, 99,7% de las líneas cubiertas y 94,6% de los mutantes eliminados</td></tr>
           <tr><td>Contrato Soroban de política para cuentas inteligentes de OpenZeppelin, con tope en USD valorado por Reflector</td><td><span class="dot on"></span>Desplegado en testnet y en mainnet</td></tr>
-          <tr><td>Contrato de tope diario</td><td><span class="dot on"></span>Corre en testnet desde el 2026-12-25. No está en mainnet</td></tr>
+          <tr><td>Contrato de tope diario</td><td><span class="dot on"></span>En testnet desde el 2026-12-25; en una regla de mainnet desde el 2026-12-28</td></tr>
           <tr><td>Facilitador x402 que exige el veredicto</td><td><span class="dot on"></span>Liquida en testnet, y liquidó 1 USDC en mainnet</td></tr>
           <tr><td>Pagos retenidos en un escrow de Trustless Work</td><td><span class="dot on"></span>Aprobar y rechazar corren en testnet</td></tr>
           <tr><td>Evaluador MCP que cofirma el pago que permitió y deja al dueño aprobar o rechazar uno retenido, desde una página local, la línea de comandos o el teclado</td><td><span class="dot on"></span>Compró y fue frenado en testnet con un agente real conectado, el 2026-12-18</td></tr>
@@ -58,10 +58,11 @@
           <tr><td>Un agente compra en tiendas AgentPOS sin modificar, y en los catálogos de dos tiendas de Impulsa, bajo la política del dueño</td><td><span class="dot on"></span>Permitir, retener y bloquear corren en testnet; 18 de 18 comprobaciones con el comprador publicado de AgentPOS. AgentPOS e Impulsa son de este mismo equipo</td></tr>
           <tr><td>KYP en un segundo riel: MPP (Machine Payments Protocol), cobro en Stellar</td><td><span class="dot on"></span>Dos pagos liquidados en testnet, 2026-12-22. No ha corrido en mainnet, y la comprobación está en el vendedor, no en la cadena</td></tr>
           <tr><td>Paquetes</td><td><span class="dot on"></span>En npm: kyp-protocol 0.0.3, kyp-agent 0.0.2, kyp-evaluator 0.0.6, kyp-mpp 0.0.2. En PyPI: kyp-verify 0.0.4. Todos v0, sin revisión externa</td></tr>
-          <tr><td>Mainnet</td><td><span class="dot on"></span>Tres corridas con fondos del propio dueño: 6 USDC el 2026-12-14, 5 USDC desde una cuenta creada con passkey el 2026-12-20, y una compra de 1 USDC en la tienda pública de demostración de AgentPOS el 2026-12-26</td></tr>
+          <tr><td>Mainnet</td><td><span class="dot on"></span>Cuatro corridas con fondos del propio dueño: 6 USDC el 2026-12-14, 5 USDC desde una cuenta creada con passkey el 2026-12-20, una compra de 1 USDC en la tienda pública de demostración de AgentPOS el 2026-12-26, y el 2026-12-28 un techo de 1 USDC por día: un pago liquidado y el siguiente rechazado por la red</td></tr>
           <tr><td>Revisión de seguridad del contrato</td><td><span class="dot draft"></span>Hecha por el autor, escrita con sus límites conocidos. Sin auditoría de terceros</td></tr>
         </table>
         <p class="warn"><strong>Nada de esto está auditado.</strong> La especificación está en v0 y va a cambiar. No lo uses con fondos que no puedas perder.</p>
+        <p class="aside">Cada afirmación, junto al comando o al enlace que la confirma: <a href="https://github.com/NovaCorpAI/kyp-protocol/blob/main/docs/VERIFY.es.md" target="_blank" rel="noopener">la guía de verificación</a></p>
         <p class="aside">Hacia dónde va esto: <a href="/es/next">Lo que abre</a></p>
       </section>
     </main>

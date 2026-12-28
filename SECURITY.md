@@ -93,8 +93,8 @@ Each one is pinned by a test so that a change in behaviour is noticed.
 1. **The cap is per payment, not per period** (`the_cap_does_not_add_up_across_payments`). With a
    stolen evaluator key and a compromised agent, an account can be drained one capped payment at a
    time until the owner removes the rule. Keep the agent's account funded for what it may lose.
-   On testnet a rule can carry a second policy, `contracts/kyp-daily-limit`, that bounds what it
-   moves in a rolling day; on mainnet this limit stands as written.
+   A rule can carry a second policy, `contracts/kyp-daily-limit`, that bounds what it moves in
+   a rolling day; a rule without it has this limit as written.
 2. **The second signature can come from any other signer of the rule**
    (`evaluator_and_any_other_signer_of_the_rule_are_enough`). Keep the payment rule at two
    signers: the agent and the evaluator.
@@ -110,15 +110,15 @@ Each one is pinned by a test so that a change in behaviour is noticed.
 
 ## The daily limit contract
 
-`contracts/kyp-daily-limit` (testnet only, since 2026-12-25) is OpenZeppelin's spending limit
+`contracts/kyp-daily-limit` (testnet since 2026-12-25, one mainnet rule since 2026-12-28) is OpenZeppelin's spending limit
 policy from `stellar-accounts` 0.8.0. Installing, uninstalling, changing the limit and reading
 are that library's functions, called unchanged. `enforce` is rewritten here for one reason: the
 library's publishes an event, and x402 facilitators refuse a payment whose simulation shows any
 event other than the token transfer. The rewrite keeps the same data, the same order of checks
 and the same error codes, and a test pins that it emits nothing.
 
-What it was given: 26 unit tests, and three runs on testnet in which a transfer carrying the
-agent's and the evaluator's signatures was refused with `#3221`. No analyzer was run on it and
+What it was given: 26 unit tests, three runs on testnet and one on mainnet in which a transfer
+carrying the agent's and the evaluator's signatures was refused with `#3221`. No analyzer was run on it and
 nobody outside reviewed it.
 
 Its limits:

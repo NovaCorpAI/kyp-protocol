@@ -44,7 +44,7 @@
           <tr><td>Verifiers in TypeScript, Python and Rust</td><td><span class="dot on"></span>Compared two by two on 200,000 random cases with no disagreement, and on 5,000 more in every push. The Rust one was written from the specification alone by an AI agent of this same team: it is not an outside review</td></tr>
           <tr><td>Automated tests</td><td><span class="dot on"></span>1,329, and 54 more on the contracts. On the protocol package, 99.7% of lines are covered and 94.6% of mutants are killed</td></tr>
           <tr><td>Soroban policy contract for OpenZeppelin smart accounts, with a USD cap valued by Reflector</td><td><span class="dot on"></span>Deployed on testnet and on mainnet</td></tr>
-          <tr><td>Daily ceiling contract</td><td><span class="dot on"></span>Runs on testnet since 2026-12-25. Not on mainnet</td></tr>
+          <tr><td>Daily ceiling contract</td><td><span class="dot on"></span>On testnet since 2026-12-25; on one mainnet rule since 2026-12-28</td></tr>
           <tr><td>x402 facilitator that requires the verdict</td><td><span class="dot on"></span>Settles on testnet, and settled 1 USDC on mainnet</td></tr>
           <tr><td>Held payments in a Trustless Work escrow</td><td><span class="dot on"></span>Approve and reject run on testnet</td></tr>
           <tr><td>MCP evaluator that co-signs the payment it allowed and lets the owner approve or reject a held one, from a local page, the command line or the keyboard</td><td><span class="dot on"></span>Bought and was stopped on testnet with a real agent connected, 2026-12-18</td></tr>
@@ -58,10 +58,11 @@
           <tr><td>An agent buys from unmodified AgentPOS stores, and from the catalogs of two Impulsa stores, under the owner's policy</td><td><span class="dot on"></span>Allow, hold and block run on testnet; 18 of 18 checks with the published AgentPOS buyer. AgentPOS and Impulsa are by this same team</td></tr>
           <tr><td>KYP on a second rail: MPP (Machine Payments Protocol), charge on Stellar</td><td><span class="dot on"></span>Two payments settled on testnet, 2026-12-22. Not run on mainnet, and the check is at the seller, not on chain</td></tr>
           <tr><td>Packages</td><td><span class="dot on"></span>On npm: kyp-protocol 0.0.3, kyp-agent 0.0.2, kyp-evaluator 0.0.6, kyp-mpp 0.0.2. On PyPI: kyp-verify 0.0.4. All v0, with no outside review</td></tr>
-          <tr><td>Mainnet</td><td><span class="dot on"></span>Three runs with the owner's own funds: 6 USDC on 2026-12-14, 5 USDC from an account created with a passkey on 2026-12-20, and a 1 USDC purchase at the public AgentPOS demo store on 2026-12-26</td></tr>
+          <tr><td>Mainnet</td><td><span class="dot on"></span>Four runs with the owner's own funds: 6 USDC on 2026-12-14, 5 USDC from an account created with a passkey on 2026-12-20, a 1 USDC purchase at the public AgentPOS demo store on 2026-12-26, and on 2026-12-28 a ceiling of 1 USDC per day: one payment settled and the next refused by the network</td></tr>
           <tr><td>Security review of the contract</td><td><span class="dot draft"></span>By the author, written down with its known limits. No third-party audit</td></tr>
         </table>
         <p class="warn"><strong>Nothing here is audited.</strong> The specification is at v0 and will change. Do not use it with funds you cannot afford to lose.</p>
+        <p class="aside">Every claim, next to the command or the link that confirms it: <a href="https://github.com/NovaCorpAI/kyp-protocol/blob/main/docs/VERIFY.md" target="_blank" rel="noopener">the verification guide</a></p>
         <p class="aside">Where this goes from here: <a href="/next">What it opens</a></p>
       </section>
     </main>

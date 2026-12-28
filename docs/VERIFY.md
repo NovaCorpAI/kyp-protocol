@@ -8,7 +8,7 @@ section 3 ended as written below.
 
 ## 1. On Stellar mainnet, with a browser
 
-Real funds of the owner, 5 or 6 USDC at a time. **The policy contract is not audited.**
+Real funds of the owner, 2 to 6 USDC at a time. **Neither contract is audited.**
 
 | Claim | Open |
 | ----- | ---- |
@@ -24,9 +24,14 @@ Real funds of the owner, 5 or 6 USDC at a time. **The policy contract is not aud
 | The passkey revoked the rule | [`b208d5ee…d2c7`](https://stellar.expert/explorer/public/tx/b208d5ee4936246e09ed6618695aad449d28b50b45aa56d7e7e339b1507dd2c7) |
 | The passkey took the remaining 4 USDC back | [`430a1b34…cc6b`](https://stellar.expert/explorer/public/tx/430a1b34fe1816a9bb365a1930ee8a2b02f4c5e4100996c1531a0c6d3fb6cc6b) |
 | A purchase of 1 USDC at the public AgentPOS demo store, guarded by `kypX402Fetch` (2026-12-26; AgentPOS is by the same team) | [`ae9d8a79…a303`](https://stellar.expert/explorer/public/tx/ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303) |
+| The daily ceiling contract is deployed (2026-12-28) | [`CDCFQM…FKLF`](https://stellar.expert/explorer/public/contract/CDCFQMCKVOZ4UEUJTM7EPUJZWS2HUVNXAZZZBRCPLTGJVKYDLSAPFKLF), deployed in [`c8309190…ca8a`](https://stellar.expert/explorer/public/tx/c830919025d533db8dc28b53e6452c81d1fd078c8a9d46df12a0fc4a5a00ca8a) |
+| Its code is the build this repository deploys on testnet | on that page, the WASM hash is `ecbf676af3e27193a7d41a9c1943d80f43a8497b245cc398cbbd08160f34975e`, the constant `DAILY_LIMIT_WASM_HASH` in `examples/testnet-probe/probe.ts`; uploaded in [`db6f2d98…dcb8`](https://stellar.expert/explorer/public/tx/db6f2d98179bde0464d46f34a4a72b5ed01784c05620595aa0ef65b545f1dcb8) |
+| The owner added it to the USDC rule with a ceiling of 1 USDC per rolling day | [`4021b0d6…2a3d`](https://stellar.expert/explorer/public/tx/4021b0d691dfc58c61f4ba4b9c33136889b2c8cf655747eff7054584d4462a3d) |
+| 1 USDC paid under that ceiling | [`c5839fea…97ed`](https://stellar.expert/explorer/public/tx/c5839feab0dfb8377dcd7ce467874d11bbaad41614f1ecfcd9f1e4e0c6a497ed) |
+| The 1 USDC the network would not let through went back to the owner | [`e4a0e79a…69ef`](https://stellar.expert/explorer/public/tx/e4a0e79aff2db2e6c1888564737fc9f7090f4485ef02d474afb53123ffd669ef) |
 
 The refusals of those runs (above the cap `#4211`, without the evaluator `#4205`, after the revoke
-`#3000`, the same payment twice `KYP_REPLAYED`) were stopped before reaching the ledger, so there
+`#3000`, over the day's ceiling `#3221`, the same payment twice `KYP_REPLAYED`) were stopped before reaching the ledger, so there
 is no transaction to open. The same refusals happen in front of you on testnet in section 3,
 steps 3, 4, 7 and 10 of `pnpm demo`.
 

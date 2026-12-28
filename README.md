@@ -65,6 +65,17 @@ in the owner's wallet at the end). **The policy contract is not audited.**
 | 1 USDC without the evaluator's signature | refused by the contract (`#4205`) | nothing sent |
 | Remaining 4 USDC | returned to the owner | [`d3bec727…f6bdc2`](https://stellar.expert/explorer/public/tx/d3bec72731b7a703ed402dd936077ffea9ecd8f0c8680a3d74f1f46bd6f6bdc2) |
 
+On 2026-12-28 a ceiling per day was added to that same rule, again with the owner's own funds
+(2 USDC, both back in the owner's wallet). **`kyp-daily-limit` is not audited either.**
+
+| Step | Result | On chain |
+| ---- | ------ | -------- |
+| Daily ceiling contract, the build that runs on testnet (`ecbf676a…975e`) | deployed | [`CDCFQM…FKLF`](https://stellar.expert/explorer/public/contract/CDCFQMCKVOZ4UEUJTM7EPUJZWS2HUVNXAZZZBRCPLTGJVKYDLSAPFKLF), in [`c8309190…ca8a`](https://stellar.expert/explorer/public/tx/c830919025d533db8dc28b53e6452c81d1fd078c8a9d46df12a0fc4a5a00ca8a) |
+| Ceiling of 1 USDC per rolling day added to the rule | done by the owner | [`4021b0d6…2a3d`](https://stellar.expert/explorer/public/tx/4021b0d691dfc58c61f4ba4b9c33136889b2c8cf655747eff7054584d4462a3d) |
+| 1 USDC with a verdict | settled | [`c5839fea…97ed`](https://stellar.expert/explorer/public/tx/c5839feab0dfb8377dcd7ce467874d11bbaad41614f1ecfcd9f1e4e0c6a497ed) |
+| 1 USDC more with a valid verdict, under the 5 USD cap, with the balance to cover it | refused by the network (`#3221`) | nothing sent |
+| Remaining 1 USDC | returned to the owner | [`e4a0e79a…69ef`](https://stellar.expert/explorer/public/tx/e4a0e79aff2db2e6c1888564737fc9f7090f4485ef02d474afb53123ffd669ef) |
+
 The commands, costs and addresses are in [`examples/testnet-probe`](examples/testnet-probe/README.md).
 
 ## What it is
@@ -78,7 +89,7 @@ The commands, costs and addresses are in [`examples/testnet-probe`](examples/tes
    one through an MCP tool, `kyp_check_payment`.
 3. **On-chain enforcement.** On Stellar, a policy contract on the owner's smart account requires
    the evaluator's signature on the transfer and caps its value in USD. Without both, the network
-   rejects the payment. On testnet a second policy contract adds a ceiling per day.
+   rejects the payment. A second policy contract adds a ceiling per day.
 
 KYP does not say how an evaluator decides. A rules engine and a system that also verifies the
 merchant and reviews intent emit the same format at different conformance levels.
@@ -124,7 +135,7 @@ at v0 and will change.
 | TypeScript verifier and issuer (`packages/kyp`) | 628 tests, including every vector and one per rule of the format; mutation score 94.6%, 99.7% of lines covered; signs and verifies incident reports (spec 8.1) from 0.0.2 |
 | The paying side (`packages/agent`) | `kyp-agent`: asks, verifies and pays only on a verified allow, and a fetch that guards any x402 client; 108 tests |
 | Soroban policy contract (`contracts/kyp-policy`) | 28 unit tests; deployed on testnet and mainnet |
-| Daily ceiling contract (`contracts/kyp-daily-limit`) | OpenZeppelin's spending limit policy without the event x402 facilitators refuse; 26 unit tests; on testnet only |
+| Daily ceiling contract (`contracts/kyp-daily-limit`) | OpenZeppelin's spending limit policy without the event x402 facilitators refuse; 26 unit tests; on testnet since 2026-12-25 and on mainnet, on one rule, since 2026-12-28 |
 | KYP facilitator (`apps/facilitator`) | x402 service (`/verify`, `/settle`, `/supported`); 37 tests; settled on testnet and mainnet |
 | Evaluator over MCP (`apps/evaluator-mcp`) | The `kyp_check_payment` tool over a level 0 policy file (allowed payees, a cap per payment, a budget per day, a review threshold); binds and co-signs smart account transfers; records held payments for the owner to approve or reject; gives back to the day what was allowed and never paid; names what it had to stop, and from enough of it puts the agent under watch or stops it until the owner resumes it; refuses a client over its request limit with 429 and `Retry-After`; 262 tests; settled on testnet from a real agent (`examples/agent-mcp`) |
 | KYP on MPP (`packages/mpp`) | Client hook and seller gate for the Stellar charge method; 116 tests; two payments settled on testnet (2026-12-22). Not on mainnet, and not enforced on chain: see its README |
@@ -133,9 +144,9 @@ at v0 and will change.
 Not done yet:
 
 - No audit and no verified build tying the deployed contract to this source.
-- The daily ceiling is enforced on chain on testnet only: `kyp-daily-limit` is not deployed on
-  mainnet, where the limit the network keeps is still the cap of one payment. It counts in units
-  of the token, not in USD, and has no review beyond its tests.
+- The daily ceiling ran on mainnet once (2026-12-28): one rule, a ceiling of 1 USDC, one payment
+  settled and the next one refused. It counts in units of the token, not in USD, and
+  `kyp-daily-limit` has no review beyond its tests.
 - The MCP evaluator is level 0. The owner resolves a `hold` from the evaluator's command line or
   from its local page, and a webhook can announce it; nothing sends a push or an email. One agent host has been
   connected to it, Claude Code, on testnet (2026-12-18); no other host was tried.
@@ -198,6 +209,7 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 | 12-26 | A fetch that guards any x402 client (`kypX402Fetch`): no signed payment leaves without a verified allow. With it, the published AgentPOS buyer shops at AgentPOS stores on testnet, unmodified, under the owner's policy: 18 of 18 checks; and one purchase of 1 USDC on mainnet at the public AgentPOS demo store, tx `ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303`. `kyp-agent` 0.0.2 on npm | `packages/agent`, `examples/agentpos-buyer` |
 | 12-27 | The specification closed where it was open, and the code pushed to its limits. Each of the 38 places the Rust implementer listed was put to the three verifiers: they differed in 10, the document now says one thing for each, and the three were changed to match (timestamps compared to the nanosecond, canonical base64, trust by text, an unreadable presented amount, text that is not Unicode, two rules of the incident report). 146 conformance vectors added: 205 in all, passed by the three. 200,000 random verdicts and reports against each of the other two verifiers: no disagreement. One test per rule of the format (156): mutation score of the protocol package from 73% to 94.6%, coverage 99.7% of lines. The evaluator under load: 8,000 requests at up to 128 at once, every verdict verified, none wrong, and 17 kinds of garbage answered without a crash. A request limit per client address in the evaluator (`KYP_RATE_LIMIT`, 600 a minute unless set): above it, 429 with `Retry-After` and no verdict; 78 tests, and the load run checks it on a second evaluator | `spec/kyp-v0.md`, `packages/kyp/scripts/edge-vectors.ts`, `packages/kyp/test/rules.test.ts`, `apps/evaluator-mcp/scripts/load.ts`, `apps/evaluator-mcp/src/limit.ts`, `implementations/rust/NOTES.md` |
 | 12-27 | `kyp-protocol` 0.0.3 and `kyp-evaluator` 0.0.6 on npm, `kyp-verify` 0.0.4 on PyPI: the published verifiers are the ones that pass the 205 vectors, and the published evaluator has the request limit | `packages/kyp`, `apps/evaluator-mcp`, `implementations/python` |
+| 12-28 | A guide that puts every claim next to the command or the link that confirms it. The daily ceiling on mainnet: the build that runs on testnet deployed, added to the owner's USDC rule with a ceiling of 1 USDC, 1 USDC settled and the next 1 USDC refused by the network (`#3221`) | `docs/VERIFY.md`, `examples/testnet-probe` |
 
 ## What comes next
 
@@ -215,8 +227,8 @@ Work, the AgentPOS store demo, and the owner console with a passkey and the host
 - A verified build (SEP-55) that ties the deployed contract to this source.
 - A third-party audit of the policy contract. The review in `SECURITY.md` is the author's.
 - An external review of the specification, on the way from v0 to v1.
-- The daily ceiling on mainnet, after a review of `kyp-daily-limit`. It runs on testnet since
-  2026-12-25.
+- A review of `kyp-daily-limit` beyond its tests. It runs on testnet since 2026-12-25 and on
+  one mainnet rule since 2026-12-28.
 
 **Later, what tests whether the format travels.**
 
@@ -281,7 +293,7 @@ It checks each result, prints an explorer link for every settled payment and end
 `10 of 10 steps did what KYP says they do`. It takes about two minutes. State is kept in
 `examples/testnet-probe/.state.demo.json`, ignored by git; delete it to deploy again from zero.
 The policy code it deploys is the build already installed on testnet (hash `1bb675ac…65fd`, the
-same one on mainnet), and the daily ceiling's is `ecbf676a…975e`, on testnet only; with a local
+same one on mainnet), and the daily ceiling's is `ecbf676a…975e`, also the one on mainnet; with a local
 build (`stellar contract build`) it uploads yours instead.
 
 A second command puts an agent in front of it:
@@ -373,7 +385,7 @@ Threat model, what was reviewed and the known limits: [`SECURITY.md`](SECURITY.m
 | `vectors/` | Test vectors every implementation must pass |
 | `packages/kyp` | TypeScript verifier, issuer and x402 extension helpers (`kyp-protocol`) |
 | `contracts/kyp-policy` | Soroban policy contract for OpenZeppelin smart accounts |
-| `contracts/kyp-daily-limit` | A ceiling per rolling day for a rule of those accounts (testnet) |
+| `contracts/kyp-daily-limit` | A ceiling per rolling day for a rule of those accounts |
 | `packages/agent` | The paying side: asks the evaluator, verifies the verdict, pays only on a verified allow (`kyp-agent`) |
 | `packages/mpp` | KYP on MPP, Stellar charge: the client hook and the seller's gate (`kyp-mpp`) |
 | `apps/facilitator` | x402 facilitator that refuses a payment without a valid verdict |

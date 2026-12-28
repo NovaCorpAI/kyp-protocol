@@ -63,6 +63,17 @@ vuelta en su billetera al terminar). **El contrato de política no está auditad
 | 1 USDC sin la firma del revisor | rechazado por el contrato (`#4205`) | no se envió nada |
 | Los 4 USDC restantes | devueltos al dueño | [`d3bec727…f6bdc2`](https://stellar.expert/explorer/public/tx/d3bec72731b7a703ed402dd936077ffea9ecd8f0c8680a3d74f1f46bd6f6bdc2) |
 
+El 2026-12-28 se agregó a esa misma regla un techo por día, otra vez con fondos del propio dueño
+(2 USDC, ambos de vuelta en su billetera). **`kyp-daily-limit` tampoco está auditado.**
+
+| Paso | Resultado | En la cadena |
+| ---- | --------- | ------------ |
+| Contrato del techo diario, la compilación que corre en testnet (`ecbf676a…975e`) | desplegado | [`CDCFQM…FKLF`](https://stellar.expert/explorer/public/contract/CDCFQMCKVOZ4UEUJTM7EPUJZWS2HUVNXAZZZBRCPLTGJVKYDLSAPFKLF), en [`c8309190…ca8a`](https://stellar.expert/explorer/public/tx/c830919025d533db8dc28b53e6452c81d1fd078c8a9d46df12a0fc4a5a00ca8a) |
+| Techo de 1 USDC por día móvil agregado a la regla | hecho por el dueño | [`4021b0d6…2a3d`](https://stellar.expert/explorer/public/tx/4021b0d691dfc58c61f4ba4b9c33136889b2c8cf655747eff7054584d4462a3d) |
+| 1 USDC con veredicto | liquidado | [`c5839fea…97ed`](https://stellar.expert/explorer/public/tx/c5839feab0dfb8377dcd7ce467874d11bbaad41614f1ecfcd9f1e4e0c6a497ed) |
+| 1 USDC más con un veredicto válido, bajo el tope de 5 USD, con saldo para cubrirlo | rechazado por la red (`#3221`) | nada enviado |
+| El USDC restante | devuelto al dueño | [`e4a0e79a…69ef`](https://stellar.expert/explorer/public/tx/e4a0e79aff2db2e6c1888564737fc9f7090f4485ef02d474afb53123ffd669ef) |
+
 Los comandos, costos y direcciones están en [`examples/testnet-probe`](examples/testnet-probe/README.md)
 (en inglés).
 
@@ -77,7 +88,7 @@ Los comandos, costos y direcciones están en [`examples/testnet-probe`](examples
    una herramienta MCP, `kyp_check_payment`.
 3. **Cumplimiento en la red.** En Stellar, un contrato de política en la cuenta inteligente del
    dueño exige la firma del revisor en la transferencia y limita su valor en USD. Sin ambas cosas,
-   la red rechaza el pago. En testnet un segundo contrato de política agrega un techo por día.
+   la red rechaza el pago. Un segundo contrato de política agrega un techo por día.
 
 KYP no dice cómo decide un revisor. Un motor de reglas y un sistema que además verifica al comercio
 y revisa la intención emiten el mismo formato, en distintos niveles de conformidad.
@@ -123,7 +134,7 @@ especificación está en v0 y va a cambiar.
 | Verificador y emisor en TypeScript (`packages/kyp`) | 628 pruebas, incluidos todos los vectores y una por cada regla del formato; prueba de mutación 94,6 %, 99,7 % de las líneas cubiertas; firma y verifica reportes de incidencias (especificación 8.1) desde la 0.0.2 |
 | El lado que paga (`packages/agent`) | `kyp-agent`: pregunta, verifica y paga solo con un allow verificado, y un fetch que protege cualquier cliente x402; 108 pruebas |
 | Contrato de política Soroban (`contracts/kyp-policy`) | 28 pruebas unitarias; desplegado en testnet y mainnet |
-| Contrato del techo diario (`contracts/kyp-daily-limit`) | La política de límite de gasto de OpenZeppelin sin el evento que los facilitadores x402 rechazan; 26 pruebas unitarias; solo en testnet |
+| Contrato del techo diario (`contracts/kyp-daily-limit`) | La política de límite de gasto de OpenZeppelin sin el evento que los facilitadores x402 rechazan; 26 pruebas unitarias; en testnet desde el 2026-12-25 y en mainnet, en una regla, desde el 2026-12-28 |
 | Facilitador KYP (`apps/facilitator`) | Servicio x402 (`/verify`, `/settle`, `/supported`); 37 pruebas; liquidó en testnet y mainnet |
 | Revisor sobre MCP (`apps/evaluator-mcp`) | La herramienta `kyp_check_payment` sobre un archivo de política de nivel 0 (destinatarios permitidos, tope por pago, presupuesto por día, umbral de revisión); ata el veredicto y agrega la segunda firma en transferencias de cuentas inteligentes; registra los pagos retenidos para que el dueño los apruebe o rechace; devuelve al día lo que permitió y nunca se pagó; le pone nombre a lo que tuvo que frenar y, con suficiente, deja al agente bajo vigilancia o lo detiene hasta que el dueño lo reanude; a un cliente que pasa su límite de solicitudes le responde 429 con `Retry-After`; 262 pruebas; liquidó en testnet desde un agente real (`examples/agent-mcp`) |
 | KYP sobre MPP (`packages/mpp`) | Gancho del cliente y puerta del vendedor para el método de cobro de Stellar; 116 pruebas; dos pagos liquidados en testnet (2026-12-22). No está en mainnet ni se exige en la cadena: ver su README |
@@ -132,9 +143,9 @@ especificación está en v0 y va a cambiar.
 Lo que falta:
 
 - No hay auditoría ni compilación verificable que ate el contrato desplegado a este código.
-- El techo diario se hace cumplir en la cadena solo en testnet: `kyp-daily-limit` no está
-  desplegado en mainnet, donde el límite que guarda la red sigue siendo el tope de un pago. Cuenta
-  en unidades del token, no en USD, y no tiene más revisión que sus pruebas.
+- El techo diario corrió en mainnet una vez (2026-12-28): una regla, un techo de 1 USDC, un pago
+  liquidado y el siguiente rechazado. Cuenta en unidades del token, no en USD, y
+  `kyp-daily-limit` no tiene más revisión que sus pruebas.
 - El revisor MCP es de nivel 0. El dueño resuelve un `hold` desde la línea de comandos del revisor
   o desde su página local, y un webhook puede avisarlo; nada envía una notificación al teléfono ni
   un correo. Se conectó a un
@@ -201,6 +212,7 @@ consola del dueño con passkey y la demo alojada en testnet.
 | 12-26 | Un fetch que protege cualquier cliente x402 (`kypX402Fetch`): ningún pago firmado sale sin un allow verificado. Con él, el comprador publicado de AgentPOS compra en tiendas AgentPOS en testnet, sin modificarlo, bajo la política del dueño: 18 de 18 comprobaciones; y una compra de 1 USDC en mainnet en la tienda demo pública de AgentPOS, tx `ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303`. `kyp-agent` 0.0.2 en npm | `packages/agent`, `examples/agentpos-buyer` |
 | 12-27 | La especificación cerrada donde estaba abierta, y el código llevado al límite. Cada uno de los 38 puntos que anotó quien implementó en Rust se le presentó a los tres verificadores: diferían en 10, el documento ahora dice una sola cosa para cada uno y los tres se cambiaron para coincidir (fechas comparadas al nanosegundo, base64 canónico, confianza por texto, monto presentado ilegible, texto que no es Unicode, dos reglas del reporte de incidencias). 146 vectores de conformidad agregados: 205 en total, que pasan los tres. 200.000 veredictos y reportes al azar contra cada uno de los otros dos verificadores: ninguna diferencia. Una prueba por cada regla del formato (156): la prueba de mutación del paquete del protocolo sube de 73 % a 94,6 %, cobertura 99,7 % de líneas. El revisor bajo carga: 8.000 solicitudes, hasta 128 a la vez, cada veredicto verificado, ninguno incorrecto, y 17 tipos de basura respondidos sin caerse. Un límite de solicitudes por dirección de cliente en el revisor (`KYP_RATE_LIMIT`, 600 por minuto si no se indica): sobre él, 429 con `Retry-After` y ningún veredicto; 78 pruebas, y la corrida de carga lo comprueba en un segundo revisor | `spec/kyp-v0.md`, `packages/kyp/scripts/edge-vectors.ts`, `packages/kyp/test/rules.test.ts`, `apps/evaluator-mcp/scripts/load.ts`, `apps/evaluator-mcp/src/limit.ts`, `implementations/rust/NOTES.md` |
 | 12-27 | `kyp-protocol` 0.0.3 y `kyp-evaluator` 0.0.6 en npm, `kyp-verify` 0.0.4 en PyPI: los verificadores publicados son los que pasan los 205 vectores, y el revisor publicado tiene el límite de solicitudes | `packages/kyp`, `apps/evaluator-mcp`, `implementations/python` |
+| 12-28 | Una guía que pone cada afirmación junto al comando o al enlace que la confirma. El techo diario en mainnet: la compilación que corre en testnet desplegada, agregada a la regla de USDC del dueño con un techo de 1 USDC, 1 USDC liquidado y el siguiente USDC rechazado por la red (`#3221`) | `docs/VERIFY.es.md`, `examples/testnet-probe` |
 
 ## Lo que viene
 
@@ -219,8 +231,8 @@ consola del dueño con passkey y la demo alojada en testnet.
 - Una compilación verificada (SEP-55) que ate el contrato desplegado a este código.
 - Una auditoría externa del contrato de política. La revisión de `SECURITY.es.md` es del autor.
 - Una revisión externa de la especificación, en el camino de v0 a v1.
-- El techo diario en mainnet, después de una revisión de `kyp-daily-limit`. Corre en testnet
-  desde el 2026-12-25.
+- Una revisión de `kyp-daily-limit` más allá de sus pruebas. Corre en testnet desde el
+  2026-12-25 y en una regla de mainnet desde el 2026-12-28.
 
 **Más adelante, lo que prueba si el formato viaja.**
 
@@ -286,8 +298,8 @@ Comprueba cada resultado, imprime un enlace al explorador por cada pago liquidad
 `10 of 10 steps did what KYP says they do`. Tarda cerca de dos minutos. El estado queda en
 `examples/testnet-probe/.state.demo.json`, ignorado por git; bórralo para desplegar de cero. El
 código de la política que despliega es la compilación ya instalada en testnet (hash
-`1bb675ac…65fd`, la misma de mainnet), y el del techo diario es `ecbf676a…975e`, solo en
-testnet; con una compilación local (`stellar contract build`) sube la tuya.
+`1bb675ac…65fd`, la misma de mainnet), y el del techo diario es `ecbf676a…975e`, también el de
+mainnet; con una compilación local (`stellar contract build`) sube la tuya.
 
 Un segundo comando le pone un agente delante:
 
@@ -379,7 +391,7 @@ Modelo de amenazas, qué se revisó y los límites conocidos: [`SECURITY.es.md`]
 | `vectors/` | Vectores de prueba que toda implementación debe pasar |
 | `packages/kyp` | Verificador, emisor y utilidades de la extensión x402 en TypeScript (`kyp-protocol`) |
 | `contracts/kyp-policy` | Contrato de política Soroban para cuentas inteligentes de OpenZeppelin |
-| `contracts/kyp-daily-limit` | Un techo por día móvil para una regla de esas cuentas (testnet) |
+| `contracts/kyp-daily-limit` | Un techo por día móvil para una regla de esas cuentas |
 | `packages/agent` | El lado que paga: pregunta al revisor, verifica el veredicto y paga solo con un permiso verificado (`kyp-agent`) |
 | `packages/mpp` | KYP sobre MPP, cobro de Stellar: el gancho del cliente y la puerta del vendedor (`kyp-mpp`) |
 | `apps/facilitator` | Facilitador x402 que rechaza un pago sin veredicto válido |

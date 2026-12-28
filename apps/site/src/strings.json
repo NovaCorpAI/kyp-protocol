@@ -188,7 +188,7 @@
         ],
         [
           "Daily ceiling contract",
-          "Runs on testnet since 2026-12-25. Not on mainnet",
+          "On testnet since 2026-12-25; on one mainnet rule since 2026-12-28",
           "on"
         ],
         [
@@ -258,7 +258,7 @@
         ],
         [
           "Mainnet",
-          "Three runs with the owner's own funds: 6 USDC on 2026-12-14, 5 USDC from an account created with a passkey on 2026-12-20, and a 1 USDC purchase at the public AgentPOS demo store on 2026-12-26",
+          "Four runs with the owner's own funds: 6 USDC on 2026-12-14, 5 USDC from an account created with a passkey on 2026-12-20, a 1 USDC purchase at the public AgentPOS demo store on 2026-12-26, and on 2026-12-28 a ceiling of 1 USDC per day: one payment settled and the next refused by the network",
           "on"
         ],
         [
@@ -269,7 +269,10 @@
       ],
       "warnStrong": "Nothing here is audited.",
       "warn": "The specification is at v0 and will change. Do not use it with funds you cannot afford to lose.",
-      "next": "Where this goes from here:"
+      "next": "Where this goes from here:",
+      "verify": "Every claim, next to the command or the link that confirms it:",
+      "verifyLink": "the verification guide",
+      "verifyHref": "https://github.com/NovaCorpAI/kyp-protocol/blob/main/docs/VERIFY.md"
     },
     "pr": {
       "h2": "What KYP will not do",
@@ -543,7 +546,7 @@
         "w": "Testnet",
         "l": "Transaction d594cff8…2c47"
       },
-      "note": "Every link opens a public block explorer. Mainnet ran twice with the owner's own funds: on 2026-12-14 with 6 USDC, and on 2026-12-20 with 5 USDC from an account created with a passkey.",
+      "note": "Every link opens a public block explorer. Mainnet ran with the owner's own funds: on 2026-12-14 with 6 USDC, on 2026-12-20 with 5 USDC from an account created with a passkey, and on 2026-12-28 with a ceiling per day the network enforced.",
       "marks": "Names and logos belong to their owners. KYP is not affiliated with or endorsed by them. AgentPOS, Impulsa and SafePay are the exception: they are products of the same team that builds KYP, not outside adopters.",
       "g": {
         "ask": "Where the verdict is asked for",
@@ -879,8 +882,8 @@
         [
           "Trust in the contract",
           "On chain, the account refuses a payment that lacks the evaluator's signature. That only counts if the contract is the one in the repository.",
-          "The policy contract on mainnet with a 5 USD cap, and the author's own review with its limits written down.",
-          "A verified build that ties the deployed contract to the source, a third-party audit, and the daily ceiling on mainnet."
+          "The policy contract on mainnet with a 5 USD cap, a ceiling per day on that same rule, and the author's own review with its limits written down.",
+          "A verified build that ties the deployed contracts to the source, and a third-party audit."
         ],
         [
           "Replay across many servers",
@@ -919,7 +922,8 @@
       "lede": "For people who build agents or wallets, people who sign or settle payments, and people who write the spending rules.",
       "chain": "On Stellar mainnet:",
       "c1": "the policy contract, unaudited",
-      "c2": "a 6 USDC payment made with a verdict, 2026-12-14"
+      "c2": "a payment made with a verdict, 2026-12-14",
+      "c3": "a ceiling per day on that rule, 2026-12-28"
     }
   },
   "es": {
@@ -1111,7 +1115,7 @@
         ],
         [
           "Contrato de tope diario",
-          "Corre en testnet desde el 2026-12-25. No está en mainnet",
+          "En testnet desde el 2026-12-25; en una regla de mainnet desde el 2026-12-28",
           "on"
         ],
         [
@@ -1181,7 +1185,7 @@
         ],
         [
           "Mainnet",
-          "Tres corridas con fondos del propio dueño: 6 USDC el 2026-12-14, 5 USDC desde una cuenta creada con passkey el 2026-12-20, y una compra de 1 USDC en la tienda pública de demostración de AgentPOS el 2026-12-26",
+          "Cuatro corridas con fondos del propio dueño: 6 USDC el 2026-12-14, 5 USDC desde una cuenta creada con passkey el 2026-12-20, una compra de 1 USDC en la tienda pública de demostración de AgentPOS el 2026-12-26, y el 2026-12-28 un techo de 1 USDC por día: un pago liquidado y el siguiente rechazado por la red",
           "on"
         ],
         [
@@ -1192,7 +1196,10 @@
       ],
       "warnStrong": "Nada de esto está auditado.",
       "warn": "La especificación está en v0 y va a cambiar. No lo uses con fondos que no puedas perder.",
-      "next": "Hacia dónde va esto:"
+      "next": "Hacia dónde va esto:",
+      "verify": "Cada afirmación, junto al comando o al enlace que la confirma:",
+      "verifyLink": "la guía de verificación",
+      "verifyHref": "https://github.com/NovaCorpAI/kyp-protocol/blob/main/docs/VERIFY.es.md"
     },
     "pr": {
       "h2": "Lo que KYP no va a hacer",
@@ -1466,7 +1473,7 @@
         "w": "Testnet",
         "l": "Transacción d594cff8…2c47"
       },
-      "note": "Cada enlace abre un explorador público de bloques. Mainnet corrió dos veces con fondos del propio dueño: el 2026-12-14 con 6 USDC, y el 2026-12-20 con 5 USDC desde una cuenta creada con passkey.",
+      "note": "Cada enlace abre un explorador público de bloques. Mainnet corrió con fondos del propio dueño: el 2026-12-14 con 6 USDC, el 2026-12-20 con 5 USDC desde una cuenta creada con passkey, y el 2026-12-28 con un techo por día que la red hizo cumplir.",
       "marks": "Los nombres y logos pertenecen a sus dueños. KYP no está afiliado ni respaldado por ellos. AgentPOS, Impulsa y SafePay son la excepción: son productos del mismo equipo que construye KYP, no adoptantes externos.",
       "g": {
         "ask": "Dónde se pide el veredicto",
@@ -1839,8 +1846,8 @@
         [
           "Confianza en el contrato",
           "En la cadena, la cuenta rechaza un pago sin la firma del evaluador. Eso solo vale si el contrato es el del repositorio.",
-          "El contrato de política en mainnet con tope de 5 USD, y la revisión del propio autor con sus límites por escrito.",
-          "Una compilación verificada que ate el contrato desplegado al código, una auditoría de terceros, y el tope diario en mainnet."
+          "El contrato de política en mainnet con tope de 5 USD, un techo por día en esa misma regla, y la revisión del propio autor con sus límites por escrito.",
+          "Una compilación verificada que ate los contratos desplegados al código, y una auditoría de terceros."
         ],
         [
           "Repetición entre muchos servidores",
@@ -1879,7 +1886,8 @@
       "lede": "Para quien construye agentes o billeteras, para quien firma o liquida pagos y para quien escribe las reglas de gasto.",
       "chain": "En Stellar mainnet:",
       "c1": "el contrato de política, sin auditar",
-      "c2": "un pago de 6 USDC hecho con un veredicto, 2026-12-14"
+      "c2": "un pago hecho con un veredicto, 2026-12-14",
+      "c3": "un techo por día en esa regla, 2026-12-28"
     }
   }
 }

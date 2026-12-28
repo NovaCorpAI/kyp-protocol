@@ -95,8 +95,8 @@ Cada uno queda fijado por una prueba, para que un cambio de comportamiento se no
 1. **El tope es por pago, no por período** (`the_cap_does_not_add_up_across_payments`). Con la
    llave del evaluador robada y el agente comprometido, una cuenta se puede vaciar de a un pago
    con tope hasta que el dueño quite la regla. Deja en la cuenta del agente solo lo que puede
-   perder. En testnet una regla puede llevar una segunda política, `contracts/kyp-daily-limit`,
-   que acota lo que mueve en un día móvil; en mainnet este límite sigue como está escrito.
+   perder. Una regla puede llevar una segunda política, `contracts/kyp-daily-limit`, que acota
+   lo que mueve en un día móvil; una regla sin ella tiene este límite como está escrito.
 2. **La segunda firma puede venir de cualquier otro firmante de la regla**
    (`evaluator_and_any_other_signer_of_the_rule_are_enough`). Mantén la regla de pagos con dos
    firmantes: el agente y el evaluador.
@@ -113,7 +113,8 @@ Cada uno queda fijado por una prueba, para que un cambio de comportamiento se no
 
 ## El contrato del límite diario
 
-`contracts/kyp-daily-limit` (solo en testnet, desde el 2026-12-25) es la política de límite de
+`contracts/kyp-daily-limit` (en testnet desde el 2026-12-25, en una regla de mainnet desde el
+2026-12-28) es la política de límite de
 gasto de OpenZeppelin, de `stellar-accounts` 0.8.0. Instalar, desinstalar, cambiar el límite y
 leer son las funciones de esa biblioteca, llamadas sin cambios. `enforce` se reescribió aquí por
 una sola razón: la de la biblioteca publica un evento, y los facilitadores x402 rechazan un pago
@@ -121,8 +122,8 @@ cuya simulación muestra cualquier evento que no sea la transferencia del token.
 conserva los mismos datos, el mismo orden de comprobaciones y los mismos códigos de error, y una
 prueba fija que no emite nada.
 
-Lo que recibió: 26 pruebas unitarias, y tres corridas en testnet en las que una transferencia
-con las firmas del agente y del evaluador fue rechazada con `#3221`. No se le corrió ningún
+Lo que recibió: 26 pruebas unitarias, tres corridas en testnet y una en mainnet en las que una
+transferencia con las firmas del agente y del evaluador fue rechazada con `#3221`. No se le corrió ningún
 analizador y nadie externo lo revisó.
 
 Sus límites:

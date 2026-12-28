@@ -8,7 +8,7 @@ comandos de la sección 3 terminaron como se indica abajo.
 
 ## 1. En Stellar mainnet, con un navegador
 
-Fondos reales del dueño, 5 o 6 USDC cada vez. **El contrato de política no está auditado.**
+Fondos reales del dueño, de 2 a 6 USDC cada vez. **Ninguno de los dos contratos está auditado.**
 
 | Afirmación | Abrir |
 | ---------- | ----- |
@@ -24,9 +24,14 @@ Fondos reales del dueño, 5 o 6 USDC cada vez. **El contrato de política no est
 | La passkey revocó la regla | [`b208d5ee…d2c7`](https://stellar.expert/explorer/public/tx/b208d5ee4936246e09ed6618695aad449d28b50b45aa56d7e7e339b1507dd2c7) |
 | La passkey recuperó los 4 USDC restantes | [`430a1b34…cc6b`](https://stellar.expert/explorer/public/tx/430a1b34fe1816a9bb365a1930ee8a2b02f4c5e4100996c1531a0c6d3fb6cc6b) |
 | Una compra de 1 USDC en la tienda demo pública de AgentPOS, protegida por `kypX402Fetch` (2026-12-26; AgentPOS es del mismo equipo) | [`ae9d8a79…a303`](https://stellar.expert/explorer/public/tx/ae9d8a795b319bb8f3ad06aebb806acd9985f0dec3ade190f334a42fd6e7a303) |
+| El contrato del techo diario está desplegado (2026-12-28) | [`CDCFQM…FKLF`](https://stellar.expert/explorer/public/contract/CDCFQMCKVOZ4UEUJTM7EPUJZWS2HUVNXAZZZBRCPLTGJVKYDLSAPFKLF), desplegado en [`c8309190…ca8a`](https://stellar.expert/explorer/public/tx/c830919025d533db8dc28b53e6452c81d1fd078c8a9d46df12a0fc4a5a00ca8a) |
+| Su código es el mismo que este repositorio despliega en testnet | en esa página, el hash del WASM es `ecbf676af3e27193a7d41a9c1943d80f43a8497b245cc398cbbd08160f34975e`, la constante `DAILY_LIMIT_WASM_HASH` de `examples/testnet-probe/probe.ts`; subido en [`db6f2d98…dcb8`](https://stellar.expert/explorer/public/tx/db6f2d98179bde0464d46f34a4a72b5ed01784c05620595aa0ef65b545f1dcb8) |
+| El dueño lo agregó a la regla de USDC con un techo de 1 USDC por día móvil | [`4021b0d6…2a3d`](https://stellar.expert/explorer/public/tx/4021b0d691dfc58c61f4ba4b9c33136889b2c8cf655747eff7054584d4462a3d) |
+| 1 USDC pagado bajo ese techo | [`c5839fea…97ed`](https://stellar.expert/explorer/public/tx/c5839feab0dfb8377dcd7ce467874d11bbaad41614f1ecfcd9f1e4e0c6a497ed) |
+| El USDC que la red no dejó pasar volvió al dueño | [`e4a0e79a…69ef`](https://stellar.expert/explorer/public/tx/e4a0e79aff2db2e6c1888564737fc9f7090f4485ef02d474afb53123ffd669ef) |
 
 Los rechazos de esas corridas (sobre el tope `#4211`, sin el evaluador `#4205`, después de la
-revocación `#3000`, el mismo pago dos veces `KYP_REPLAYED`) se detuvieron antes de llegar al
+revocación `#3000`, sobre el techo del día `#3221`, el mismo pago dos veces `KYP_REPLAYED`) se detuvieron antes de llegar al
 libro, así que no hay transacción que abrir. Los mismos rechazos ocurren frente a ti en testnet
 en la sección 3, pasos 3, 4, 7 y 10 de `pnpm demo`.
 
