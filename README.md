@@ -44,6 +44,9 @@ throwaway testnet accounts and print an explorer link for every payment that set
 between one and two minutes, and says so when the network makes it wait. The details are under
 [How to run](#how-to-run); what is already on chain is in the next section.
 
+To check every claim made here, one by one, with the command or the link that confirms it:
+[`docs/VERIFY.md`](docs/VERIFY.md) ([español](docs/VERIFY.es.md)).
+
 ## Run on Stellar mainnet
 
 > **In plain words.** This is the proof that it works with real money, not only in a lab. Each row is one attempt to pay: the ones marked "settled" went through, the ones marked "refused" were stopped by the network itself. The links open a public explorer where anyone can check it. A second run, from an account created with a passkey, is described under Status.
@@ -379,6 +382,7 @@ Threat model, what was reviewed and the known limits: [`SECURITY.md`](SECURITY.m
 | `apps/site` | The public site, the owner console and the hosted demo |
 | `apps/fystack-gate` | Payment gate in front of a Fystack wallet: holds the Fystack credential and pays only what a valid verdict allows; run on Stellar testnet on 2026-12-17 |
 | `examples/` | Deployment walk-through, passkey owner, multi-process demo, agent paying from a Fystack wallet |
+| `docs/VERIFY.md` | Every claim next to the command or the link that confirms it, and what cannot be confirmed from outside |
 | `docs/BUILDING-BLOCKS.md` | The pieces that can be reused on their own |
 | `docs/CONNECT.md` | How to connect a wallet or a store; Fystack and AgentPOS; a Fystack wallet pays on testnet through an agent that asks KYP, the wallet-level and store connections are not done |
 | `docs/WRITE-AN-EVALUATOR.md` | How to write an evaluator with rules of your own, with a one-file example (`examples/custom-evaluator`) that `kyp-agent` questions and verifies |
